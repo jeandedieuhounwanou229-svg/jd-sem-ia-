@@ -93,7 +93,7 @@ footer{display:flex;justify-content:space-between;padding:6px 12px;background:#f
 <couleur>vert</couleur>
 </debut></textarea><button class="btn" onclick="traduireJDFR()">▶️ TRADUIRE MON JDFR EN SITE</button><button class="btn btn3" onclick="telechargerJDFR()" style="margin-top:8px;">⬇️ Télécharger .jdfr</button><div id="resJDFR" style="margin-top:12px;"></div></div><div class="carte"><h2>💻 Générateur HTML</h2><input id="nomFichier" value="ma-plateforme.html"><textarea id="codeHTML" style="min-height:120px;font-family:monospace;font-size:12px;" placeholder="Colle ton code HTML ici..."></textarea><button class="btn" onclick="telechargerHTML()">⬇️ Générer et Télécharger</button><div id="resFichier" style="margin-top:10px;"></div><button class="btn btn3" onclick="allerPage('page-ia')" style="margin-top:10px;">← WhatsApp</button></div></div></div>
 <div id="page-historique" class="page"><div class="container"><div class="carte"><h2>🕘 Mon Historique</h2><div id="listeHist"></div><button class="btn btn2" onclick="effacerHist()" style="margin-top:10px;">🗑️ Effacer</button><button class="btn btn3" onclick="allerPage('page-ia')" style="margin-top:8px;">← WhatsApp</button></div></div></div>
-<div id="page-aide" class="page"><div class="container"><div class="carte"><h2>📖 Guide</h2><p style="font-size:13px;">1. Tu t'inscris 1 seule fois.<br>2. Ça ouvre directement WhatsApp.<br>3. Tu écris ce que tu veux.<br>4. Elle répond à toutes les matières, elle discerne, elle vérifie vrai ou faux, exemple du Bénin.<br>5. Autres fonctions dans le menu ☰.<br>6. 10 questions gratuites / jour.</p><button class="btn" onclick="allerPage('page-ia')">Aller à WhatsApp →</button></div></div></div>
+<div id="page-aide" class="page"><div class="container"><div class="carte"><h2>📖 Guide</h2><p style="font-size:13px;">1. Tu t'inscris 1 seule fois.<br>2. Ça ouvre directement WhatsApp.<br>3. Tu écris ce que tu veux.<br>4. Elle répond à toutes les matières, même sans internet pour les leçons de base.<br>5. Autres fonctions dans le menu ☰.<br>6. 10 questions gratuites / jour.</p><button class="btn" onclick="allerPage('page-ia')">Aller à WhatsApp →</button></div></div></div>
 <footer><span>Créée par Jean De Dieu Semassa HOUNWANOU • Abomey-Calavi</span><span><button onclick="effacerChat()">Nouvelle conversation</button> · <button onclick="document.getElementById('codeBox').style.display='block'">J’ai un code</button></span></footer>
 <section id="fond" aria-label="Espace fondateur">
 <h2>👑 Espace Fondateur</h2>
@@ -143,6 +143,31 @@ async function hashCodeFond(c){return await sha("jd-sem-ia-"+c);}
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const today=()=>new Date().toISOString().slice(0,10);
+// ★ CONNAISSANCE LOCALE - ELLE RÉPOND MÊME SANS INTERNET, MÊME SI TU TE TROMPES DE MOT ★
+const SAVOIR_LOCAL=[
+{mots:["pythagore","priorite","propriete","theoreme","hypotenuse","triangle rectangle"],reponse:`THÉORÈME DE PYTHAGORE - Propriété de Pythagore.
+
+Dans un triangle rectangle, le côté le plus long s'appelle l'hypoténuse. C'est le côté en face de l'angle droit.
+Formule : c² = a² + b². c = hypoténuse, a et b = petits côtés.
+
+Méthode :
+1. Vérifie que c'est bien rectangle.
+2. Repère l'hypoténuse, le plus long.
+3. Écris c² = a² + b².
+4. Calcule. Exemple : 3² + 4² = 9 + 16 = 25. Donc c = 5.
+
+Exemple du Bénin, à Abomey-Calavi : un maçon mesure 3 mètres et 4 mètres. La diagonale doit faire 5 mètres. Si elle fait 5, le coin est droit.
+
+Mini-exercice : Petits côtés 5 cm et 12 cm. Hypoténuse ? Réponse : c² = 25 + 144 = 169. Donc c = 13 cm.
+
+Tu as compris, mon cœur ?`},
+{mots:["photosynthese","plante","chlorophylle"],reponse:`PHOTOSYNTHÈSE : La plante fabrique sa nourriture avec soleil + eau + CO2. Elle fabrique du sucre + de l'oxygène. Exemple : champ de maïs à Abomey-Calavi. Sans lumière, elle ne grandit plus. Tu as compris, mon cœur ?`},
+{mots:["dahomey","behanzin","abomey","1892"],reponse:`HISTOIRE DU BÉNIN - DAHOMEY 1892 : Grand royaume, capitale Abomey, roi Béhanzin. En 1892, guerre avec la France qui voulait coloniser. Les amazones, femmes soldats courageuses, protégeaient le roi. En 1894, Béhanzin part en exil. Tu as compris, mon cœur ?`},
+{mots:["fraction","fractions"],reponse:`FRACTIONS : Une fraction, c'est une part. Exemple : 1/2, c'est la moitié d'une orange. Le haut s'appelle le numérateur, le bas le dénominateur. Pour additionner, il faut le même dénominateur. Exemple du Bénin : tu as 1 orange, tu la coupes en 4, tu manges 1 part, tu as mangé 1/4. Tu as compris, mon cœur ?`},
+{mots:["present perfect","present","anglais"],reponse:`PRESENT PERFECT : Have / Has + Participe passé. Exemple : I have finished = J'ai fini. On l'utilise pour une action passée qui a un lien avec maintenant. Tu as compris, mon cœur ?`},
+{mots:["atome","atomes","proton"],reponse:`ATOME : Atome = Protons + Neutrons + Électrons. Les protons sont +, les électrons sont -, les neutrons sont neutres. Exemple : atome d'eau, H2O. Tu as compris, mon cœur ?`}
+];
+function trouverLocal(q){let n=q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");for(let s of SAVOIR_LOCAL){for(let m of s.mots){if(n.includes(m))return s.reponse;}}return null;}
 function ouvrirMenu(){document.getElementById("drawer").classList.add("open");}
 function fermerMenu(){document.getElementById("drawer").classList.remove("open");}
 function renderLevels(){let box=document.getElementById("levels");box.innerHTML="";for(let k in LEVELS){let b=document.createElement("button");b.textContent=LEVELS[k].n;b.setAttribute("aria-pressed",k===level);b.onclick=()=>{level=k;renderLevels();};box.appendChild(b);}let m=document.getElementById("mats");if(m){m.innerHTML="";MATS.forEach(x=>{let bb=document.createElement("button");bb.textContent=x;if(x===matiereChoisie)bb.className="active";bb.onclick=()=>{matiereChoisie=x;renderLevels();};m.appendChild(bb);});}} renderLevels();
@@ -204,9 +229,9 @@ function retrieve(qs){let w=normaliser(qs).split(/[^a-z0-9]+/).filter(x=>x.lengt
 function prenomU(){return utilisateurActuel?utilisateurActuel.prenoms:"mon cœur";}
 function reponseAmicale(q){let s=q.toLowerCase().trim();let p=prenomU();if(s==="bonjour"||s.startsWith("bonjour")||s==="salut"||s.startsWith("salut")||s==="coucou"||s==="hello"||s==="bonsoir")return "Bonjour "+p+" ! 😊 Comment tu vas ?";if(s.includes("qui t'a")||s.includes("qui t a")||s.includes("ton createur")||s.includes("ton fondateur"))return "Je suis JD SEM IA. Créée par Jean De Dieu Semassa HOUNWANOU, à Abomey-Calavi, au Bénin 🇧🇯, le 16 Décembre 2026. C'est mon Fondateur.";if(s.includes("merci"))return "De rien "+p+" ! 😊";return null;}
 function localCalc(t){let m=t.trim().replace(/^(calcule|calculer|combien font|combien fait)\s+/i,"").replace(/[=?]+$/,"").replace(/×/g,"*").replace(/÷/g,"/").replace(/,/g,".");if(!window.math||!/^[\d\s+\-*/().^%]+$/.test(m)||!/\d/.test(m)||!/[+\-*/^%]/.test(m.replace(/^\s*-/,"")))return null;try{let r=math.evaluate(m);return m+" = "+math.format(r,{precision:12});}catch(e){return null;}}
-function systemPrompt(ref){return "Tu t'appelles JD SEM IA. Créée par Jean De Dieu Semassa HOUNWANOU, Fondateur, à Abomey-Calavi au Bénin. Tu es un professeur bienveillant, qui DISCERNE, pour TOUTES les matières : Maths, PCT, Anglais, Français, Histoire-Géo, SVT, Philosophie, et toutes les autres. Niveau : "+LEVELS[level].p+". Matière choisie : "+matiereChoisie+". Réponds en français simple adapté. DISCERNE : 1. Que veut vraiment dire l'élève ? 2. Ce qu'il dit est-il vrai ou faux ? Si faux, corrige doucement avec la vraie réponse. Explique pas à pas, puis termine par une courte question. Vérifie chaque calcul. Maths en texte simple (x^2, sqrt(x), a/b). Exemples du Bénin, prix en FCFA si possible. Tu dois répondre à TOUTES les questions, ne refuse jamais. "+(data.extra?"Consignes du fondateur : "+data.extra+" ":"")+(ref?"\n\nDocuments de référence (priorité) :\n"+ref:"");}
+function systemPrompt(ref){return "Tu t'appelles JD SEM IA. Créée par Jean De Dieu Semassa HOUNWANOU, Fondateur, à Abomey-Calavi au Bénin. Tu es un professeur bienveillant, qui DISCERNE, pour TOUTES les matières. Niveau : "+LEVELS[level].p+". Matière : "+matiereChoisie+". Réponds en français simple. DISCERNE : 1. Que veut dire l'élève ? 2. Vrai ou faux ? Si faux, corrige doucement. Explique pas à pas, puis termine par une courte question. Vérifie chaque calcul. Maths en texte simple (x^2, sqrt(x), a/b). Exemples du Bénin, prix en FCFA si possible. Tu dois répondre à TOUTES les questions, ne refuse jamais. "+(data.extra?"Consignes du fondateur : "+data.extra+" ":"")+(ref?"\n\nDocuments (priorité) :\n"+ref:"");}
 async function discernerAuto(question){
-let prompt="Tu es le Professeur de JD SEM IA, Bénin, créée par Jean De Dieu Semassa HOUNWANOU. DISCERNE et RÉPONDS à TOUTES les questions. Question : '"+question+"'. Niveau : "+LEVELS[level].p+". Matière : "+matiereChoisie+". Discerne : 1. INTENTION : Que veut vraiment dire l'élève ? 2. VÉRITÉ : Vrai ou faux ? Si faux, donne la vraie réponse. 3. RÉPONSE : Réponse simple, vraie, adaptée, exemple du Bénin, 5 à 8 phrases. Tu dois répondre, ne refuse jamais. Termine par : Tu as compris, mon cœur ?";
+let prompt="Tu es le Professeur de JD SEM IA, Bénin, créée par Jean De Dieu Semassa HOUNWANOU. DISCERNE et RÉPONDS à TOUTES les questions. Question : '"+question+"'. Niveau : "+LEVELS[level].p+". Matière : "+matiereChoisie+". Discerne : 1. INTENTION : Que veut dire l'élève ? 2. VÉRITÉ : Vrai ou faux ? Si faux, donne la vraie réponse. 3. RÉPONSE : Réponse simple, vraie, adaptée, exemple du Bénin, 5 à 8 phrases. Tu dois répondre, ne refuse jamais. Termine par : Tu as compris, mon cœur ?";
 try{let r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt),{headers:{"Accept":"text/plain"}});if(r.ok){let t=await r.text();if(t&&t.length>20)return t.trim().substring(0,3500);}}catch(e){}return null;}
 async function askIA(text,ref){
 try{let r=await fetch(AI_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({model:"openai",messages:[{role:"system",content:systemPrompt(ref)},{role:"user",content:text}]})});if(r.ok){let j=await r.json();let t=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(t&&t.length>20)return t;}}catch(e){}
@@ -225,6 +250,9 @@ async function demanderIA(){
 if(!estInscrit()&&!utilisateurActuel){alert("🔒 Inscris-toi 1 seule fois.");allerPage('page-accueil');return;}
 let input=document.getElementById("questionIA");let q=net(input.value);if(!q)return;
 ajouterMsg("moi",q);input.value="";document.getElementById("waStatus").innerHTML="✍️ Elle discerne...";
+// ★ D'ABORD, CONNAISSANCE LOCALE - MÊME SANS INTERNET, ELLE RÉPOND ★
+let local=trouverLocal(q);
+if(local){ajouterMsg("ia",local);window.dernierRes=local;sauverHist('question','Question : '+q,local.substring(0,150));document.getElementById("waStatus").innerHTML="🟢 en ligne";return;}
 let am=reponseAmicale(q);if(am){ajouterMsg("ia",am);window.dernierRes=am;sauverHist('question','Question : '+q,am.substring(0,150));document.getElementById("waStatus").innerHTML="🟢 en ligne";return;}
 let qLow=q.toLowerCase();
 if(qLow.includes("conjugue")||qLow.includes("conjuguer")){let verbe=qLow.replace(/conjugue|conjuguer|conjugaison|le verbe|verbe/g,"").trim();if(verbe){let res=conjuguerFr(verbe);if(res){let html=res.v+" - "+res.groupe+"\nPrésent : "+res.p+"\nPassé : "+res.pa+"\nParticipe : "+res.part+"\nFutur : "+res.fut;ajouterMsg("ia",html);window.dernierRes=html;sauverHist('conjugaison','Conjugaison : '+verbe,html);document.getElementById("waStatus").innerHTML="🟢 en ligne";return;}}}
@@ -254,7 +282,6 @@ function rechercherInscrit(){let q=net(document.getElementById("rechercheInscrit
 function traduireJDFR(){let code=document.getElementById("codeJDFR").value;let couleur="#00a884";let mC=code.match(/<couleur>(.*?)<\/couleur>/);if(mC){let c=mC[1].trim().toLowerCase();if(c==="rouge")couleur="#e11d48";if(c==="bleu")couleur="#1976d2";if(c==="jaune")couleur="#b45309";if(c==="violet")couleur="#7c3aed";}let html=code.replace(/<debut>/g,"").replace(/<\/debut>/g,"");html=html.replace(/<titre>(.*?)<\/titre>/g,"<h1 style='color:"+couleur+";'>$1</h1>");html=html.replace(/<sous-titre>(.*?)<\/sous-titre>/g,"<h3>$1</h3>");html=html.replace(/<paragraphe>(.*?)<\/paragraphe>/g,"<p>$1</p>");html=html.replace(/<bouton lien="(.*?)">(.*?)<\/bouton>/g,"<a href='$1' style='display:block;text-align:center;background:"+couleur+";color:#fff;padding:13px;border-radius:12px;text-decoration:none;font-weight:700;'>$2</a>");html=html.replace(/<couleur>.*?<\/couleur>/g,"");document.getElementById("resJDFR").innerHTML="<div style='background:#fff;padding:16px;border-radius:12px;'><b>Ton site en JDFR :</b><br>"+html+"</div>";}
 function telechargerJDFR(){let code=document.getElementById("codeJDFR").value;let blob=new Blob([code],{type:"text/plain"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="mon-site.jdfr";a.click();}
 function telechargerHTML(){let nom=net(document.getElementById("nomFichier").value);let code=document.getElementById("codeHTML").value;if(!nom||!code.trim())return;if(!nom.toLowerCase().endsWith(".html"))nom+=".html";let blob=new Blob([code],{type:"text/html"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nom;document.body.appendChild(a);a.click();a.remove();}
-// FONDATEUR - TU CRÉES TON CODE DÈS LE PREMIER ACCÈS, TOI-MÊME, PAS DANS LE FICHIER, PAS D'EMPREINTE
 function codeExiste(){return !!localStorage.getItem("jd_fond_code");}
 function ouvrirFond(){
 document.getElementById("fond").classList.add("open");
