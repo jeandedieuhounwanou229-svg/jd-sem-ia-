@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>JD SEM IA</title>
+<title>JD SEM IA - WhatsApp</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -98,8 +98,18 @@ footer{display:flex;justify-content:space-between;padding:6px 12px;background:#f
 <section id="fond" aria-label="Espace fondateur">
 <h2>👑 Espace Fondateur</h2>
 <div id="fondLogin" class="box">
+<div id="blocCreer" style="display:none;">
+<div class="pw-wrap"><input id="codeCreer1" type="password" placeholder="Crée ton code secret" minlength="6"><button type="button" class="eye" onclick="togglePw('codeCreer1',this)">👁️</button></div>
+<div class="pw-wrap"><input id="codeCreer2" type="password" placeholder="Confirme ton code secret" minlength="6"><button type="button" class="eye" onclick="togglePw('codeCreer2',this)">👁️</button></div>
+<button class="b" onclick="creerCodeFond()">Créer mon code</button>
+<p class="ok" id="msgCreer" style="min-height:18px;"></p>
+</div>
+<div id="blocEntrer" style="display:none;">
 <div class="pw-wrap"><input id="passFond" type="password" placeholder="Code secret" minlength="6" autocomplete="current-password"><button type="button" class="eye" onclick="togglePw('passFond',this)">👁️</button></div>
-<button class="b" onclick="entrerFondateur()">Entrer</button><button class="b s" onclick="fermerFondateur()">Fermer</button><p class="ok" id="passMsg" style="min-height:18px;"></p>
+<button class="b" onclick="entrerFondateur()">Entrer</button>
+<p class="ok" id="passMsg" style="min-height:18px;"></p>
+</div>
+<button class="b s" onclick="fermerFondateur()">Fermer</button>
 </div>
 <div id="fondPanel" style="display:none;">
 <p class="ok" id="statFondateur"></p><p class="ok">Dernier discernement : <span id="derniereRelireAuto">Aucun</span></p>
@@ -119,9 +129,6 @@ footer{display:flex;justify-content:space-between;padding:6px 12px;background:#f
 </section>
 <script>
 if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-// ★ TOI SEUL, TU CRÉES TON CODE ICI, UNE SEULE FOIS, MIN 6 CARACTÈRES ★
-// Tu effaces METS_TON_CODE_ICI, tu mets ton code à toi, entre les " ". Tu ne le dis à personne.
-const CODE_FONDATEUR = "METS_TON_CODE_ICI";
 const AI_URL="https://text.pollinations.ai/openai";
 const LEVELS={ci:{n:"CI",p:"CI",ex:["Comment faire 14 + 9 ?","C'est quoi un carré ?"]},prim:{n:"CE - CM",p:"CE - CM",ex:["Explique-moi les fractions","Comment poser 348 × 12 ?"]},col:{n:"Collège",p:"Collège",ex:["Comment résoudre 3x + 5 = 20 ?","Explique Pythagore"]},lyc:{n:"Lycée",p:"Lycée",ex:["Comment dériver x^3 ?","Étudie le signe de x^2 - 5x + 6"]},uni:{n:"Université",p:"Université",ex:["Calcule l'intégrale de x·e^x","Diagonaliser une matrice 2x2 ?"]}};
 const MATS=["Maths","PCT","Anglais","Français","Histoire-Géo","SVT","Philosophie"];
@@ -132,6 +139,7 @@ function togglePw(id,btn){let i=document.getElementById(id);i.type=i.type==="pas
 const enc=new TextEncoder(); const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 async function sha(t){return hex(await crypto.subtle.digest("SHA-256",enc.encode(t)))}
 async function hashCode(c){return await sha(c);}
+async function hashCodeFond(c){return await sha("jd-sem-ia-"+c);}
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const today=()=>new Date().toISOString().slice(0,10);
@@ -246,14 +254,31 @@ function rechercherInscrit(){let q=net(document.getElementById("rechercheInscrit
 function traduireJDFR(){let code=document.getElementById("codeJDFR").value;let couleur="#00a884";let mC=code.match(/<couleur>(.*?)<\/couleur>/);if(mC){let c=mC[1].trim().toLowerCase();if(c==="rouge")couleur="#e11d48";if(c==="bleu")couleur="#1976d2";if(c==="jaune")couleur="#b45309";if(c==="violet")couleur="#7c3aed";}let html=code.replace(/<debut>/g,"").replace(/<\/debut>/g,"");html=html.replace(/<titre>(.*?)<\/titre>/g,"<h1 style='color:"+couleur+";'>$1</h1>");html=html.replace(/<sous-titre>(.*?)<\/sous-titre>/g,"<h3>$1</h3>");html=html.replace(/<paragraphe>(.*?)<\/paragraphe>/g,"<p>$1</p>");html=html.replace(/<bouton lien="(.*?)">(.*?)<\/bouton>/g,"<a href='$1' style='display:block;text-align:center;background:"+couleur+";color:#fff;padding:13px;border-radius:12px;text-decoration:none;font-weight:700;'>$2</a>");html=html.replace(/<couleur>.*?<\/couleur>/g,"");document.getElementById("resJDFR").innerHTML="<div style='background:#fff;padding:16px;border-radius:12px;'><b>Ton site en JDFR :</b><br>"+html+"</div>";}
 function telechargerJDFR(){let code=document.getElementById("codeJDFR").value;let blob=new Blob([code],{type:"text/plain"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="mon-site.jdfr";a.click();}
 function telechargerHTML(){let nom=net(document.getElementById("nomFichier").value);let code=document.getElementById("codeHTML").value;if(!nom||!code.trim())return;if(!nom.toLowerCase().endsWith(".html"))nom+=".html";let blob=new Blob([code],{type:"text/html"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nom;document.body.appendChild(a);a.click();a.remove();}
-// ESPACE FONDATEUR - UNIQUEMENT TON CODE SECRET, PAS D'EMPREINTE
-function ouvrirFond(){let f=document.getElementById("fond");f.classList.add("open");if(unlockedFond){document.getElementById("fondLogin").style.display="none";document.getElementById("fondPanel").style.display="block";}else{document.getElementById("fondLogin").style.display="block";document.getElementById("fondPanel").style.display="none";}}
+// FONDATEUR - TU CRÉES TON CODE DÈS LE PREMIER ACCÈS, TOI-MÊME, PAS DANS LE FICHIER, PAS D'EMPREINTE
+function codeExiste(){return !!localStorage.getItem("jd_fond_code");}
+function ouvrirFond(){
+document.getElementById("fond").classList.add("open");
+if(unlockedFond){document.getElementById("fondLogin").style.display="none";document.getElementById("fondPanel").style.display="block";return;}
+document.getElementById("fondLogin").style.display="block";document.getElementById("fondPanel").style.display="none";
+if(!codeExiste()){document.getElementById("blocCreer").style.display="block";document.getElementById("blocEntrer").style.display="none";}
+else{document.getElementById("blocCreer").style.display="none";document.getElementById("blocEntrer").style.display="block";}
+}
 function fermerFondateur(){unlockedFond=false;tentativesFond=0;document.getElementById("fond").classList.remove("open");document.getElementById("passFond").value="";}
+async function creerCodeFond(){
+let c1=document.getElementById("codeCreer1").value;let c2=document.getElementById("codeCreer2").value;
+if(!c1||c1.length<6){document.getElementById("msgCreer").textContent="Code : 6 caractères minimum.";return;}
+if(c1!==c2){document.getElementById("msgCreer").textContent="Les 2 codes ne sont pas les mêmes.";return;}
+let h=await hashCodeFond(c1);localStorage.setItem("jd_fond_code",h);
+document.getElementById("codeCreer1").value="";document.getElementById("codeCreer2").value="";document.getElementById("msgCreer").textContent="";
+document.getElementById("blocCreer").style.display="none";document.getElementById("blocEntrer").style.display="block";
+document.getElementById("passMsg").textContent="Code créé. Entre ton code.";
+}
 async function entrerFondateur(){
 let code=document.getElementById("passFond").value;
 if(!code||code.length<6){document.getElementById("passMsg").textContent="Code : 6 caractères minimum.";return;}
 if(tentativesFond>=3){document.getElementById("passMsg").textContent="Verrouillé. Recharge la page.";return;}
-if(code===CODE_FONDATEUR){unlockedFond=true;tentativesFond=0;document.getElementById("passFond").value="";document.getElementById("passMsg").textContent="";document.getElementById("fondLogin").style.display="none";document.getElementById("fondPanel").style.display="block";afficherInscrits(inscrits);voirNonRes();afficherDocsFond();afficherCodesPremium();afficherLecons();afficherFormules();afficherFonctionsOnOff();afficherFonctionsDyn();let g=lsGet("pm_gh",{});document.getElementById("gOwner").value=g.owner||"";document.getElementById("gRepo").value=g.repo||"";document.getElementById("gToken").value=g.token||"";document.getElementById("cfgAccueil").value=data.welcome||"";document.getElementById("cfgExtra").value=data.extra||"";document.getElementById("cfgFree").value=data.free;let el=document.getElementById("statFondateur");if(el)el.textContent="👥 "+inscrits.length+" inscrits · 📚 "+data.docs.length+" documents · "+data.docs.reduce((a,d)=>a+d.chunks.length,0)+" extraits";}
+let h=await hashCodeFond(code);
+if(h===localStorage.getItem("jd_fond_code")){unlockedFond=true;tentativesFond=0;document.getElementById("passFond").value="";document.getElementById("passMsg").textContent="";document.getElementById("fondLogin").style.display="none";document.getElementById("fondPanel").style.display="block";afficherInscrits(inscrits);voirNonRes();afficherDocsFond();afficherCodesPremium();afficherLecons();afficherFormules();afficherFonctionsOnOff();afficherFonctionsDyn();let g=lsGet("pm_gh",{});document.getElementById("gOwner").value=g.owner||"";document.getElementById("gRepo").value=g.repo||"";document.getElementById("gToken").value=g.token||"";document.getElementById("cfgAccueil").value=data.welcome||"";document.getElementById("cfgExtra").value=data.extra||"";document.getElementById("cfgFree").value=data.free;let el=document.getElementById("statFondateur");if(el)el.textContent="👥 "+inscrits.length+" inscrits · 📚 "+data.docs.length+" documents · "+data.docs.reduce((a,d)=>a+d.chunks.length,0)+" extraits";}
 else{tentativesFond++;document.getElementById("passMsg").textContent="Code incorrect.";}
 }
 document.getElementById("logo").ondblclick=ouvrirFond;
