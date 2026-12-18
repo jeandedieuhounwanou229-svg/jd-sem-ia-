@@ -2,162 +2,132 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>JD SEM IA – Professeur du CI à l’université</title>
+<title>JD SEM IA – Professeur de maths</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.0/math.min.js"></script>
 <style>
-:root{--bg:#eef2f7;--grid:#c9d6e6;--ink:#14233c;--soft:#5b6b82;--card:#fff;--line:#b9c7da;--mark:#f2c230;--onmark:#14233c;--me:#14233c;--onme:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1a2c;--grid:#1c2c46;--ink:#e8eef8;--soft:#93a4bf;--card:#16253d;--line:#2c405f;--me:#f2c230;--onme:#14233c}}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
-body{display:flex;flex-direction:column;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
-header{padding:12px 16px 10px;background:var(--bg);border-bottom:2px solid var(--ink);flex:none}
-.top{display:flex;align-items:center;gap:10px}
-.logo{flex:none;width:46px;height:46px;border:3px solid var(--mark);border-radius:50%;background:var(--card) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.3rem;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-h1{margin:0;font-size:1.4rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
-h1 .m{background:var(--mark);color:var(--onmark);padding:0 .2em;border-radius:3px}
-.sub{margin:2px 0 0;font-size:.75rem;color:var(--soft)}
-.levels{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px}
-.levels button{flex:none;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:inherit;font-weight:600;padding:4px 12px;border-radius:999px;cursor:pointer}
-.levels button[aria-pressed="true"]{background:var(--mark);color:var(--onmark)}
-.mats{display:flex;gap:6px;overflow-x:auto;margin-top:6px;padding-bottom:2px}
-.mats button{flex:none;border:2px dashed var(--ink);background:var(--card);color:var(--ink);font:inherit;font-size:.85rem;font-weight:600;padding:3px 10px;border-radius:999px;cursor:pointer}
-.mats button[aria-pressed="true"]{background:var(--ink);color:#fff}
-.hint{margin:8px 0 0;color:var(--soft);font-size:.875rem}
-.tabs{display:flex;gap:6px;padding:8px 16px;background:var(--bg);border-bottom:2px solid var(--ink);overflow-x:auto;flex:none}
-.tabs button{flex:none;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:inherit;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer}
-.tabs button[aria-pressed="true"]{background:var(--mark);color:var(--onmark)}
-#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
-.msg{max-width:min(92%,640px);padding:10px 14px;border:2px solid var(--ink);border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg.bot{align-self:flex-start;background:var(--card);border-bottom-left-radius:2px}
-.msg.me{align-self:flex-end;background:var(--me);color:var(--onme);border-bottom-right-radius:2px}
-.msg.err{border-color:#c0392b;color:#c0392b}
-.start{align-self:flex-start;max-width:640px}.start p{margin:0 0 8px}
-.start button{display:block;margin:0 0 6px;border:2px dashed var(--ink);background:var(--card);color:var(--ink);font:inherit;padding:6px 12px;border-radius:10px;cursor:pointer;text-align:left}
-form{display:flex;gap:8px;padding:10px 16px;background:var(--bg);border-top:2px solid var(--ink);flex:none}
-#q{flex:1;resize:none;height:46px;max-height:120px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);padding:8px 12px;font:inherit;font-size:16px}
-.go{border:2px solid var(--ink);background:var(--mark);color:var(--onmark);font:inherit;font-weight:800;padding:0 16px;border-radius:10px;cursor:pointer}
+body{display:flex;flex-direction:column;background:#ECE5DD;color:#111b21;font:15px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+/* BARRE WHATSAPP EN HAUT - ON NE TOUCHE PAS LA PLATEFORME, JUSTE LE LOOK */
+header{background:#075E54;color:#fff;padding:10px 12px;display:flex;align-items:center;gap:10px;flex:none}
+.logo{flex:none;width:46px;height:46px;border-radius:50%;background:#fff center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.3rem;color:#075E54;border:2px solid #fff;user-select:none;cursor:pointer}
+.top-txt{flex:1;min-width:0}
+.top-txt h1{margin:0;font-size:17px;font-weight:800;line-height:1.1}
+.top-txt h1 .m{color:#25D366}
+.top-txt p{margin:2px 0 0;font-size:11px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-txt small{display:block;font-size:11px;color:#d9fdd3}
+.levels{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#075E54;flex:none}
+.levels button{flex:none;border:none;background:rgba(255,255,255,.15);color:#fff;font:inherit;font-weight:600;padding:5px 12px;border-radius:999px;cursor:pointer}
+.levels button[aria-pressed="true"]{background:#25D366;color:#06281a}
+.hint{margin:0;padding:6px 12px;background:#f0f2f5;color:#54656f;font-size:12px;flex:none}
+/* CHAT WHATSAPP - FOND BEIGE, BULLES */
+#chat{flex:1;overflow-y:auto;padding:16px 12px;display:flex;flex-direction:column;gap:8px;background:#ECE5DD;background-image:url("https://i.imgur.com/8y7Z0tL.png");background-size:300px}
+.msg{max-width:85%;padding:8px 10px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 1px rgba(0,0,0,.15);font-size:15px}
+.msg.bot{align-self:flex-start;background:#fff;border-top-left-radius:2px}
+.msg.me{align-self:flex-end;background:#DCF8C6;border-top-right-radius:2px}
+.msg.err{border:1px solid #c0392b;color:#c0392b;background:#fff}
+.start{align-self:flex-start;max-width:90%}
+.start p{margin:0 0 8px;background:#fff;padding:10px 12px;border-radius:12px;box-shadow:0 1px 1px rgba(0,0,0,.15)}
+.start button{display:block;margin:0 0 6px;border:1px dashed #075E54;background:#fff;color:#075E54;font:inherit;padding:7px 12px;border-radius:999px;cursor:pointer;text-align:left}
+/* BARRE WHATSAPP EN BAS - UNE SEULE BARRE RONDE */
+form{display:flex;gap:8px;padding:8px 10px;background:#f0f2f5;flex:none;align-items:flex-end}
+#q{flex:1;resize:none;height:46px;max-height:120px;border:none;border-radius:24px;background:#fff;padding:10px 14px;font:inherit;font-size:16px;outline:none;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.go{flex:none;width:48px;height:48px;border:none;background:#00a884;color:#fff;font:inherit;font-weight:800;font-size:18px;border-radius:50%;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .go:disabled{opacity:.5}
-.code{display:flex;gap:6px;margin:0 16px 8px}.code[hidden]{display:none}
-.code input{flex:1;border:2px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink);padding:6px 10px;font:inherit;font-size:16px}
-.code button{border:2px solid var(--ink);background:var(--mark);color:var(--onmark);font:inherit;font-weight:600;border-radius:8px;padding:0 12px;cursor:pointer}
-footer{display:flex;justify-content:space-between;gap:8px;padding:0 16px calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg);font-size:.75rem;color:var(--soft);flex:none}
-footer button{border:0;background:none;color:var(--soft);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
-#fond{position:fixed;inset:0;z-index:50;overflow-y:auto;background:var(--bg);padding:14px 16px 28px}
+.code{display:flex;gap:6px;margin:0 12px 8px}.code[hidden]{display:none}
+.code input{flex:1;border:none;border-radius:999px;background:#fff;padding:8px 12px;font:inherit;font-size:15px;outline:none}
+.code button{border:none;background:#00a884;color:#fff;font:inherit;font-weight:600;border-radius:999px;padding:0 14px;cursor:pointer}
+footer{display:flex;justify-content:space-between;gap:8px;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));background:#f0f2f5;font-size:11px;color:#8696a0;flex:none}
+footer button{border:0;background:none;color:#00a884;font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+#fond{position:fixed;inset:0;z-index:50;overflow-y:auto;background:#f0f2f5;padding:14px 16px 28px}
 #fond[hidden],[hidden]{display:none!important}
-#fond h2{margin:0 0 4px;font-size:1.25rem}#fond h3{margin:18px 0 6px;font-size:1rem}
-.box{border:2px solid var(--ink);background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px}
-#fond input,#fond textarea,#fond select{display:block;width:100%;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px;margin:4px 0 8px;font:inherit;font-size:16px}
+#fond h2{margin:0 0 4px;font-size:1.25rem;color:#075E54}#fond h3{margin:18px 0 6px;font-size:1rem;color:#075E54}
+.box{border:1px solid #e9edef;background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+#fond input,#fond textarea{display:block;width:100%;border:1px solid #d1d7db;border-radius:8px;background:#fff;color:#111b21;padding:9px;margin:4px 0 8px;font:inherit;font-size:15px}
 #fond textarea{height:110px}
-.b{border:2px solid var(--ink);background:var(--mark);color:var(--onmark);font:inherit;font-weight:600;padding:6px 14px;border-radius:8px;cursor:pointer;margin:2px 4px 2px 0}
-.b.s{background:var(--card);color:var(--ink)}
-.row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--line)}
-.ok{color:var(--soft);font-size:.875rem;margin:4px 0;overflow-wrap:anywhere}
-.hash{font-family:monospace;font-size:.75rem;background:var(--bg);border:2px dashed var(--ink);padding:8px;border-radius:8px;overflow-wrap:anywhere;user-select:all}
-.ph{width:90px;height:90px;border-radius:50%;border:4px solid var(--mark);background:var(--bg) center/cover no-repeat;margin-bottom:8px}
-.authbar{display:flex;gap:6px;padding:8px 16px;background:var(--bg);border-bottom:1px dashed var(--line);flex:none}
-.authbar input{flex:1;border:2px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink);padding:6px 10px;font:inherit;font-size:14px}
-.authbar button{border:2px solid var(--ink);background:var(--mark);color:var(--onmark);font:inherit;font-weight:700;border-radius:8px;padding:0 10px;cursor:pointer}
-:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.b{border:none;background:#00a884;color:#fff;font:inherit;font-weight:600;padding:8px 14px;border-radius:999px;cursor:pointer;margin:2px 4px 2px 0}
+.b.s{background:#e9edef;color:#111b21}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #f0f2f5}
+.ok{color:#667781;font-size:.875rem;margin:4px 0;overflow-wrap:anywhere}
+.hash{font-family:monospace;font-size:.75rem;background:#fff;border:1px dashed #075E54;padding:8px;border-radius:8px;overflow-wrap:anywhere;user-select:all}
+.ph{width:90px;height:90px;border-radius:50%;border:3px solid #00a884;background:#fff center/cover no-repeat;margin-bottom:8px}
+:focus-visible{outline:3px solid #00a884;outline-offset:2px}
 </style>
 </head>
 <body>
 <header>
-  <div class="top">
-    <div class="logo" id="logo" aria-hidden="true">√</div>
-    <div><h1>JD SEM <span class="m">IA</span></h1><p class="sub">Professeur du CI à l’université • Bénin 🇧🇯 • Jean De Dieu Semassa HOUNWANOU, Fondateur</p></div>
-  </div>
-  <div class="levels" id="levels" role="group" aria-label="Niveau"></div>
-  <div class="mats" id="mats" role="group" aria-label="Matière"></div>
-  <p class="hint" id="hint"></p>
+  <div class="logo" id="logo" aria-hidden="true">√</div>
+  <div class="top-txt"><h1>JD SEM <span class="m">IA</span></h1><p>Professeur de maths, du CI à l’université • Bénin 🇧🇯</p><small>🟢 en ligne - Reliée au Professeur - Elle discerne</small></div>
+  <div style="font-size:20px;">📞&nbsp;&nbsp;⋮</div>
 </header>
-<div class="authbar" id="authBar"><input id="authNom" placeholder="Ton prénom"><input id="authNum" placeholder="Ton numéro"><button type="button" id="authBtn">Entrer - 1 seule fois</button><span id="authMsg" class="ok"></span></div>
-<nav class="tabs" id="tabs" role="tablist">
-  <button type="button" data-tab="chat" aria-pressed="true">💬 Conversation</button>
-  <button type="button" data-tab="conjugaison">📖 Conjugaison</button>
-  <button type="button" data-tab="calcul">🧮 Calculateur</button>
-  <button type="button" data-tab="scanner">📸 Scanner</button>
-  <button type="button" data-tab="generateur">💻 Générateur + JDFR</button>
-  <button type="button" data-tab="historique">🕘 Historique</button>
-  <button type="button" data-tab="guide">📖 Guide</button>
-</nav>
+<div class="levels" id="levels" role="group" aria-label="Niveau"></div>
+<p class="hint" id="hint"></p>
 <div id="chat" aria-live="polite"></div>
 <form id="f">
-  <textarea id="q" rows="1" placeholder="Pose ta question ou écris ton exercice" aria-label="Ta question"></textarea>
-  <button class="go" id="go" type="submit">Envoyer</button>
+  <textarea id="q" rows="1" placeholder="Message..." aria-label="Ta question"></textarea>
+  <button class="go" id="go" type="submit">➤</button>
 </form>
 <div id="codeBox" class="code" hidden><input id="codeIn" placeholder="Ton code premium" aria-label="Code premium"><button type="button" id="codeOk">Valider</button></div>
 <footer><span>Créée par Jean De Dieu Semassa HOUNWANOU, Fondateur • Abomey-Calavi</span><span><button type="button" id="reset">Nouvelle conversation</button> · <button type="button" id="codeBtn">J’ai un code</button></span></footer>
 
-<!-- ESPACE FONDATEUR - RIDEAU CACHE, PAS UNE PAGE, JAMAIS ACCESSIBLE SANS CODE -->
 <section id="fond" hidden aria-label="Espace fondateur">
   <div id="login">
-    <h2>Espace fondateur - SÉCURISÉ</h2>
-    <p class="ok">Cet espace n'est pas une page. Il ne s'ouvre que par double-clic sur le logo √ en haut, avec ton code secret. Sans code, personne ne peut entrer.</p>
+    <h2>Espace fondateur</h2>
+    <p class="ok">Double-clic sur le logo √ en haut pour ouvrir. Sans code secret, personne ne peut entrer.</p>
     <div class="box" id="loginBox">
       <input id="pass" type="password" placeholder="Ton code secret" autocomplete="current-password">
       <button class="b" id="passOk" type="button">Entrer</button><button class="b s" id="passX" type="button">Annuler</button>
       <p class="ok" id="passMsg"></p>
     </div>
     <div class="box" id="setupBox" hidden>
-      <p class="ok">Première fois : aucun code n’est encore enregistré dans le fichier. Choisis un code long (12 caractères ou plus), puis suis les instructions. Après, il faudra republier le fichier.</p>
+      <p class="ok">Première fois : aucun code n’est encore enregistré dans le fichier. Choisis un code long (12 caractères ou plus), puis suis les instructions.</p>
       <input id="newPass" type="password" placeholder="Nouveau code secret" autocomplete="new-password">
       <button class="b" id="setupOk" type="button">Créer l’empreinte</button><button class="b s" id="setupX" type="button">Annuler</button>
       <p class="ok" id="setupMsg"></p><div class="hash" id="setupHash" hidden></div>
     </div>
   </div>
   <div id="panel" hidden>
-    <h2>Espace fondateur - ✅ Déverrouillé</h2><p class="ok" id="fStat"></p>
+    <h2>Espace fondateur</h2><p class="ok" id="fStat"></p>
     <p class="ok">Dernier discernement automatique : <span id="derniereRelireAuto">Aucun pour le moment.</span></p>
-    <h3>👥 Inscrits</h3><div class="box"><input id="rechercheInscrit" placeholder="Rechercher un inscrit..."><div id="listeInscrits"></div></div>
-    <h3>Ma photo - Pour tout le monde</h3><div class="box"><div class="ph" id="phPrev"></div><input id="phFile" type="file" accept="image/*"><p class="ok" id="phMsg"></p></div>
+    <h3>Ma photo</h3><div class="box"><div class="ph" id="phPrev"></div><input id="phFile" type="file" accept="image/*"><p class="ok" id="phMsg"></p></div>
     <h3>Réglages</h3><div class="box">
       <label>Message d’accueil<input id="cWelcome" placeholder="Bonjour ! Choisis ton niveau…"></label>
       <label>Consignes en plus pour le professeur<textarea id="cExtra" placeholder="Ex : donne des exemples avec des prix en FCFA"></textarea></label>
       <label>Questions gratuites par jour et par élève<input id="cFree" type="number" min="0" value="10"></label>
       <button class="b" id="cSave" type="button">Appliquer</button><span class="ok" id="cMsg"></span>
     </div>
-    <h3>Documents à apprendre - Ancien + Nouveau</h3><div class="box">
+    <h3>Documents à apprendre</h3><div class="box">
       <input id="dTitle" placeholder="Titre (ex : Programme 3ème – Pythagore)">
       <textarea id="dText" placeholder="Colle ici un cours, des exercices corrigés, des formules…"></textarea>
       <button class="b" id="dAdd" type="button">Ajouter ce texte</button>
       <p class="ok">Ou envoie un fichier PDF, TXT ou MD :</p><input id="dFile" type="file" accept=".pdf,.txt,.md" multiple>
-      <p class="ok">Ou cherche sur Wikipédia :</p><input id="sujetWiki" placeholder="Ex : Pythagore, Histoire du Bénin..."><button class="b" id="wikiBtn" type="button">🌍 Faire Lire Wikipédia</button>
+      <p class="ok">Ou Wikipédia :</p><input id="sujetWiki" placeholder="Ex : Pythagore, Histoire du Bénin..."><button class="b" id="wikiBtn" type="button">🌍 Faire Lire Wikipédia</button>
       <p class="ok" id="dMsg"></p><div id="dList"></div>
-      <p class="ok">🧪 Teste-la : <input id="testQ" placeholder="Pose une question sur ton document..."><button class="b" id="testBtn" type="button">Tester si elle a appris</button><span class="ok" id="testRes"></span></p>
     </div>
-    <h3>📖 Leçons - Ancien conservé</h3><div class="box"><input id="leconMat" placeholder="Matière - Ex : Maths"><textarea id="leconTexte" placeholder="Leçon complète..."></textarea><button class="b" id="leconAdd" type="button">+ Ajouter / Modifier une leçon</button><div id="listeLecons"></div></div>
+    <h3>📖 Leçons - Ancien conservé</h3><div class="box"><input id="leconMat" placeholder="Matière - Ex : Maths"><textarea id="leconTexte" placeholder="Leçon complète..."></textarea><button class="b" id="leconAdd" type="button">+ Ajouter une leçon</button><div id="listeLecons"></div></div>
     <h3>🧮 Formules - Ancien conservé</h3><div class="box"><input id="formNom" placeholder="Nom - Ex : Pythagore"><input id="formContenu" placeholder="Formule - Ex : a²+b²=c²"><button class="b" id="formAdd" type="button">+ Ajouter une formule</button><div id="listeFormules"></div></div>
-    <h3>⚙️ Fonctions ON / OFF - Ancien conservé</h3><div class="box" id="listeFonctions"></div>
-    <h3>✨ Ajouter une Fonction - Sans code - Ancien conservé</h3><div class="box"><input id="nvNom" placeholder="Nom - Ex : Histoire du Bénin"><input id="nvMots" placeholder="Mots-clés - Ex : bénin, dahomey"><textarea id="nvRep" placeholder="Réponse complète..."></textarea><button class="b" id="nvAdd" type="button">🚀 Ajouter la fonction</button><div id="listeFonctionsDyn"></div></div>
-    <h3>❓ Questions non résolues - Ancien conservé</h3><div class="box"><div id="listeNonRes"></div><button class="b" id="voirNonRes" type="button">Voir les questions non résolues</button></div>
+    <h3>✨ Ajouter une Fonction - Sans code</h3><div class="box"><input id="nvNom" placeholder="Nom - Ex : Histoire du Bénin"><input id="nvMots" placeholder="Mots-clés - Ex : bénin, dahomey"><textarea id="nvRep" placeholder="Réponse complète..."></textarea><button class="b" id="nvAdd" type="button">🚀 Ajouter la fonction</button><div id="listeFonctionsDyn"></div></div>
+    <h3>❓ Questions non résolues</h3><div class="box"><div id="listeNonRes"></div><button class="b" id="voirNonRes" type="button">Voir les questions non résolues</button></div>
     <h3>Codes premium</h3><div class="box"><input id="pDays" type="number" min="1" value="30" aria-label="Durée en jours"><button class="b" id="pGen" type="button">Créer un code (durée en jours ci-dessus)</button><p class="ok" id="pNew"></p><div id="pList"></div></div>
-    <h3>Publier pour tous les élèves</h3><div class="box"><p class="ok">Tes changements ne sont visibles que sur ton appareil tant que tu ne publies pas. La publication écrit le fichier <b>data.json</b> dans ton dépôt GitHub.</p><input id="gOwner" placeholder="Ton nom GitHub (ex : jean-dedieu)"><input id="gRepo" placeholder="Nom du dépôt (ex : jd-sem-ia)"><input id="gToken" type="password" placeholder="Token GitHub (Contents : Read and write, ce dépôt seulement)"><p class="ok">Le token reste sur cet appareil. Ne l’utilise que sur ton propre téléphone ou ordinateur.</p><button class="b" id="gPub" type="button">Publier maintenant</button><p class="ok" id="gMsg"></p></div>
+    <h3>Publier pour tous les élèves</h3><div class="box"><p class="ok">Tes changements ne sont visibles que sur ton appareil tant que tu ne publies pas. La publication écrit le fichier <b>data.json</b> dans ton dépôt GitHub.</p><input id="gOwner" placeholder="Ton nom GitHub (ex : jean-dedieu)"><input id="gRepo" placeholder="Nom du dépôt (ex : jd-sem-ia)"><input id="gToken" type="password" placeholder="Token GitHub (Contents : Read and write, ce dépôt seulement)"><p class="ok">Le token reste sur cet appareil.</p><button class="b" id="gPub" type="button">Publier maintenant</button><p class="ok" id="gMsg"></p></div>
     <button class="b s" id="fClose" type="button">Fermer - Verrouiller</button>
   </div>
 </section>
 
 <script>
-/* ====== À RÉGLER UNE SEULE FOIS ====== */
-const FOUNDER_HASH = "";                 // empreinte de ton code secret - METS LA TIENNE ICI, sinon personne ne peut entrer, même toi
-const SALT = "jd-sem-ia-v1-change-moi";  // mets ici une phrase au hasard, AVANT de créer l’empreinte
+const FOUNDER_HASH = "";
+const SALT = "jd-sem-ia-v1-change-moi";
 const AI_URL = "https://text.pollinations.ai/openai";
-const LEVELS={ci:{n:"CI",d:"Nombres jusqu’à 100, addition, soustraction, formes simples.",p:"CI (nombres jusqu’à 100, addition, soustraction, formes simples)",ex:["Comment faire 14 + 9 ?","C’est quoi un carré ?"]},prim:{n:"CE – CM",d:"Tables, multiplication, division, fractions simples, mesures.",p:"CE – CM (tables, multiplication, division, fractions simples, mesures)",ex:["Explique-moi les fractions","Comment poser 348 × 12 ?"]},col:{n:"Collège",d:"Fractions, proportionnalité, équations, géométrie, Pythagore.",p:"Collège (fractions, proportionnalité, équations, géométrie, Pythagore)",ex:["Comment résoudre 3x + 5 = 20 ?","Explique le théorème de Pythagore"]},lyc:{n:"Lycée",d:"Fonctions, dérivées, suites, probabilités, trigonométrie.",p:"Lycée (fonctions, dérivées, suites, probabilités, trigonométrie)",ex:["Comment dériver x^3 ?","Étudie le signe de x^2 − 5x + 6"]},uni:{n:"Université",d:"Analyse, algèbre linéaire, intégrales, séries, probabilités.",p:"Université (analyse, algèbre linéaire, intégrales, séries, probabilités)",ex:["Calcule l’intégrale de x·e^x","Comment diagonaliser une matrice 2×2 ?"]}};
-const MATS=["Maths","PCT","Anglais","Français","Histoire-Géo","SVT","Philosophie"];
+const LEVELS={ci:{n:"CI",d:"Nombres jusqu’à 100, addition, soustraction, formes simples.",p:"CI (nombres jusqu’à 100, addition, soustraction, formes simples)",ex:["Comment faire 14 + 9 ?","C’est quoi un carré ?"]},prim:{n:"CE – CM",d:"Tables, multiplication, division, fractions simples, mesures.",p:"CE – CM (tables, multiplication, division, fractions simples, mesures)",ex:["Explique-moi les fractions","Comment poser 348 × 12 ?"]},col:{n:"Collège",d:"Fractions, proportionnalité, équations, géométrie, Pythagore.",p:"Collège (fractions, proportionnalité, équations, géométrie, Pythagore)",ex:["Comment résoudre 3x + 5 = 20 ?","Explique le théorème de Pythagore"]},lyc:{n:"Lycée",d:"Fonctions, dérivées, suites, probabilités, trigonométrie.",p:"Lycée (fonctions, dérivées, suites, probabilités, trigonométrie)",ex:["Comment dériver x^3 · sin(x) ?","Étudie le signe de x^2 − 5x + 6"]},uni:{n:"Université",d:"Analyse, algèbre linéaire, intégrales, séries, probabilités.",p:"Université (analyse, algèbre linéaire, intégrales, séries, probabilités)",ex:["Calcule l’intégrale de x·e^x","Comment diagonaliser une matrice 2×2 ?"]}};
 const $=id=>document.getElementById(id);
 const chat=$("chat"),q=$("q"),go=$("go");
-let level="col",matiereChoisie="Maths",msgs=[],busy=false,unlocked=false,tentativesFond=0,tabActuel="chat";
+let level="col",msgs=[],busy=false,unlocked=false,tentativesFond=0;
 let data={welcome:"",extra:"",free:10,photo:"",codes:[],docs:[]};
-let hist=[];try{hist=JSON.parse(localStorage.getItem("jd_hist")||"[]")}catch(e){}
-let inscrits=[];try{inscrits=JSON.parse(localStorage.getItem("jd_inscrits")||"[]")}catch(e){}
-let utilisateurActuel=null;try{utilisateurActuel=JSON.parse(localStorage.getItem("jd_user")||"null")}catch(e){}
 let lecons={Maths:"Pythagore. Hypoténuse² = Côté1² + Côté2². Ex : 3²+4²=25 donc Hyp=5.",PCT:"Atome = Protons + Neutrons + Électrons.",Anglais:"Present Perfect = Have/Has + Participe passé.",Français:"Le participe passé avec être s'accorde.",SVT:"Photosynthèse = Soleil + Eau + CO2 = Nourriture + Oxygène.",Philosophie:"Descartes : Je pense, donc je suis.","Histoire-Géo":"La colonisation, c'est l'occupation d'un pays par un autre."};
-try{let l=JSON.parse(localStorage.getItem("jd_lecons")||"null");if(l)lecons=l}catch(e){}
 let formules=[];try{formules=JSON.parse(localStorage.getItem("jd_formules")||"[]")}catch(e){}
 let fonctionsDyn=[];try{fonctionsDyn=JSON.parse(localStorage.getItem("jd_fonctions_dyn")||"[]")}catch(e){}
-let fonctionsOnOff={conversation:true,conjugaison:true,calcul:true,scanner:true,generateur:true,jdfr:true,recherche:true};try{let f=JSON.parse(localStorage.getItem("jd_fonctions_onoff")||"null");if(f)fonctionsOnOff=f}catch(e){}
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const today=()=>new Date().toISOString().slice(0,10);
@@ -168,108 +138,52 @@ const ech=t=>{let d=document.createElement("div");d.textContent=t;return d.inner
 const net=t=>String(t||"").replace(/<[^>]*>/g,"").trim();
 const norm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const STOP=new Set("les des une que qui quoi est sont pour dans avec par sur pas comment cest quel quelle explique moi mon ton".split(" "));
-function renderLevels(){const box=$("levels");box.textContent="";for(const k in LEVELS){const b=document.createElement("button");b.type="button";b.textContent=LEVELS[k].n;b.setAttribute("aria-pressed",k===level);b.onclick=()=>{level=k;renderLevels();if(!msgs.length)start()};box.appendChild(b)};const m=$("mats");m.textContent="";MATS.forEach(x=>{const b=document.createElement("button");b.type="button";b.textContent=x;b.setAttribute("aria-pressed",x===matiereChoisie);b.onclick=()=>{matiereChoisie=x;renderLevels()};m.appendChild(b)});$("hint").textContent=LEVELS[level].d+" • Matière : "+matiereChoisie;}
-function start(){if(tabActuel!=="chat")return;chat.textContent="";const s=document.createElement("div");s.className="start";const p=document.createElement("p");p.textContent=(data.welcome||"Bonjour ! Je suis JD SEM IA. Choisis ton niveau en haut, puis écris ta question.")+" Par exemple :";s.appendChild(p);for(const t of LEVELS[level].ex){const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>{q.value=t;send()};s.appendChild(b)}chat.appendChild(s);}
+function renderLevels(){const box=$("levels");box.textContent="";for(const k in LEVELS){const b=document.createElement("button");b.type="button";b.textContent=LEVELS[k].n;b.setAttribute("aria-pressed",k===level);b.onclick=()=>{level=k;renderLevels();if(!msgs.length)start()};box.appendChild(b)}$("hint").textContent=LEVELS[level].d;}
+function start(){chat.textContent="";const s=document.createElement("div");s.className="start";const p=document.createElement("p");p.textContent=(data.welcome||"Bonjour ! Je suis JD SEM IA. Choisis ton niveau en haut, puis écris ta question.")+" Par exemple :";s.appendChild(p);for(const t of LEVELS[level].ex){const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>{q.value=t;send()};s.appendChild(b)}chat.appendChild(s);}
 function bubble(cls,text){const d=document.createElement("div");d.className="msg "+cls;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
 function applyPhoto(){const l=$("logo"),p=$("phPrev");if(data.photo){l.style.backgroundImage="url("+data.photo+")";l.textContent="";if(p)p.style.backgroundImage="url("+data.photo+")"}else{l.style.backgroundImage="";l.textContent="√";if(p)p.style.backgroundImage=""}}
-function sauverHist(type,titre,detail){hist.unshift({type,titre,detail:detail||"",date:new Date().toLocaleString('fr-FR')});if(hist.length>200)hist=hist.slice(0,200);try{localStorage.setItem("jd_hist",JSON.stringify(hist))}catch(e){}}
-function isPrem(){return lsGet("pm_prem",0)>Date.now()}
+const isPrem=()=>lsGet("pm_prem",0)>Date.now();
 function allowed(){if(data.free<=0||isPrem())return true;const u=lsGet("pm_use",{});return !(u.d===today()&&u.n>=data.free)}
 function countUse(){if(isPrem())return;const u=lsGet("pm_use",{});lsSet("pm_use",{d:today(),n:(u.d===today()?u.n:0)+1})}
 function chunks(t){const out=[];let cur="";for(const p of String(t).replace(/\r/g,"").split(/\n\s*\n/)){if((cur+p).length>1200&&cur){out.push(cur.trim());cur=""}cur+=p+"\n\n";while(cur.length>1600){out.push(cur.slice(0,1500));cur=cur.slice(1500)}}if(cur.trim())out.push(cur.trim());return out}
 function retrieve(qs){const w=norm(qs).split(/[^a-z0-9]+/).filter(x=>x.length>2&&!STOP.has(x));if(!w.length)return"";const all=[];data.docs.forEach(d=>d.chunks.forEach(c=>all.push({t:d.title,c,n:norm(d.title+" "+c)})));const sc=all.map(x=>({x,n:w.filter(k=>x.n.includes(k)).length})).filter(s=>s.n>0).sort((a,b)=>b.n-a.n).slice(0,4);return sc.map(s=>"["+s.x.t+"] "+s.x.c).join("\n---\n")}
-function localCalc(t){const m=t.trim().replace(/^(calcule|calculer|combien font|combien fait)\s+/i,"").replace(/[=?]+$/,"").replace(/×/g,"*").replace(/÷/g,"/").replace(/,/g,".");if(!window.math||!/^[\d\s+\-*/().^%]+$/.test(m)||!/\d/.test(m)||!/[+\-*/^%]/.test(m.replace(/^\s*-/,"")))return null;try{const r=math.evaluate(m);return m+" = "+math.format(r,{precision:12})}catch(e){return null}}
-function system(ref){return "Tu t’appelles JD SEM IA. Tu as été créée par Jean De Dieu Semassa HOUNWANOU, Fondateur, à Abomey-Calavi au Bénin. Tu es un professeur bienveillant et patient, qui DISCERNE. Niveau : "+LEVELS[level].p+". Matière : "+matiereChoisie+". Réponds en français avec des mots simples adaptés à ce niveau. DISCERNE d'abord : 1. Que veut vraiment dire l’élève ? 2. Ce qu’il dit est-il vrai ou faux ? Si c’est faux, corrige doucement avec la vraie réponse. Explique la méthode pas à pas, puis termine par une courte question ou un mini-exercice. Vérifie chaque calcul. Écris les maths en texte simple (x^2, sqrt(x), a/b), sans LaTeX. Exemples du Bénin, prix en FCFA si possible. Sois concis. "+(data.extra?"Consignes du fondateur : "+data.extra+" ":"")+(ref?"\n\nDocuments de référence (appuie-toi dessus en priorité) :\n"+ref:"")}
-async function discernerAuto(question){let prompt="Tu es le Professeur de JD SEM IA, Bénin, créée par Jean De Dieu Semassa HOUNWANOU. DISCERNE. Question : '"+question+"'. Niveau : "+LEVELS[level].p+". Matière : "+matiereChoisie+". Discerne : 1. INTENTION : Que veut vraiment dire l'élève ? 2. VÉRITÉ : Vrai ou faux ? Si faux, donne la vraie réponse. 3. RÉPONSE : Réponse simple, vraie, adaptée, exemple du Bénin, 5 à 8 phrases. Termine par : Tu as compris, mon cœur ?";try{let r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt),{headers:{"Accept":"text/plain"}});if(r.ok){let t=await r.text();if(t&&t.length>20)return t.trim().substring(0,3500)}}catch(e){}return null}
+function localCalc(t){const m=t.trim().replace(/^(calcule|calculer|combien font|combien fait)\s+/i,"").replace(/[=?]+$/,"").replace(/×/g,"*").replace(/÷/g,"/").replace(/,/g,".");if(!window.math||!/^[\d\s+\-*/().^%]+$/.test(m)||!/\d/.test(m)||!/[+\-*/^%]/.test(m.replace(/^\s*-/,"")))return null;try{const r=math.evaluate(m);if(typeof r==="number"||typeof r==="object")return m+" = "+math.format(r,{precision:12})}catch(e){}return null}
+function system(ref){return "Tu t’appelles JD SEM IA. Tu as été créée par Jean De Dieu Semassa HOUNWANOU, Fondateur, à Abomey-Calavi au Bénin. Tu es un professeur de mathématiques bienveillant et patient, qui DISCERNE. Niveau de l’élève : "+LEVELS[level].p+". Réponds en français avec des mots simples adaptés à ce niveau. DISCERNE d'abord : 1. Que veut vraiment dire l'élève ? 2. Ce qu'il dit est-il vrai ou faux ? Si c'est faux, corrige doucement avec la vraie réponse. Explique la méthode pas à pas au lieu de donner seulement le résultat, puis termine par une courte question ou un mini-exercice. Vérifie soigneusement chaque calcul. Écris les maths en texte simple (x^2, sqrt(x), a/b), sans LaTeX. Reste sur les mathématiques. Sois concis. "+(data.extra?"Consignes du fondateur : "+data.extra+" ":"")+(ref?"\n\nDocuments de référence (appuie-toi dessus en priorité) :\n"+ref:"")}
+async function discernerAuto(question){let prompt="Tu es le Professeur de JD SEM IA, Bénin, créée par Jean De Dieu Semassa HOUNWANOU. DISCERNE. Question : '"+question+"'. Niveau : "+LEVELS[level].p+". Discerne : 1. INTENTION : Que veut vraiment dire l'élève ? 2. VÉRITÉ : Vrai ou faux ? Si faux, donne la vraie réponse. 3. RÉPONSE : Réponse simple, vraie, adaptée, exemple du Bénin, 5 à 8 phrases. Termine par : Tu as compris, mon cœur ?";try{let r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt),{headers:{"Accept":"text/plain"}});if(r.ok){let t=await r.text();if(t&&t.length>20)return t.trim().substring(0,3500)}}catch(e){}return null}
 async function ask(text){const ref=retrieve(text);try{const r=await fetch(AI_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({model:"openai",messages:[{role:"system",content:system(ref)},{role:"user",content:text}]})});if(r.ok){const j=await r.json();const t=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(t)return t}}catch(e){}return await discernerAuto(text)}
-function prenomU(){return utilisateurActuel?utilisateurActuel.prenoms:"mon cœur"}
-function reponseAmicale(q){let s=q.toLowerCase().trim();let p=prenomU();if(s==="bonjour"||s.startsWith("bonjour")||s==="salut"||s.startsWith("salut")||s==="coucou"||s==="hello"||s==="bonsoir")return "Bonjour "+p+" ! 😊 Comment tu vas ? La famille va bien ? Raconte-moi, on va apprendre ensemble.";if(s.includes("qui t'a")||s.includes("qui t a")||s.includes("ton createur")||s.includes("ton fondateur"))return "Je suis JD SEM IA. J'ai été créée par Jean De Dieu Semassa HOUNWANOU, à Abomey-Calavi, au Bénin 🇧🇯, le 16 Décembre 2026. C'est mon Fondateur.";if(s.includes("merci"))return "De rien "+p+" ! 😊 C'est avec plaisir.";return null}
 async function sauverDoc(matiere,mot,texte){try{let db2=await new Promise((res,rej)=>{let d=indexedDB.open("JD_REVOLUTION",1);d.onupgradeneeded=e=>{let b=e.target.result;if(!b.objectStoreNames.contains("docs"))b.createObjectStore("docs",{keyPath:"id",autoIncrement:true})};d.onsuccess=e=>res(e.target.result);d.onerror=e=>rej(e)});await new Promise(r=>{let tr=db2.transaction(["docs"],"readwrite");let req=tr.objectStore("docs").add({matiere,mot:mot.toLowerCase(),reponse:String(texte).substring(0,7000),date:new Date().toLocaleString()});req.onsuccess=()=>r(true);req.onerror=()=>r(false)})}catch(e){}}
-async function noterNonRes(q,m){await sauverDoc("QUESTION NON RÉSOLUE - "+m,"question-non-resolue-"+Date.now(),"QUESTION : "+q+" | DATE : "+new Date().toLocaleString())}
-function conjuguerFr(v){v=v.toLowerCase().trim();let exc={être:{p:"Je suis, Tu es, Il est, Nous sommes, Vous êtes, Ils sont",pa:"J'ai été",part:"été",fut:"Je serai"},avoir:{p:"J'ai, Tu as, Il a, Nous avons, Vous avez, Ils ont",pa:"J'ai eu",part:"eu",fut:"J'aurai"},aller:{p:"Je vais, Tu vas, Il va, Nous allons, Vous allez, Ils vont",pa:"Je suis allé(e)",part:"allé",fut:"J'irai"}};if(exc[v])return{v,groupe:"Exception",...exc[v]};if(v.endsWith("er")){let r=v.slice(0,-2);return{v,groupe:"1er groupe -ER",p:`Je ${r}e, Tu ${r}es, Il ${r}e, Nous ${r}ons, Vous ${r}ez, Ils ${r}ent`,pa:`J'ai ${r}é`,part:`${r}é`,fut:`Je ${v}rai`}}if(v.endsWith("ir")){let r=v.slice(0,-2);return{v,groupe:"2ème groupe -IR",p:`Je ${r}is, Tu ${r}is, Il ${r}it, Nous ${r}issons, Vous ${r}issez, Ils ${r}issent`,pa:`J'ai ${r}i`,part:`${r}i`,fut:`Je ${v}rai`}}return null}
-async function send(){
-  const text=q.value.trim();if(!text||busy)return;
-  if(!utilisateurActuel){$("authMsg").textContent="🔒 Inscris-toi d'abord en haut : prénom + numéro.";return}
-  if(tabActuel==="conjugaison"){let v=text.replace(/conjugue|conjuguer/gi,"").trim();let res=conjuguerFr(v);if(res){chat.textContent="";bubble("me",text);bubble("bot",res.v+" - "+res.groupe+"\nPrésent : "+res.p+"\nPassé : "+res.pa+"\nParticipe : "+res.part+"\nFutur : "+res.fut);q.value="";return}}
-  if(tabActuel==="calcul"){let c=localCalc(text);if(c){chat.textContent="";bubble("me",text);bubble("bot","🧮 "+c);q.value="";return}}
-  if(!allowed()){$("codeBox").hidden=false;if(!msgs.length)chat.textContent="";bubble("bot","Tu as utilisé tes "+data.free+" questions gratuites d’aujourd’hui. Reviens demain ou entre un code premium ci-dessous.");return}
-  busy=true;go.disabled=true;q.value="";if(!msgs.length)chat.textContent="";
-  msgs.push({role:"user",content:text});bubble("me",text);
-  const calc=localCalc(text);if(calc){msgs.push({role:"assistant",content:calc});bubble("bot","🧮 "+calc);busy=false;go.disabled=false;return}
-  const am=reponseAmicale(text);if(am){msgs.push({role:"assistant",content:am});bubble("bot",am);countUse();busy=false;go.disabled=false;return}
-  const out=bubble("bot","✍️ Elle discerne... Elle consulte son Professeur...");
-  try{const t=await ask(text);out.textContent=t;msgs.push({role:"assistant",content:t});countUse();sauverHist('question','Question : '+text,t.substring(0,150));await sauverDoc("Discerné par le Professeur - "+matiereChoisie,text.toLowerCase(),t);let el=$("derniereRelireAuto");if(el)el.textContent="Dernier discernement : "+text+" - "+new Date().toLocaleString('fr-FR')}
-  catch(e){msgs.pop();out.className="msg err";out.textContent="Je n’arrive pas à répondre pour le moment. Vérifie ta connexion et réessaie."}
-  busy=false;go.disabled=false;q.focus();
-}
+async function send(){const text=q.value.trim();if(!text||busy)return;if(!allowed()){$("codeBox").hidden=false;if(!msgs.length)chat.textContent="";bubble("bot","Tu as utilisé tes "+data.free+" questions gratuites d’aujourd’hui. Reviens demain ou entre un code premium ci-dessous.");return}busy=true;go.disabled=true;q.value="";if(!msgs.length)chat.textContent="";msgs.push({role:"user",content:text});bubble("me",text);const calc=localCalc(text);if(calc){msgs.push({role:"assistant",content:calc});bubble("bot","🧮 "+calc);busy=false;go.disabled=false;return}const out=bubble("bot","✍️ Elle discerne...");try{const t=await ask(text);out.textContent=t;msgs.push({role:"assistant",content:t});countUse();await sauverDoc("Discerné - "+LEVELS[level].n,text.toLowerCase(),t);let el=$("derniereRelireAuto");if(el)el.textContent="Dernier discernement : "+text+" - "+new Date().toLocaleString('fr-FR')}catch(e){msgs.pop();out.className="msg err";out.textContent="Je n’arrive pas à répondre pour le moment. Vérifie ta connexion et réessaie dans un instant."}busy=false;go.disabled=false;q.focus()}
 $("f").onsubmit=e=>{e.preventDefault();send()};
 q.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
 $("reset").onclick=()=>{if(busy)return;msgs=[];start()};
 $("codeBtn").onclick=()=>{$("codeBox").hidden=!$("codeBox").hidden};
-$("codeOk").onclick=async()=>{const v=$("codeIn").value.trim().toUpperCase();if(!v)return;const h=await sha(v),f=data.codes.find(c=>c.h===h);if(f){lsSet("pm_prem",Date.now()+f.days*864e5);$("codeBox").hidden=true;$("codeIn").value="";bubble("bot","Code accepté. Premium actif pendant "+f.days+" jours.")}else bubble("bot","Ce code n’est pas valide.")};
-document.querySelectorAll("#tabs button").forEach(b=>{b.onclick=()=>{document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");tabActuel=b.dataset.tab;if(tabActuel==="chat"){chat.textContent="";msgs=[];start();return}if(tabActuel==="historique"){chat.textContent="";if(hist.length===0)bubble("bot","Aucune activité.");else hist.slice(0,20).forEach(h=>bubble("bot",h.titre+"\n"+h.detail.substring(0,120)+"\n"+h.date));return}if(tabActuel==="guide"){chat.textContent="";bubble("bot","📖 Guide : 1. Inscris-toi en haut. 2. Choisis ton niveau et ta matière. 3. Écris ta question. 4. Elle discerne avec son Professeur, automatiquement. 5. Tu as "+data.free+" questions gratuites par jour.");return}chat.textContent="";bubble("bot","Onglet "+b.textContent+" : écris ta question en bas, elle va traiter avec cet onglet. Ex : pour Conjugaison, écris 'parler'. Pour Calculateur, écris '2+3*4'. Pour Scanner, va dans l'espace fondateur ? Non, utilise la conversation et dis 'Scanner'. Pour Générateur + JDFR, écris ton code JDFR en bas.");}});
-$("authBtn").onclick=async()=>{let prenoms=net($("authNom").value);let numero=net($("authNum").value);if(!prenoms||!numero){$("authMsg").textContent="Remplis prénom + numéro.";return}let exist=inscrits.find(p=>p.numero===numero);if(exist){utilisateurActuel=exist;lsSet("jd_user",exist);$("authMsg").textContent="✅ Bienvenue de retour, "+exist.prenoms+" !";return}let u={nom:"",prenoms,numero,email:"",motdepasse:await sha("jd-sem-ia-2026"),date:new Date().toLocaleString()};inscrits.push(u);localStorage.setItem("jd_inscrits",JSON.stringify(inscrits));utilisateurActuel=u;lsSet("jd_user",u);$("authMsg").textContent="✅ Compte créé 1 seule fois. Bienvenue "+prenoms+" !"};
-if(utilisateurActuel){$("authNom").value=utilisateurActuel.prenoms;$("authNum").value=utilisateurActuel.numero;$("authMsg").textContent="✅ Connecté : "+utilisateurActuel.prenoms}
-/* ====== ESPACE FONDATEUR - SÉCURISÉ, RIDEAU CACHÉ, JAMAIS UNE PAGE ====== */
-$("logo").ondblclick=()=>{
-  if(tentativesFond>=3){alert("Trop de tentatives. Recharge la page pour réessayer.");return}
-  $("fond").hidden=false;
-  if(unlocked){$("login").hidden=true;$("panel").hidden=false;fillPanel();return}
-  $("login").hidden=false;$("panel").hidden=true;
-  // SÉCURITÉ : si FOUNDER_HASH est vide, on ne peut PAS entrer. Seulement créer l'empreinte, une seule fois, puis republier.
-  $("loginBox").hidden=!!!FOUNDER_HASH;$("setupBox").hidden=!!FOUNDER_HASH;
-  (FOUNDER_HASH?$("pass"):$("newPass")).focus();
-};
+$("codeOk").onclick=async()=>{const v=$("codeIn").value.trim().toUpperCase();if(!v)return;const h=await sha(v),f=data.codes.find(c=>c.h===h);if(f){lsSet("pm_prem",Date.now()+f.days*864e5);$("codeBox").hidden=true;$("codeIn").value="";bubble("bot","Code accepté. Premium actif pendant "+f.days+" jours.")}else bubble("bot","Ce code n’est pas valide. Vérifie-le et réessaie.")};
+$("logo").ondblclick=()=>{if(tentativesFond>=3){alert("Trop de tentatives. Recharge la page.");return}$("fond").hidden=false;if(unlocked){$("login").hidden=true;$("panel").hidden=false;fillPanel();return}$("login").hidden=false;$("panel").hidden=true;$("loginBox").hidden=!!!FOUNDER_HASH;$("setupBox").hidden=!!FOUNDER_HASH;(FOUNDER_HASH?$("pass"):$("newPass")).focus()};
 $("passX").onclick=$("setupX").onclick=()=>{$("fond").hidden=true};
-$("passOk").onclick=async()=>{
-  if(!FOUNDER_HASH){$("passMsg").textContent="Aucun code enregistré. Crée d'abord ton empreinte ci-dessous, puis republie le fichier.";return}
-  $("passMsg").textContent="Vérification…";
-  const h=await slow($("pass").value);
-  if(h===FOUNDER_HASH){unlocked=true;tentativesFond=0;$("pass").value="";$("passMsg").textContent="";$("login").hidden=true;$("panel").hidden=false;fillPanel()}
-  else{tentativesFond++;$("passMsg").textContent="Code incorrect. Tentative "+tentativesFond+"/3.";if(tentativesFond>=3){alert("Trop de tentatives. Espace verrouillé.");$("fond").hidden=true}}
-};
-$("setupOk").onclick=async()=>{
-  const v=$("newPass").value;
-  if(v.length<12){$("setupMsg").textContent="Trop court : 12 caractères minimum.";return}
-  $("setupMsg").textContent="Calcul…";const h=await slow(v);
-  $("setupMsg").textContent="Dans le fichier index.html, remplace la ligne FOUNDER_HASH par celle-ci, puis republie le fichier. N’oublie pas ton code : il ne peut pas être retrouvé. Sans ça, personne ne peut entrer, même toi.";
-  $("setupHash").hidden=false;$("setupHash").textContent='const FOUNDER_HASH = "'+h+'";';
-};
-function fillPanel(){$("cWelcome").value=data.welcome||"";$("cExtra").value=data.extra||"";$("cFree").value=data.free;const g=lsGet("pm_gh",{});$("gOwner").value=g.owner||"";$("gRepo").value=g.repo||"";$("gToken").value=g.token||"";fRender();afficherInscrits(inscrits);afficherLecons();afficherFormules();afficherFonctionsOnOff();afficherFonctionsDyn()}
-function fRender(){$("fStat").textContent=data.docs.length+" documents · "+data.docs.reduce((a,d)=>a+d.chunks.length,0)+" extraits · "+data.codes.length+" codes · "+inscrits.length+" inscrits";applyPhoto();const L=$("dList");L.textContent="";data.docs.forEach((d,i)=>{const r=document.createElement("div");r.className="row";const sp=document.createElement("span");sp.textContent=d.title+" ("+d.chunks.length+")";const b=document.createElement("button");b.type="button";b.className="b s";b.textContent="Supprimer";b.onclick=()=>{data.docs.splice(i,1);fRender()};r.append(sp,b);L.appendChild(r)});const P=$("pList");P.textContent="";data.codes.forEach((c,i)=>{const r=document.createElement("div");r.className="row";const sp=document.createElement("span");sp.textContent=c.days+" jours · code "+(i+1);const b=document.createElement("button");b.type="button";b.className="b s";b.textContent="Retirer";b.onclick=()=>{data.codes.splice(i,1);fRender()};r.append(sp,b);P.appendChild(r)})}
+$("passOk").onclick=async()=>{if(!FOUNDER_HASH){$("passMsg").textContent="Aucun code enregistré. Crée d'abord ton empreinte, puis republie le fichier.";return}$("passMsg").textContent="Vérification…";const h=await slow($("pass").value);if(h===FOUNDER_HASH){unlocked=true;tentativesFond=0;$("pass").value="";$("passMsg").textContent="";$("login").hidden=true;$("panel").hidden=false;fillPanel()}else{tentativesFond++;$("passMsg").textContent="Code incorrect. Tentative "+tentativesFond+"/3.";if(tentativesFond>=3){alert("Trop de tentatives. Espace verrouillé.");$("fond").hidden=true}}};
+$("setupOk").onclick=async()=>{const v=$("newPass").value;if(v.length<12){$("setupMsg").textContent="Trop court : 12 caractères minimum.";return}$("setupMsg").textContent="Calcul…";const h=await slow(v);$("setupMsg").textContent="Dans le fichier index.html, remplace la ligne FOUNDER_HASH par celle-ci, puis republie le fichier. N’oublie pas ton code : il ne peut pas être retrouvé.";$("setupHash").hidden=false;$("setupHash").textContent='const FOUNDER_HASH = "'+h+'";';};
+function fillPanel(){$("cWelcome").value=data.welcome||"";$("cExtra").value=data.extra||"";$("cFree").value=data.free;const g=lsGet("pm_gh",{});$("gOwner").value=g.owner||"";$("gRepo").value=g.repo||"";$("gToken").value=g.token||"";fRender();afficherLecons();afficherFormules();afficherFonctionsDyn()}
+function fRender(){$("fStat").textContent=data.docs.length+" documents · "+data.docs.reduce((a,d)=>a+d.chunks.length,0)+" extraits · "+data.codes.length+" codes";applyPhoto();const L=$("dList");L.textContent="";data.docs.forEach((d,i)=>{const r=document.createElement("div");r.className="row";const sp=document.createElement("span");sp.textContent=d.title+" ("+d.chunks.length+")";const b=document.createElement("button");b.type="button";b.className="b s";b.textContent="Supprimer";b.onclick=()=>{data.docs.splice(i,1);fRender()};r.append(sp,b);L.appendChild(r)});const P=$("pList");P.textContent="";data.codes.forEach((c,i)=>{const r=document.createElement("div");r.className="row";const sp=document.createElement("span");sp.textContent=c.days+" jours · code "+(i+1);const b=document.createElement("button");b.type="button";b.className="b s";b.textContent="Retirer";b.onclick=()=>{data.codes.splice(i,1);fRender()};r.append(sp,b);P.appendChild(r)})}
 $("fClose").onclick=()=>{unlocked=false;$("fond").hidden=true;if(!msgs.length)start()};
 $("cSave").onclick=()=>{data.welcome=$("cWelcome").value.trim();data.extra=$("cExtra").value.trim();data.free=Math.max(0,+$("cFree").value||0);$("cMsg").textContent=" Appliqué sur cet appareil. Pense à publier."};
-$("phFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const s=240,c=document.createElement("canvas");c.width=c.height=s;const m=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);data.photo=c.toDataURL("image/jpeg",.8);fRender();$("phMsg").textContent="Photo prête, recadrée 240x240. Pense à publier.";URL.revokeObjectURL(img.src)};img.onerror=()=>{$("phMsg").textContent="Image illisible."};img.src=URL.createObjectURL(f)};
+$("phFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const s=240,c=document.createElement("canvas");c.width=c.height=s;const m=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);data.photo=c.toDataURL("image/jpeg",.8);fRender();$("phMsg").textContent="Photo prête. Pense à publier.";URL.revokeObjectURL(img.src)};img.onerror=()=>{$("phMsg").textContent="Image illisible."};img.src=URL.createObjectURL(f)};
 function addDoc(title,text){const c=chunks(text);if(!c.length)return 0;data.docs.push({title,chunks:c});return c.length}
 $("dAdd").onclick=()=>{const t=$("dTitle").value.trim(),x=$("dText").value.trim();if(!t||!x){$("dMsg").textContent="Écris un titre et un texte.";return}$("dMsg").textContent="Appris : "+addDoc(t,x)+" extraits.";$("dTitle").value=$("dText").value="";fRender()};
 async function pdfText(file){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let t="";for(let i=1;i<=pdf.numPages;i++){const c=await(await pdf.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(" ")+"\n\n"}return t}
 $("dFile").onchange=async e=>{for(const f of e.target.files){$("dMsg").textContent="Lecture de "+f.name+"…";try{const x=/\.pdf$/i.test(f.name)?await pdfText(f):await f.text();if(x.trim().length<20){$("dMsg").textContent=f.name+" : aucun texte trouvé (PDF scanné ?). Colle le texte à la place.";continue}$("dMsg").textContent=f.name+" appris : "+addDoc(f.name.replace(/\.\w+$/,""),x)+" extraits."}catch(err){$("dMsg").textContent=f.name+" : lecture impossible."}}e.target.value="";fRender()};
-$("wikiBtn").onclick=async()=>{let sujet=net($("sujetWiki").value);if(!sujet){$("dMsg").textContent="Écris un sujet Wikipédia.";return}$("dMsg").textContent="Je lis Wikipédia...";try{let rep=await fetch("https://fr.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(sujet));let d=await rep.json();if(!d.extract)throw new Error();$("dMsg").textContent="Wikipédia appris : "+addDoc("Wikipédia - "+sujet,d.extract)+" extraits.";fRender()}catch(e){$("dMsg").textContent="Je n'ai pas trouvé sur Wikipédia."}};
-$("testBtn").onclick=()=>{let q2=net($("testQ").value);if(!q2){$("testRes").textContent="Écris une question.";return}let r=retrieve(q2);$("testRes").textContent=r?r.substring(0,600):"Je n'ai pas trouvé dans mes documents."};
+$("wikiBtn").onclick=async()=>{let sujet=net($("sujetWiki").value);if(!sujet){$("dMsg").textContent="Écris un sujet.";return}$("dMsg").textContent="Je lis Wikipédia...";try{let rep=await fetch("https://fr.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(sujet));let d=await rep.json();if(!d.extract)throw new Error();$("dMsg").textContent="Wikipédia appris : "+addDoc("Wikipédia - "+sujet,d.extract)+" extraits.";fRender()}catch(e){$("dMsg").textContent="Je n'ai pas trouvé."}};
+function afficherLecons(){let el=$("listeLecons");if(!el)return;el.innerHTML=Object.keys(lecons).map(k=>"<div class='row'><span><b>"+ech(k)+"</b> : "+ech(lecons[k]).substring(0,100)+"</span></div>").join("")}
+$("leconAdd").onclick=()=>{let m=net($("leconMat").value);let t=net($("leconTexte").value);if(!m||!t)return;lecons[m]=t;addDoc("Leçon - "+m,t);$("leconMat").value="";$("leconTexte").value="";afficherLecons();fRender();alert("✅ Leçon sauvegardée.")};
+function afficherFormules(){let el=$("listeFormules");if(!el)return;el.innerHTML=formules.map((f,i)=>"<div class='row'><span><b>"+ech(f.nom)+"</b> : "+ech(f.contenu)+"</span></div>").join("")||"Aucune formule."}
+$("formAdd").onclick=()=>{let n=net($("formNom").value);let c=net($("formContenu").value);if(!n||!c)return;formules.push({nom:n,contenu:c});localStorage.setItem("jd_formules",JSON.stringify(formules));$("formNom").value="";$("formContenu").value="";afficherFormules()};
+function afficherFonctionsDyn(){let el=$("listeFonctionsDyn");if(!el)return;el.innerHTML=fonctionsDyn.map(f=>"<div class='row'><span><b>"+ech(f.nom)+"</b><br><small>"+ech(f.mots)+"</small></span></div>").join("")||"Aucune fonction."}
+$("nvAdd").onclick=()=>{let nom=net($("nvNom").value);let mots=net($("nvMots").value);let rep=net($("nvRep").value);if(!nom||!mots||!rep)return;fonctionsDyn.push({nom,mots,rep});localStorage.setItem("jd_fonctions_dyn",JSON.stringify(fonctionsDyn));addDoc("Fonction - "+nom,rep);$("nvNom").value="";$("nvMots").value="";$("nvRep").value="";afficherFonctionsDyn();alert("🚀 Fonction ajoutée !")};
+$("voirNonRes").onclick=async()=>{try{let db2=await new Promise((res,rej)=>{let d=indexedDB.open("JD_REVOLUTION",1);d.onsuccess=e=>res(e.target.result)});let all=await new Promise(r=>{let tr=db2.transaction(["docs"],"readonly");let req=tr.objectStore("docs").getAll();req.onsuccess=()=>r(req.result||[])});let nr=all.filter(x=>x.matiere&&x.matiere.includes("QUESTION NON"));let el=$("listeNonRes");el.innerHTML=nr.length===0?"✅ Aucune question non résolue.":nr.map(doc=>"<div class='box'><b>❓ "+ech(doc.reponse.replace("QUESTION : ","").split(" | DATE")[0])+"</b><br><input id='rep-"+doc.id+"' placeholder='Écris la bonne réponse...'><button class='b' onclick='completerQ("+doc.id+")'>✅ Apprendre</button></div>").join("")}catch(e){$("listeNonRes").innerHTML="Aucune question."}};
+async function completerQ(id){let inp=$("rep-"+id);if(!inp||!inp.value.trim())return;let rep=net(inp.value);await sauverDoc("Appris par le Fondateur",rep.toLowerCase(),rep);addDoc("Appris par le Fondateur",rep);try{let db2=await new Promise((res)=>{let d=indexedDB.open("JD_REVOLUTION",1);d.onsuccess=e=>res(e.target.result)});let tr=db2.transaction(["docs"],"readwrite");tr.objectStore("docs").delete(id)}catch(e){}alert("✅ JD SEM IA a appris.");$("voirNonRes").click()};
 $("pGen").onclick=async()=>{const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let c="";for(const v of crypto.getRandomValues(new Uint8Array(10)))c+=A[v%A.length];data.codes.push({h:await sha(c),days:Math.max(1,+$("pDays").value||30)});$("pNew").textContent="Code à donner à l’élève (affiché une seule fois) : "+c;fRender()};
 function b64(s){const b=enc.encode(s);let r="";for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(r)}
 $("gPub").onclick=async()=>{const g={owner:$("gOwner").value.trim(),repo:$("gRepo").value.trim(),token:$("gToken").value.trim()};if(!g.owner||!g.repo||!g.token){$("gMsg").textContent="Remplis les trois champs.";return}lsSet("pm_gh",g);$("gMsg").textContent="Publication…";const url="https://api.github.com/repos/"+g.owner+"/"+g.repo+"/contents/data.json",h={Authorization:"Bearer "+g.token,Accept:"application/vnd.github+json"};try{let sha2=undefined;const cur=await fetch(url,{headers:h});if(cur.ok)sha2=(await cur.json()).sha;else if(cur.status!==404)throw new Error(cur.status===401?"Token refusé.":"Dépôt introuvable ou accès refusé.");const r=await fetch(url,{method:"PUT",headers:{...h,"content-type":"application/json"},body:JSON.stringify({message:"Mise à jour de JD SEM IA",content:b64(JSON.stringify(data)),sha:sha2})});if(!r.ok)throw new Error("GitHub a refusé l’écriture. Le token doit avoir « Contents : Read and write ».");$("gMsg").textContent="Publié. Les élèves verront les changements dans quelques minutes."}catch(e){$("gMsg").textContent=e.message||"Échec de la publication."}};
-// ANCIEN CONSERVÉ - Leçons, Formules, Fonctions, Non résolues
-function afficherLecons(){let el=$("listeLecons");if(!el)return;el.innerHTML=Object.keys(lecons).map(k=>"<div class='row'><span><b>"+ech(k)+"</b> : "+ech(lecons[k]).substring(0,100)+"</span><button class='b s' onclick=\"supprimerLecon('"+ech(k)+"')\">❌</button></div>").join("")}
-function supprimerLecon(k){delete lecons[k];localStorage.setItem("jd_lecons",JSON.stringify(lecons));afficherLecons()}
-$("leconAdd").onclick=()=>{let m=net($("leconMat").value);let t=net($("leconTexte").value);if(!m||!t){alert("Remplis matière et leçon.");return}lecons[m]=t;localStorage.setItem("jd_lecons",JSON.stringify(lecons));addDoc("Leçon - "+m,t);$("leconMat").value="";$("leconTexte").value="";afficherLecons();fRender();alert("✅ Leçon sauvegardée.")};
-function afficherFormules(){let el=$("listeFormules");if(!el)return;el.innerHTML=formules.map((f,i)=>"<div class='row'><span><b>"+ech(f.nom)+"</b> : "+ech(f.contenu)+"</span><button class='b s' onclick='suppForm("+i+")'>❌</button></div>").join("")||"Aucune formule."}
-function suppForm(i){formules.splice(i,1);localStorage.setItem("jd_formules",JSON.stringify(formules));afficherFormules()}
-$("formAdd").onclick=()=>{let n=net($("formNom").value);let c=net($("formContenu").value);if(!n||!c)return;formules.push({nom:n,contenu:c});localStorage.setItem("jd_formules",JSON.stringify(formules));$("formNom").value="";$("formContenu").value="";afficherFormules();alert("✅ Formule ajoutée.")};
-function afficherFonctionsOnOff(){let el=$("listeFonctions");if(!el)return;el.innerHTML=Object.keys(fonctionsOnOff).map(k=>"<div class='row'><span><b>"+ech(k)+"</b> : "+(fonctionsOnOff[k]?"✅ Activée":"❌ Désactivée")+"</span><button class='b' onclick=\"toggleFonction('"+k+"')\">Changer</button></div>").join("")}
-function toggleFonction(k){fonctionsOnOff[k]=!fonctionsOnOff[k];localStorage.setItem("jd_fonctions_onoff",JSON.stringify(fonctionsOnOff));afficherFonctionsOnOff()}
-function afficherFonctionsDyn(){let el=$("listeFonctionsDyn");if(!el)return;el.innerHTML=fonctionsDyn.map(f=>"<div class='row'><span><b>"+ech(f.nom)+"</b><br><small>"+ech(f.mots)+"</small></span></div>").join("")||"Aucune fonction."}
-$("nvAdd").onclick=()=>{let nom=net($("nvNom").value);let mots=net($("nvMots").value);let rep=net($("nvRep").value);if(!nom||!mots||!rep){alert("Remplis les 3 champs.");return}fonctionsDyn.push({nom,mots,rep});localStorage.setItem("jd_fonctions_dyn",JSON.stringify(fonctionsDyn));$("nvNom").value="";$("nvMots").value="";$("nvRep").value="";afficherFonctionsDyn();alert("🚀 Fonction ajoutée !")};
-function afficherInscrits(liste){let el=$("listeInscrits");if(!el)return;if(!liste||liste.length===0){el.innerHTML="Aucun inscrit.";return}el.innerHTML=[...liste].reverse().map((p,i)=>"<div class='row'><span><b>"+(liste.length-i)+". "+ech(p.nom)+" "+ech(p.prenoms)+"</b><br>📞 "+ech(p.numero)+"<br>📧 "+ech(p.email||"Pas d'email")+"<br>📅 "+ech(p.date)+"</span></div>").join("")}
-$("rechercheInscrit").oninput=()=>{let q2=net($("rechercheInscrit").value).toLowerCase();if(!q2){afficherInscrits(inscrits);return}afficherInscrits(inscrits.filter(p=>(p.nom+" "+p.prenoms+" "+p.numero+" "+(p.email||"")).toLowerCase().includes(q2)))};
-$("voirNonRes").onclick=async()=>{try{let db2=await new Promise((res,rej)=>{let d=indexedDB.open("JD_REVOLUTION",1);d.onsuccess=e=>res(e.target.result);d.onerror=e=>rej(e)});let all=await new Promise(r=>{let tr=db2.transaction(["docs"],"readonly");let req=tr.objectStore("docs").getAll();req.onsuccess=()=>r(req.result||[])});let nr=all.filter(x=>x.matiere&&x.matiere.includes("QUESTION NON"));let el=$("listeNonRes");if(nr.length===0){el.innerHTML="✅ Aucune question non résolue.";return}el.innerHTML=nr.map(doc=>"<div class='box'><b>❓ "+ech(doc.reponse.replace("QUESTION : ","").split(" | DATE")[0])+"</b><br><input id='rep-"+doc.id+"' placeholder='Écris la bonne réponse...'><button class='b' onclick='completerQ("+doc.id+")'>✅ Apprendre à JD SEM IA</button></div>").join("")}catch(e){$("listeNonRes").innerHTML="Aucune question non résolue."}};
-async function completerQ(id){let inp=$("rep-"+id);if(!inp||!inp.value.trim()){alert("Écris la réponse.");return}let rep=net(inp.value);await sauverDoc("Appris par le Fondateur",rep.toLowerCase(),rep);addDoc("Appris par le Fondateur",rep);try{let db2=await new Promise((res,rej)=>{let d=indexedDB.open("JD_REVOLUTION",1);d.onsuccess=e=>res(e.target.result)});let tr=db2.transaction(["docs"],"readwrite");tr.objectStore("docs").delete(id)}catch(e){}alert("✅ JD SEM IA a appris.");$("voirNonRes").click()};
-/* ---------- Démarrage ---------- */
-(async()=>{
-  try{const r=await fetch("data.json?t="+Date.now());if(r.ok)data={...data,...await r.json()}}catch(e){}
-  if(window.math){const off=()=>{throw new Error("off")};math.import({import:off,createUnit:off,parse:off,compile:off,simplify:off,derivative:off},{override:true})}
-  renderLevels();applyPhoto();start();
-})();
+(async()=>{try{const r=await fetch("data.json?t="+Date.now());if(r.ok)data={...data,...await r.json()}}catch(e){}if(window.math){const off=()=>{throw new Error("off")};math.import({import:off,createUnit:off,parse:off,compile:off,simplify:off,derivative:off},{override:true})}renderLevels();applyPhoto();start();})();
 </script>
 </body>
 </html>
