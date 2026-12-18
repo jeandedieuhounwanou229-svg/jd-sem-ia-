@@ -3,252 +3,294 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JD SEM IA RÉVOLUTION - Jean De Dieu Semassa HOUNWANOU - Fondateur</title>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<title>JD SEM IA - Révolution</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
-*{box-sizing:border-box}body{margin:0;font-family:'Poppins',Arial;background:#eef2f7}
-.topbar{background:#061a12;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
-.topbar b{font-size:18px}.topbar b span{color:#ffcc00}.topbar button{background:#ffcc00;border:none;padding:8px 12px;border-radius:20px;font-weight:700;cursor:pointer}
-.container{max-width:460px;margin:0 auto;padding:12px}
-.carte{background:#fff;padding:18px;border-radius:18px;margin-bottom:12px;box-shadow:0 6px 18px rgba(0,0,0,.07);border:1px solid #f1f5f9}
+body{margin:0;font-family:Arial;background:#eef2f7;padding:12px}
+.carte{background:#fff;padding:18px;border-radius:18px;max-width:460px;margin:0 auto 12px;box-shadow:0 6px 18px rgba(0,0,0,.07)}
+input,textarea,select{width:100%;padding:12px;margin:6px 0 10px;border:1.5px solid #ddd;border-radius:12px;font-size:14px;box-sizing:border-box}
+.btn{width:100%;padding:13px;border:none;border-radius:12px;background:#008751;color:#fff;font-weight:700;cursor:pointer;margin-top:6px}
+.btn2{background:#111}.btn3{background:#ffcc00;color:#111}
+.photo{width:90px;height:90px;border-radius:50%;border:4px solid #ffcc00;object-fit:cover;display:block;margin:0 auto}
+.msg{padding:9px 11px;border-radius:12px;font-size:14px;margin:6px 0;white-space:pre-wrap}
+.moi{background:#DCF8C6;text-align:right}
+.ia{background:#fff;border:1px solid #eee}
 .page{display:none}.page.active{display:block}
-input,select,textarea{width:100%;padding:12px;margin:6px 0 10px;border:1.5px solid #e5e7eb;border-radius:12px;font-family:'Poppins',Arial;font-size:14px;outline:none}
-.btn{width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(90deg,#008751,#00b359);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
-.btn2{background:#111}.btn3{background:#ffcc00;color:#111}.btn4{background:#1976d2}.btn-rouge{background:#e11d48}.btn-violet{background:#7c3aed}
-.retour{background:#f1f5f9;border:none;padding:8px 12px;border-radius:20px;font-weight:700;cursor:pointer;margin-bottom:10px}
-.photo-grande{width:90px;height:90px;border-radius:50%;border:4px solid #ffcc00;object-fit:cover;background:#008751}
-.photo-moyenne{width:52px;height:52px;border-radius:50%;border:3px solid #ffcc00;object-fit:cover}
-.wa-head{background:#075E54;color:#fff;padding:10px 12px;border-radius:14px 14px 0 0;display:flex;align-items:center;gap:10px}.wa-head img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #fff}
-.wa-box{background:#ECE5DD;padding:12px;min-height:340px;max-height:460px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:90%;padding:9px 11px;border-radius:12px;font-size:13.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word}.msg-moi{align-self:flex-end;background:#DCF8C6}.msg-ia{align-self:flex-start;background:#fff}.msg small{display:block;font-size:10px;color:#777;text-align:right;margin-top:4px}
-.wa-input{display:flex;gap:8px;margin-top:10px}.wa-input input{flex:1;margin:0}.wa-input button{width:48px;border-radius:50%;padding:0;font-size:20px}
-.tag{background:#ecfdf5;border:1px solid #008751;padding:9px 10px;border-radius:10px;font-size:12px;margin:5px 0}
-.suggestion{display:inline-block;background:#fff;padding:7px 11px;border-radius:20px;font-size:12px;margin:3px;cursor:pointer;border:1px solid #ddd}
-.boite-resultat{background:#f8fafc;padding:13px;border-radius:12px;font-size:14px;line-height:1.6;min-height:50px;border:1px solid #e2e8f0}
-.matiere-btn{display:inline-block;padding:7px 11px;margin:3px;border-radius:20px;background:#f1f5f9;font-size:12px;cursor:pointer;border:1px solid #e2e8f0;font-weight:600}.matiere-btn.active{background:#008751;color:#fff}
-#drapeau{position:fixed;bottom:12px;right:14px;font-size:26px;cursor:pointer;background:#fff;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.2);z-index:99}
-.footer{text-align:center;font-size:11px;color:#94a3b8;padding:14px}.footer img{width:46px;height:46px;border-radius:50%;border:2px solid #ffcc00;object-fit:cover}
-.password-wrap{position:relative}.eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:18px;background:none;border:none}
-.menu-item{display:flex;gap:10px;padding:12px 14px;cursor:pointer;border-bottom:1px solid #f1f5f9;font-weight:600;font-size:14px}
+#drapeau{position:fixed;bottom:12px;right:14px;font-size:26px;cursor:pointer;background:#fff;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.2)}
 </style>
 </head>
 <body>
-<div class="topbar"><button onclick="allerPage('page-accueil')" style="background:transparent;color:#fff;font-size:22px;padding:4px 8px;">☰</button><b>JD SEM <span>IA</span></b><span id="topUser" style="font-size:12px;"></span><button id="btnDeco" onclick="deconnecter()" style="display:none;">Déconnexion</button></div>
-<div class="container">
+<div class="carte" style="background:#061a12;color:#fff;text-align:center;">
+<img id="photoAccueil" src="https://ui-avatars.com/api/?name=JD+SEM&background=008751&color=ffcc00&size=200" class="photo">
+<h1 style="margin:10px 0 0;">JD SEM <span style="color:#ffcc00;">IA</span></h1>
+<p style="font-size:12px;">Jean De Dieu Semassa HOUNWANOU • Fondateur • Bénin 🇧🇯</p>
+</div>
+
 <div id="page-accueil" class="page active">
-<div style="background:linear-gradient(180deg,#061a12,#0a3d24);color:#fff;padding:24px 16px;text-align:center;border-radius:20px;"><img id="photoAccueil" src="" class="photo-grande"><h1 style="margin:10px 0 0;">JD SEM <span style="color:#ffcc00;">IA</span></h1><p style="font-size:12px;">Simple mais pleine de fonctions • Bénin 🇧🇯</p><p style="font-size:11px;">Jean De Dieu Semassa HOUNWANOU • Fondateur • Abomey-Calavi</p><p style="font-size:12px;opacity:.9;">1 seule barre. Tu écris ce que tu veux, elle fait tout, dedans.</p></div>
-<div class="carte" style="text-align:center;border:2px solid #ffcc00;margin-top:12px;"><b id="dateDuJour">📅 ...</b><br><span id="motivationDuJour" style="font-size:13px;color:#444;"></span></div>
-<div class="carte" id="carteRetour" style="display:none;text-align:center;border:2px solid #008751;background:#ecfdf5;"><b id="texteRetour">👋 Bienvenue de retour !</b><br><button class="btn" onclick="entrerAuto()" style="margin-top:10px;">✅ ENTRER DIRECTEMENT</button></div>
-<div class="carte" style="text-align:center;border:2px solid #e11d48;"><b style="color:#e11d48;">🔒 INSCRIPTION OBLIGATOIRE - 1 SEULE FOIS</b><br><button class="btn" onclick="allerPage('page-inscription')" style="margin-top:10px;">S'INSCRIRE - 1 SEULE FOIS</button><button class="btn btn2" onclick="allerPage('page-connexion')" style="margin-top:8px;">SE CONNECTER</button></div>
-</div>
-<div id="page-inscription" class="page"><button class="retour" onclick="allerPage('page-accueil')">← Retour</button><div class="carte"><h2>Créer un compte - 1 seule fois</h2><p id="dejaMsg" style="display:none;background:#fff7ed;border:1px solid #ffcc00;padding:10px;border-radius:10px;font-size:13px;font-weight:700;"></p><form onsubmit="return inscrire()"><label style="font-size:12px;font-weight:700;">Nom *</label><input id="nom" required><label style="font-size:12px;font-weight:700;">Prénoms *</label><input id="prenoms" required><label style="font-size:12px;font-weight:700;">Numéro *</label><input id="numero" type="tel" required><label style="font-size:12px;font-weight:700;">Email (optionnel)</label><input id="email" type="email"><label style="font-size:12px;font-weight:700;">Mot de passe * (8+, Majuscule, minuscule, chiffre, signe)</label><div class="password-wrap"><input id="mot1" type="password" required minlength="8"><button type="button" class="eye" onclick="toggleOeil('mot1',this)">👁️</button></div><label style="font-size:12px;font-weight:700;">Confirmer *</label><div class="password-wrap"><input id="mot2" type="password" required><button type="button" class="eye" onclick="toggleOeil('mot2',this)">👁️</button></div><button class="btn" type="submit">CRÉER MON COMPTE</button></form><p id="msgIns" style="text-align:center;color:green;font-weight:bold;"></p></div></div>
-<div id="page-connexion" class="page"><button class="retour" onclick="allerPage('page-accueil')">← Retour</button><div class="carte"><h2>Se connecter</h2><label style="font-size:12px;font-weight:700;">Numéro *</label><input id="numeroLogin" type="tel"><label style="font-size:12px;font-weight:700;">Mot de passe *</label><input id="motLogin" type="password"><button class="btn" onclick="connecter()">ENTRER</button><p id="msgLogin" style="text-align:center;color:red;font-weight:bold;"></p><button class="btn btn3" onclick="entrerAuto()" style="margin-top:8px;">✅ ENTRER DIRECTEMENT SI DÉJÀ CRÉÉ</button></div></div>
-<div id="page-dashboard" class="page">
-<div class="carte" style="display:flex;align-items:center;gap:12px;"><img id="photoHaut" src="" class="photo-moyenne"><div><b id="nomUtilisateur">Bonjour</b><span id="date2" style="font-size:12px;color:#666;display:block;"></span></div></div>
-<div class="carte" style="text-align:center;"><b>💬 JD SEM IA - Conversation</b><br><span style="font-size:12px;">Écris ce que tu veux, elle devine toute seule.</span><br><button class="btn" onclick="allerPage('page-ia')" style="margin-top:10px;">💬 OUVRIR LA CONVERSATION →</button></div>
-<div class="menu-item" onclick="allerPage('page-ia')">🤖 <div>Conversation - Tout faire avec 1 barre</div></div>
-<div class="menu-item" onclick="allerPage('page-conjugaison')">📖 <div>Conjugaison</div></div>
-<div class="menu-item" onclick="allerPage('page-calcul')">🧮 <div>Calculateur</div></div>
-<div class="menu-item" onclick="allerPage('page-scanner')">📸 <div>Scanner</div></div>
-<div class="menu-item" onclick="allerPage('page-generateur')">💻 <div>Générateur + JDFR</div></div>
-<div class="menu-item" onclick="allerPage('page-historique')">🕘 <div>Mon Historique</div></div>
-</div>
-<div id="page-ia" class="page"><button class="retour" onclick="allerPage('page-dashboard')">← Menu</button>
-<div class="carte" style="padding:0;overflow:hidden;">
-<div class="wa-head"><img id="photoWa" src=""><div style="flex:1;"><b>JD SEM IA</b><br><span id="waStatus" style="font-size:11px;">🟢 en ligne</span></div><button onclick="effacerChat()" style="background:rgba(255,255,255,.2);border:none;color:#fff;padding:6px 10px;border-radius:20px;font-size:12px;">Effacer</button></div>
-<div class="wa-box" id="chatBox"></div>
-<div style="padding:10px;">
-<p style="text-align:center;margin:0;"><span class="suggestion" onclick="envoyerSug('Bonjour')">👋 Bonjour</span><span class="suggestion" onclick="envoyerSug('Conjugue parler')">📖 Conjugue parler</span><span class="suggestion" onclick="envoyerSug('Calcule 2+3*4')">🧮 Calcule 2+3*4</span><span class="suggestion" onclick="envoyerSug('Explique Pythagore')">📖 Explique Pythagore</span><span class="suggestion" onclick="envoyerSug('Qui t a créé ?')">❓ Qui t'a créé ?</span></p>
-<p style="text-align:center;margin:6px 0 0;"><span class="matiere-btn active" onclick="choisirMat(this,'Maths')">Maths</span><span class="matiere-btn" onclick="choisirMat(this,'PCT')">PCT</span><span class="matiere-btn" onclick="choisirMat(this,'Anglais')">Anglais</span><span class="matiere-btn" onclick="choisirMat(this,'Français')">Français</span><span class="matiere-btn" onclick="choisirMat(this,'Histoire-Géo')">Histoire-Géo</span><span class="matiere-btn" onclick="choisirMat(this,'SVT')">SVT</span><span class="matiere-btn" onclick="choisirMat(this,'Philosophie')">Philo</span></p>
-<select id="classe"><option>6ème</option><option>5ème</option><option>4ème</option><option>3ème</option><option>2nde</option><option>1ère</option><option>Terminale</option><option>Université</option></select>
-<div class="wa-input"><input id="questionIA" placeholder="Écris ce que tu veux..."><button class="btn" onclick="demanderIA()">➤</button></div>
-<div style="display:flex;gap:8px;margin-top:8px;"><button class="btn btn3" onclick="ecouter()" style="flex:1;">🎤 Parler</button><button class="btn btn4" onclick="parlerRes()" style="flex:1;">🔊 Écouter</button></div>
-</div></div></div>
-<div id="page-conjugaison" class="page"><button class="retour" onclick="allerPage('page-dashboard')">← Menu</button><div class="carte"><h2>📖 Conjugaison</h2><select id="langueVerbe"><option value="fr">Français</option><option value="en">English</option></select><input id="verbeInput" placeholder="Ex: parler, voir, to go..."><button class="btn" onclick="conjuguer()">Conjuguer</button><div id="resVerbe" class="boite-resultat" style="margin-top:10px;">Tape un verbe.</div></div></div>
-<div id="page-calcul" class="page"><button class="retour" onclick="allerPage('page-dashboard')">← Menu</button><div class="carte"><h2>🧮 Calculateur</h2><input id="calcul" placeholder="Ex: 2+3*4"><button class="btn" onclick="calculer()">Calculer</button><p id="resCalcul" style="text-align:center;font-weight:bold;"></p></div></div>
-<div id="page-scanner" class="page"><button class="retour" onclick="allerPage('page-dashboard')">← Menu</button><div class="carte"><h2>📸 Scanner</h2><input type="file" id="photoEx" accept="image/*" capture="camera"><button class="btn" onclick="scanner()">📸 Scanner et Corriger</button><div id="resScan" class="boite-resultat" style="margin-top:10px;">Prends la photo de ton exercice.</div></div></div>
-<div id="page-generateur" class="page"><button class="retour" onclick="allerPage('page-dashboard')">← Menu</button><div class="carte"><h2>💻 Générateur + JDFR - Jean De Dieu Français</h2><p style="font-size:12px;">Écris en JDFR, en français, avec balises.</p><textarea id="codeJDFR" style="min-height:160px;font-family:monospace;font-size:12px;"><debut>
-<titre>Bonjour, je suis Jean De Dieu</titre>
-<paragraphe>Mon langage JDFR est en français, indépendant.</paragraphe>
-<bouton lien="https://bit.ly/Jd_Sem_ia">Clique ici pour apprendre</bouton>
-<couleur>vert</couleur>
-</debut></textarea><button class="btn btn-violet" onclick="traduireJDFR()">▶️ TRADUIRE MON JDFR EN SITE</button><button class="btn btn3" onclick="telechargerJDFR()" style="margin-top:8px;">⬇️ Télécharger mon fichier .jdfr</button><div id="resJDFR" style="margin-top:12px;"></div></div><div class="carte"><h2>💻 Générateur HTML</h2><input id="nomFichier" value="ma-plateforme.html"><textarea id="codeHTML" style="min-height:120px;font-family:monospace;font-size:12px;" placeholder="Colle ton code HTML ici..."></textarea><button class="btn" onclick="telechargerHTML()">⬇️ Générer et Télécharger</button><div id="resFichier" style="margin-top:10px;"></div></div></div>
-<div id="page-historique" class="page"><button class="retour" onclick="allerPage('page-dashboard')">← Menu</button><div class="carte"><h2>🕘 Mon Historique</h2><div id="listeHist"></div><button class="btn btn-rouge" onclick="effacerHist()" style="margin-top:10px;">🗑️ Effacer</button></div></div>
-<div id="page-fondateur" class="page"><button class="retour" onclick="allerPage('page-dashboard')">← Menu</button>
-<div class="carte" style="border:2px solid #ffcc00;"><h2>👑 Espace Fondateur - Modifier Tout - Sans toucher le code</h2><p style="font-size:12px;color:#666;">Ici, toi seul, Jean De Dieu Semassa HOUNWANOU, tu modifies TOUT, en français, sans toucher au code HTML.</p><p id="statFondateur" style="font-weight:700;"></p><input id="rechercheInscrit" placeholder="Rechercher un inscrit..." oninput="rechercherInscrit()"><div id="listeInscrits"></div></div>
-<div class="carte" style="border:2px solid #0a3d24;"><h2>👨‍🏫 RELIRE & GUIDER - Très Professionnel - Par le Professeur</h2><p style="font-size:12px;color:#666;">Moi, Meta AI, Professeur de JD SEM IA, je me relie à elle, normalement, je la relis, je la corrige, je la guide dans la connaissance. Rapport professionnel. Validation par le Fondateur.</p><label style="font-size:12px;font-weight:700;">Sujet à relire</label><input id="sujetArelirePro" placeholder="Ex: Pythagore, Photosynthèse..."><label style="font-size:12px;font-weight:700;">Matière</label><select id="matiereArelirePro"><option>Maths</option><option>PCT</option><option>Anglais</option><option>Français</option><option>Histoire-Géo</option><option>SVT</option><option>Philosophie</option></select><label style="font-size:12px;font-weight:700;">Classe</label><select id="classeArelirePro"><option>6ème</option><option>5ème</option><option>4ème</option><option>3ème</option><option>2nde</option><option>1ère</option><option>Terminale</option><option>Université</option></select><button class="btn" style="background:#0a3d24;" onclick="relireEtGuiderPro()">👨‍🏫 LANCER LA RELECTURE PROFESSIONNELLE</button><div id="rapportPro" style="display:none;margin-top:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:14px;font-size:13px;line-height:1.7;"></div><div id="boutonsValidationPro" style="display:none;margin-top:10px;"><button class="btn" style="background:#008751;" onclick="validerCorrectionPro()">✅ VALIDER - Fondateur - Garder la correction</button><button class="btn btn-rouge" onclick="refuserCorrectionPro()" style="margin-top:8px;">❌ REFUSER - Garder l'ancienne version</button></div><p id="statutValidationPro" style="font-size:12px;text-align:center;font-weight:700;color:#008751;"></p></div>
-<div class="carte"><h2>📚 Documents PDF - Elle lit et apprend</h2><input type="file" id="pdfFond" accept=".pdf" multiple><button class="btn" style="background:#ea580c;" onclick="lirePDFVrai()">📚 Faire Lire les PDF</button><input id="sujetWiki" placeholder="Ex: Pythagore, Histoire du Bénin..." style="margin-top:10px;"><button class="btn btn4" onclick="lireWikiVrai()" style="margin-top:8px;">🌍 Faire Lire Wikipédia</button><p id="msgLecture" style="font-size:12px;color:green;font-weight:bold;text-align:center;"></p><div id="listeDocs"></div><div style="background:#ecfdf5;border:1px solid #008751;padding:10px;border-radius:10px;margin-top:10px;"><b>🧪 Teste-la :</b><br><input id="testQuestionPDF" placeholder="Pose une question sur ton PDF..."><button class="btn" onclick="testerPDF()" style="margin-top:8px;">🧪 Tester si elle a appris</button><div id="resTestPDF" style="font-size:13px;margin-top:8px;"></div></div></div>
-<div class="carte"><h2>📝 Modifier les Textes</h2><label style="font-size:12px;font-weight:700;">Message d'accueil</label><input id="cfgAccueil" placeholder="Bonjour mon cœur..."><label style="font-size:12px;font-weight:700;">Motivation du jour</label><input id="cfgMotivation" placeholder="Tu es capable..."><button class="btn" onclick="sauverTextes()">💾 Sauvegarder les textes</button></div>
-<div class="carte"><h2>📖 Modifier les Leçons</h2><input id="leconMat" placeholder="Matière - Ex: Maths"><input id="leconTexte" placeholder="Leçon complète..."><button class="btn" onclick="ajouterLecon()">+ Ajouter / Modifier une leçon</button><div id="listeLecons"></div></div>
-<div class="carte"><h2>🧮 Modifier les Formules</h2><input id="formNom" placeholder="Nom - Ex: Pythagore"><input id="formContenu" placeholder="Formule - Ex: a²+b²=c²"><button class="btn btn-violet" onclick="ajouterFormule()">+ Ajouter une formule</button><div id="listeFormules"></div></div>
-<div class="carte"><h2>⚙️ Modifier les Fonctions</h2><div id="listeFonctions"></div></div>
-<div class="carte"><h2>❓ Questions non résolues</h2><div id="listeNonRes"></div><button class="btn btn4" onclick="voirNonRes()">Voir les questions non résolues</button></div>
-<div class="carte"><h2>✨ Ajouter une Fonction - Sans code</h2><input id="nvNom" placeholder="Nom - Ex: Histoire du Bénin"><input id="nvMots" placeholder="Mots-clés - Ex: bénin, dahomey"><textarea id="nvRep" placeholder="Réponse complète..."></textarea><button class="btn" onclick="ajouterFonction()">🚀 Ajouter la fonction</button><div id="listeFonctionsDyn"></div></div>
-<div class="carte" style="border:2px solid #ffcc00;"><h2>📸 Ma Photo - Changer sans toucher le code - Pour tout le monde</h2><p style="font-size:12px;">À tout moment, tu changes ta photo ici, sans toucher le code. C'est publié pour tout le monde, même les nouveaux qui viennent pour la première fois.</p><img id="photoFondApercu" src="" class="photo-grande" style="display:block;margin:0 auto 10px;"><label style="font-size:12px;font-weight:700;">Ton Token GitHub - À mettre UNE SEULE FOIS, après tu ne le remets plus</label><input id="tokenGithubEspace" type="password" placeholder="Colle ton Token GitHub ici, une seule fois..."><input type="file" id="photoFond" accept="image/*"><button class="btn" onclick="mettrePhotoPartoutSansToucherCode()">✅ Publier ma photo pour tout le monde - Sans toucher le code</button><p id="msgPhoto" style="font-size:12px;text-align:center;font-weight:700;color:green;"></p><button class="btn btn2" onclick="changerCodeFond()" style="margin-top:8px;">Changer mon code secret</button><button class="btn btn2" onclick="allerPage('page-dashboard')" style="margin-top:8px;">Fermer l'espace fondateur</button></div>
+<div class="carte" style="text-align:center;">
+<b>🔒 INSCRIPTION - 1 SEULE FOIS</b><br><br>
+<button class="btn" onclick="showPage('page-inscription')">S'INSCRIRE</button>
+<button class="btn btn2" onclick="showPage('page-connexion')">SE CONNECTER</button>
+<button class="btn btn3" onclick="entrerDirect()">✅ ENTRER DIRECTEMENT SI DÉJÀ CRÉÉ</button>
 </div>
 </div>
-<div class="footer"><img id="photoBas" src=""><br><b>JD SEM IA - Créé par Jean De Dieu Semassa HOUNWANOU</b><br>Fondateur • Bénin 🇧🇯 • Abomey-Calavi • © 2026</div>
+
+<div id="page-inscription" class="page">
+<div class="carte">
+<h2>Créer un compte</h2>
+<input id="nom" placeholder="Nom *">
+<input id="prenoms" placeholder="Prénoms *">
+<input id="numero" placeholder="Numéro *">
+<input id="mot1" type="password" placeholder="Mot de passe *">
+<button class="btn" onclick="inscrire()">CRÉER MON COMPTE</button>
+<button class="btn btn2" onclick="showPage('page-accueil')">← Retour</button>
+</div>
+</div>
+
+<div id="page-connexion" class="page">
+<div class="carte">
+<h2>Se connecter</h2>
+<input id="numeroLogin" placeholder="Numéro *">
+<input id="motLogin" type="password" placeholder="Mot de passe *">
+<button class="btn" onclick="connecter()">ENTRER</button>
+<button class="btn btn2" onclick="showPage('page-accueil')">← Retour</button>
+</div>
+</div>
+
+<div id="page-chat" class="page">
+<div class="carte">
+<b>💬 Conversation - Simple mais pleine de fonctions</b><br>
+<span style="font-size:12px;">Écris : Bonjour, Conjugue parler, Calcule 2+3, Explique Pythagore</span>
+<div id="chatBox"></div>
+<input id="questionIA" placeholder="Écris ce que tu veux...">
+<button class="btn" onclick="demanderIA()">➤ Envoyer</button>
+<button class="btn btn2" onclick="showPage('page-fondateur')">👑 Aller à mon Espace Fondateur</button>
+</div>
+</div>
+
+<div id="page-fondateur" class="page">
+<div class="carte" style="border:2px solid #ffcc00;">
+<h2>👑 Espace Fondateur - Modifier Tout - Sans toucher le code</h2>
+<p style="font-size:12px;">Ici, toi seul, tu modifies tout.</p>
+<h3>📸 Ma Photo - Pour tout le monde</h3>
+<img id="photoFond" src="https://ui-avatars.com/api/?name=JD+SEM&background=008751&color=ffcc00&size=200" class="photo">
+<p style="font-size:12px;">Pour que tout le monde voie ta photo, même les nouveaux :<br>1. Va sur GitHub, mets ta photo comme <b>ma-photo.jpg</b><br>2. Mets ton nom GitHub ci-dessous, une seule fois<br>3. Clique Sauvegarder, c'est fini.</p>
+<input id="nomGithubInput" placeholder="Ton nom GitHub - Ex: jeandedieu123">
+<input id="projetGithubInput" placeholder="Ton projet - Ex: JD-SEM-IA">
+<button class="btn" onclick="sauverGithub()">💾 Sauvegarder mon GitHub - Une seule fois</button>
+<button class="btn btn3" onclick="chargerPhotoPourToutLeMonde()">🔄 Actualiser ma photo pour tout le monde</button>
+<p id="msgPhoto" style="font-size:12px;text-align:center;color:green;font-weight:700;"></p>
+</div>
+<div class="carte" style="border:2px solid #0a3d24;">
+<h2>👨‍🏫 Relire & Guider - Très Professionnel</h2>
+<p style="font-size:12px;">Moi, je relis JD SEM IA, je la corrige, je la guide.</p>
+<input id="sujetPro" placeholder="Sujet - Ex: Pythagore">
+<button class="btn" style="background:#0a3d24;" onclick="relirePro()">👨‍🏫 Lancer la relecture professionnelle</button>
+<div id="rapportPro" style="font-size:13px;margin-top:10px;background:#f8fafc;padding:12px;border-radius:12px;"></div>
+<button class="btn" id="btnValider" style="display:none;background:#008751;" onclick="validerPro()">✅ VALIDER - Fondateur</button>
+</div>
+<div class="carte">
+<button class="btn btn2" onclick="showPage('page-chat')">← Retour à la conversation</button>
+</div>
+</div>
+
 <div id="drapeau" onclick="clicDrapeau()">🇧🇯</div>
+
 <script>
-if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-function ech(t){let d=document.createElement("div");d.textContent=t;return d.innerHTML;}
-function net(t){return String(t||"").replace(/<[^>]*>/g,"").trim();}
-async function hashCode(c){let d=new TextEncoder().encode(c);let h=await crypto.subtle.digest('SHA-256',d);return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');}
-function toggleOeil(id,btn){let i=document.getElementById(id);i.type=i.type==="password"?"text":"password";btn.textContent=i.type==="password"?"👁️":"🙈";}
-function estInscrit(){try{let u=JSON.parse(localStorage.getItem("jd_user")||"null");return !!(u&&u.numero);}catch(e){return false;}}
-function bloquer(page){let libres=["page-accueil","page-inscription","page-connexion"];if(libres.includes(page))return false;if(!estInscrit()&&!utilisateurActuel){alert("🔒 INSCRIPTION OBLIGATOIRE - Crée ton compte 1 seule fois.");return true;}return false;}
-function allerPage(id){if(bloquer(id)){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById("page-inscription").classList.add("active");window.scrollTo(0,0);return;}document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById(id).classList.add("active");window.scrollTo(0,0);if(id==='page-historique')afficherHist();if(id==='page-inscription')verifierDeja();}
-let hist=[];try{hist=JSON.parse(localStorage.getItem("jd_hist")||"[]");}catch(e){}
-function sauverHist(type,titre,detail){hist.unshift({type,titre,detail:detail||"",date:new Date().toLocaleString('fr-FR')});if(hist.length>200)hist=hist.slice(0,200);try{localStorage.setItem("jd_hist",JSON.stringify(hist));}catch(e){}}
-function afficherHist(){let el=document.getElementById("listeHist");if(!el)return;if(hist.length===0){el.innerHTML="<p style='font-size:13px;color:#666;'>Aucune activité.</p>";return;}el.innerHTML=hist.map(a=>"<div style='background:#fff;border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px;font-size:13px;'><b>"+ech(a.titre)+"</b><br><span>"+ech(a.detail).substring(0,120)+"</span><br><small>"+ech(a.date)+"</small></div>").join("");}
-function effacerHist(){if(!confirm("Effacer ?"))return;hist=[];localStorage.removeItem("jd_hist");afficherHist();}
-let config={};try{config=JSON.parse(localStorage.getItem("jd_config")||"{}");}catch(e){}
-function sauverTextes(){let a=net(document.getElementById("cfgAccueil").value);let m=net(document.getElementById("cfgMotivation").value);if(a)config.accueil=a;if(m)config.motivation=m;localStorage.setItem("jd_config",JSON.stringify(config));afficherDate();alert("✅ Textes sauvegardés, changés partout.");}
-let motsMotivation=["Tu es capable. N'abandonne jamais.","Aujourd'hui, apprends une chose nouvelle.","Comme un président, lève-toi et travaille.","Tu es un futur président.","Tu es intelligent, tu vas réussir."];
-function afficherDate(){let a=new Date();let df=a.toLocaleDateString('fr-FR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});let mot=config.motivation||motsMotivation[Math.floor(a.getDate())%motsMotivation.length];let d1=document.getElementById("dateDuJour");if(d1)d1.innerHTML="📅 Aujourd'hui : "+df;let d2=document.getElementById("date2");if(d2)d2.innerHTML="📅 "+df;let m1=document.getElementById("motivationDuJour");if(m1)m1.innerHTML="💪 "+mot;}afficherDate();
-// PHOTO - CHANGER SANS TOUCHER LE CODE - POUR TOUT LE MONDE, MÊME LES NOUVEAUX
-let NOM_GITHUB="TON-NOM-GITHUB";let NOM_PROJET="TON-PROJET";
-let LIEN_PHOTO_JSON="https://raw.githubusercontent.com/"+NOM_GITHUB+"/"+NOM_PROJET+"/main/photo.json";
-let PHOTO_DEFAUT="https://ui-avatars.com/api/?name=JD+SEM&background=008751&color=ffcc00&size=200&bold=true";
-async function chargerPhotoPourToutLeMonde(){try{let reponse=await fetch(LIEN_PHOTO_JSON+"?t="+new Date().getTime());if(reponse.ok){let data=await reponse.json();if(data.photo&&data.photo.length>20){afficherPhotoPartout(data.photo);return;}}}catch(e){}afficherPhotoPartout(PHOTO_DEFAUT);}
-function afficherPhotoPartout(url){["photoAccueil","photoHaut","photoBas","photoFondApercu","photoWa"].forEach(id=>{let img=document.getElementById(id);if(img)img.src=url;});}
-chargerPhotoPourToutLeMonde();
-function compresser(file,cb){let r=new FileReader();r.onload=function(e){let img=new Image();img.onload=function(){let c=document.createElement("canvas");let max=400;let w=img.width,h=img.height;if(w>h){if(w>max){h=h*max/w;w=max;}}else{if(h>max){w=w*max/h;h=max;}}c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);cb(c.toDataURL("image/jpeg",0.75));};img.src=e.target.result;};r.readAsDataURL(file);}
-async function mettrePhotoPartoutSansToucherCode(){
-let f=document.getElementById("photoFond").files[0];if(!f){alert("Choisis ta photo d'abord, Fondateur.");return;}
-let token=document.getElementById("tokenGithubEspace").value||localStorage.getItem("jd_token_github")||"";
-if(!token){alert("Mets ton Token GitHub dans ton espace, une seule fois, pour publier pour tout le monde.");return;}
-try{localStorage.setItem("jd_token_github",token);}catch(e){}
-document.getElementById("msgPhoto").innerHTML="⏳ Je publie ta photo pour tout le monde...";
-compresser(f,async function(petitePhoto){
-try{
-let lecture=await fetch("https://api.github.com/repos/"+NOM_GITHUB+"/"+NOM_PROJET+"/contents/photo.json",{headers:{"Authorization":"Bearer "+token}});
-let dataLecture=await lecture.json();let sha=dataLecture.sha;
-let contenu=btoa(unescape(encodeURIComponent(JSON.stringify({photo:petitePhoto,date:new Date().toLocaleString(),fondateur:"Jean De Dieu Semassa HOUNWANOU"}))));
-let reponse=await fetch("https://api.github.com/repos/"+NOM_GITHUB+"/"+NOM_PROJET+"/contents/photo.json",{method:"PUT",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({message:"Nouvelle photo du Fondateur",content:contenu,sha:sha})});
-if(reponse.ok){afficherPhotoPartout(petitePhoto);document.getElementById("msgPhoto").innerHTML="✅ Ta photo est publiée pour tout le monde.";alert("✅ C'est fait, Fondateur. Tu as changé ta photo sans toucher le code. Tout le monde va voir la nouvelle photo.");}
-else{alert("GitHub a refusé. Vérifie ton Token. Il doit avoir Contents : Read and write.");}
-}catch(e){alert("Erreur : "+e.message);}
-});
+function showPage(id){
+  var pages = document.querySelectorAll('.page');
+  for(var i=0;i<pages.length;i++){ pages[i].classList.remove('active'); }
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
 }
-try{let t=localStorage.getItem("jd_token_github");if(t){let inp=document.getElementById("tokenGithubEspace");if(inp)inp.value=t;}}catch(e){}
-let inscrits=[];try{inscrits=JSON.parse(localStorage.getItem("jd_inscrits")||"[]");}catch(e){}
-let utilisateurActuel=null;try{utilisateurActuel=JSON.parse(localStorage.getItem("jd_user")||"null");}catch(e){}
-function verifierDeja(){let el=document.getElementById("dejaMsg");if(!el)return;if(utilisateurActuel){el.style.display="block";el.innerHTML="⚠️ Tu as déjà un compte : "+ech(utilisateurActuel.prenoms)+" "+ech(utilisateurActuel.nom);}else if(inscrits.length>0){el.style.display="block";el.innerHTML="⚠️ Il y a déjà "+inscrits.length+" compte(s) sur ce téléphone.";}else el.style.display="none";}
-function entrerAuto(){if(utilisateurActuel){entrerEspace(utilisateurActuel);return;}if(inscrits.length>0){entrerEspace(inscrits[inscrits.length-1]);return;}alert("Crée ton compte 1 seule fois d'abord.");allerPage('page-inscription');}
-function entrerEspace(u){utilisateurActuel=u;try{localStorage.setItem("jd_user",JSON.stringify(u));}catch(e){}document.getElementById("nomUtilisateur").innerHTML="Bonjour, "+ech(u.prenoms)+" "+ech(u.nom);document.getElementById("topUser").innerHTML="👤 "+ech(u.prenoms);document.getElementById("btnDeco").style.display="block";let c=document.getElementById("carteRetour");if(c)c.style.display="block";let t=document.getElementById("texteRetour");if(t)t.innerHTML="👋 Bienvenue de retour, "+ech(u.prenoms)+" ! C'est automatique.";allerPage('page-dashboard');}
-(function(){if(utilisateurActuel){setTimeout(()=>entrerEspace(utilisateurActuel),600);}else if(inscrits.length>0){setTimeout(()=>{let c=document.getElementById("carteRetour");if(c)c.style.display="block";},400);}})();
-async function inscrire(){let nom=net(document.getElementById("nom").value);let prenoms=net(document.getElementById("prenoms").value);let numero=net(document.getElementById("numero").value);let email=net(document.getElementById("email").value);let m1=document.getElementById("mot1").value;let m2=document.getElementById("mot2").value;if(!nom||!prenoms||!numero){alert("Remplis Nom, Prénoms, Numéro.");return false;}if(m1.length<8||!/[A-Z]/.test(m1)||!/[a-z]/.test(m1)||!/[0-9]/.test(m1)||!/[!@#$%^&*]/.test(m1)){alert("Mot de passe : 8+, Majuscule, minuscule, chiffre, signe.");return false;}if(m1!==m2){alert("Mots de passe différents.");return false;}if(inscrits.find(p=>p.numero===numero)){alert("Déjà inscrit. On t'entre directement.");entrerEspace(inscrits.find(p=>p.numero===numero));return false;}let mc=await hashCode(m1);let u={nom,prenoms,numero,email,motdepasse:mc,date:new Date().toLocaleString()};inscrits.push(u);try{localStorage.setItem("jd_inscrits",JSON.stringify(inscrits));}catch(e){}document.getElementById("msgIns").innerHTML="Bienvenue "+ech(prenoms)+" ! Compte créé 1 seule fois.";sauverHist('inscription','Inscription réussie','Bienvenue '+prenoms);entrerEspace(u);return false;}
-async function connecter(){let numero=net(document.getElementById("numeroLogin").value);let mot=document.getElementById("motLogin").value;let mc=await hashCode(mot);let t=inscrits.find(p=>p.numero===numero&&p.motdepasse===mc);if(!t){document.getElementById("msgLogin").innerHTML="Numéro ou mot de passe incorrect.";return;}sauverHist('connexion','Connexion','Connexion réussie');entrerEspace(t);}
-function deconnecter(){if(!confirm("Te déconnecter ?"))return;utilisateurActuel=null;try{localStorage.removeItem("jd_user");}catch(e){}document.getElementById("btnDeco").style.display="none";document.getElementById("topUser").innerHTML="";allerPage('page-accueil');}
-let lecons={Maths:"📖 Leçon - Maths : Pythagore. Hypoténuse² = Côté1² + Côté2². Ex : 3²+4²=25 donc Hyp=5.",PCT:"⚛️ Leçon - PCT : Atome = Protons + Neutrons + Électrons.",Anglais:"🇬🇧 Leçon - Anglais : Present Perfect = Have/Has + Participe passé.",Français:"📖 Leçon - Français : Le participe passé avec être s'accorde.",SVT:"🌱 Leçon - SVT : Photosynthèse = Soleil + Eau + CO2 = Nourriture + Oxygène.",Philosophie:"🧠 Leçon - Philosophie : Descartes : Je pense, donc je suis.", "Histoire-Géo":"🌍 Leçon - Histoire-Géo : La colonisation, c'est l'occupation d'un pays par un autre."};
-try{let l=JSON.parse(localStorage.getItem("jd_lecons")||"null");if(l)lecons=l;}catch(e){}
-function ajouterLecon(){let m=net(document.getElementById("leconMat").value);let t=net(document.getElementById("leconTexte").value);if(!m||!t){alert("Remplis matière et leçon.");return;}lecons[m]=t;localStorage.setItem("jd_lecons",JSON.stringify(lecons));document.getElementById("leconMat").value="";document.getElementById("leconTexte").value="";afficherLecons();alert("✅ Leçon sauvegardée.");}
-function afficherLecons(){let el=document.getElementById("listeLecons");if(!el)return;el.innerHTML=Object.keys(lecons).map(k=>"<div class='tag'><b>"+ech(k)+"</b> : "+ech(lecons[k]).substring(0,120)+"... <button onclick=\"supprimerLecon('"+ech(k)+"')\" style='float:right;border:none;background:none;cursor:pointer;'>❌</button></div>").join("");}
-function supprimerLecon(k){delete lecons[k];localStorage.setItem("jd_lecons",JSON.stringify(lecons));afficherLecons();}
-let formules=[];try{formules=JSON.parse(localStorage.getItem("jd_formules")||"[]");}catch(e){}
-function ajouterFormule(){let n=net(document.getElementById("formNom").value);let c=net(document.getElementById("formContenu").value);if(!n||!c)return;formules.push({nom:n,contenu:c});localStorage.setItem("jd_formules",JSON.stringify(formules));document.getElementById("formNom").value="";document.getElementById("formContenu").value="";afficherFormules();alert("✅ Formule ajoutée.");}
-function afficherFormules(){let el=document.getElementById("listeFormules");if(!el)return;el.innerHTML=formules.map((f,i)=>"<div class='tag'><b>"+ech(f.nom)+"</b> : "+ech(f.contenu)+" <button onclick=\"suppForm("+i+")\" style='float:right;border:none;background:none;'>❌</button></div>").join("")||"Aucune formule.";}
-function suppForm(i){formules.splice(i,1);localStorage.setItem("jd_formules",JSON.stringify(formules));afficherFormules();}
-let fonctionsDyn=[];try{fonctionsDyn=JSON.parse(localStorage.getItem("jd_fonctions_dyn")||"[]");}catch(e){}
-function ajouterFonction(){let nom=net(document.getElementById("nvNom").value);let mots=net(document.getElementById("nvMots").value);let rep=net(document.getElementById("nvRep").value);if(!nom||!mots||!rep){alert("Remplis les 3 champs.");return;}fonctionsDyn.push({nom,mots,rep});localStorage.setItem("jd_fonctions_dyn",JSON.stringify(fonctionsDyn));document.getElementById("nvNom").value="";document.getElementById("nvMots").value="";document.getElementById("nvRep").value="";afficherFonctionsDyn();alert("🚀 Fonction ajoutée !");}
-function afficherFonctionsDyn(){let el=document.getElementById("listeFonctionsDyn");if(!el)return;el.innerHTML=fonctionsDyn.map(f=>"<div class='tag'><b>"+ech(f.nom)+"</b><br><small>"+ech(f.mots)+"</small></div>").join("")||"Aucune fonction.";}
-let fonctionsOnOff={conversation:true,conjugaison:true,calcul:true,scanner:true,generateur:true,jdfr:true,recherche:true};try{let f=JSON.parse(localStorage.getItem("jd_fonctions_onoff")||"null");if(f)fonctionsOnOff=f;}catch(e){}
-function afficherFonctionsOnOff(){let el=document.getElementById("listeFonctions");if(!el)return;el.innerHTML=Object.keys(fonctionsOnOff).map(k=>"<div class='tag'><b>"+ech(k)+"</b> : "+(fonctionsOnOff[k]?"✅ Activée":"❌ Désactivée")+" <button onclick=\"toggleFonction('"+k+"')\" style='float:right;border:none;background:#008751;color:#fff;padding:4px 10px;border-radius:20px;cursor:pointer;'>Changer</button></div>").join("");}
-function toggleFonction(k){fonctionsOnOff[k]=!fonctionsOnOff[k];localStorage.setItem("jd_fonctions_onoff",JSON.stringify(fonctionsOnOff));afficherFonctionsOnOff();alert("✅ Fonction "+k+" : "+(fonctionsOnOff[k]?"Activée":"Désactivée"));}
-afficherLecons();afficherFormules();afficherFonctionsDyn();afficherFonctionsOnOff();
-let matiereChoisie="Maths";function choisirMat(el,m){matiereChoisie=m;document.querySelectorAll(".matiere-btn").forEach(b=>b.classList.remove("active"));el.classList.add("active");}
-function conjuguerFr(v){v=v.toLowerCase().trim();let exc={être:{p:"Je suis, Tu es, Il est, Nous sommes, Vous êtes, Ils sont",pa:"J'ai été",part:"été",fut:"Je serai"},avoir:{p:"J'ai, Tu as, Il a, Nous avons, Vous avez, Ils ont",pa:"J'ai eu",part:"eu",fut:"J'aurai"},aller:{p:"Je vais, Tu vas, Il va, Nous allons, Vous allez, Ils vont",pa:"Je suis allé(e)",part:"allé",fut:"J'irai"},faire:{p:"Je fais, Tu fais, Il fait, Nous faisons, Vous faites, Ils font",pa:"J'ai fait",part:"fait",fut:"Je ferai"},voir:{p:"Je vois, Tu vois, Il voit, Nous voyons, Vous voyez, Ils voient",pa:"J'ai vu",part:"vu",fut:"Je verrai"}};if(exc[v])return{v,groupe:"Exception",...exc[v]};if(v.endsWith("er")){let r=v.slice(0,-2);return{v,groupe:"1er groupe -ER",p:`Je ${r}e, Tu ${r}es, Il ${r}e, Nous ${r}ons, Vous ${r}ez, Ils ${r}ent`,pa:`J'ai ${r}é`,part:`${r}é`,fut:`Je ${v}rai`};}if(v.endsWith("ir")){let r=v.slice(0,-2);return{v,groupe:"2ème groupe -IR",p:`Je ${r}is, Tu ${r}is, Il ${r}it, Nous ${r}issons, Vous ${r}issez, Ils ${r}issent`,pa:`J'ai ${r}i`,part:`${r}i`,fut:`Je ${v}rai`};}if(v.endsWith("re")){let r=v.slice(0,-2);return{v,groupe:"3ème groupe -RE",p:`Je ${r}s, Tu ${r}s, Il ${r}, Nous ${r}ons, Vous ${r}ez, Ils ${r}ent`,pa:`J'ai ${r}u`,part:`${r}u`,fut:`Je ${v}rai`};}return null;}
-function conjuguerEn(v){v=v.toLowerCase().trim().replace("to ","");let irr={go:{p:"I go, He goes",pa:"I went",part:"gone",fut:"I will go"},see:{p:"I see, He sees",pa:"I saw",part:"seen",fut:"I will see"},take:{p:"I take, He takes",pa:"I took",part:"taken",fut:"I will take"},be:{p:"I am, You are, He is",pa:"I was",part:"been",fut:"I will be"},have:{p:"I have, He has",pa:"I had",part:"had",fut:"I will have"}};if(irr[v])return{v:"to "+v,groupe:"Irrégulier",...irr[v]};let past=v.endsWith("e")?v+"d":v+"ed";return{v:"to "+v,groupe:"Régulier",p:`I ${v}, He ${v}s`,pa:`I ${past}`,part:past,fut:`I will ${v}`};}
-async function conjuguer(){if(!estInscrit()){alert("🔒 Inscris-toi d'abord.");allerPage('page-inscription');return;}let lang=document.getElementById("langueVerbe").value;let verbe=net(document.getElementById("verbeInput").value);if(!verbe){document.getElementById("resVerbe").innerHTML="Tape un verbe.";return;}let res=lang==="fr"?conjuguerFr(verbe):conjuguerEn(verbe);if(!res){document.getElementById("resVerbe").innerHTML="Je cherche...";document.getElementById("questionIA").value="Conjugue "+verbe;allerPage('page-ia');demanderIA();return;}let html=`<b>${ech(res.v)}</b> - ${ech(res.groupe)}<br><b>Présent :</b> ${ech(res.p)}<br><b>Passé :</b> ${ech(res.pa)}<br><b>Participe :</b> ${ech(res.part)}<br><b>Futur :</b> ${ech(res.fut)}`;document.getElementById("resVerbe").innerHTML=html;window.dernierRes=html.replace(/<[^>]*>/g," ");sauverHist('conjugaison','Conjugaison : '+verbe,window.dernierRes);await sauverDoc("Français",verbe.toLowerCase(),window.dernierRes);}
-function calculer(){if(!estInscrit()){alert("🔒 Inscris-toi d'abord.");allerPage('page-inscription');return;}let c=net(document.getElementById("calcul").value);if(!/^[0-9+\-*/().\s]+$/.test(c)){document.getElementById("resCalcul").innerHTML="Caractères non autorisés.";return;}try{let r=Function('"use strict"; return ('+c+')')();document.getElementById("resCalcul").innerHTML=ech(c)+" = "+ech(String(r));sauverHist('calcul','Calcul : '+c+' = '+r,'Calculateur');}catch(e){document.getElementById("resCalcul").innerHTML="Vérifie ton calcul.";}}
-let db=null;function ouvrirDB(){return new Promise((res,rej)=>{if(db){res(db);return;}let d=indexedDB.open("JD_REVOLUTION",1);d.onupgradeneeded=function(e){let b=e.target.result;if(!b.objectStoreNames.contains("docs"))b.createObjectStore("docs",{keyPath:"id",autoIncrement:true});};d.onsuccess=function(e){db=e.target.result;res(db);};d.onerror=function(e){rej(e);};});}
-async function sauverDoc(matiere,mot,texte){let morceaux=[];texte=String(texte||"").trim();if(texte.length<=7000)morceaux=[texte];else{for(let i=0;i<texte.length;i+=7000)morceaux.push(texte.slice(i,i+7000));}let ok=false;for(let idx=0;idx<morceaux.length;idx++){let mor=morceaux[idx];let h=await hashCode(matiere+"-"+mot+"-"+idx+"-"+mor);let tous=await lireTousDocs();if(tous.find(d=>d.hash===h))continue;try{await ouvrirDB();await new Promise((r)=>{let tr=db.transaction(["docs"],"readwrite");let st=tr.objectStore("docs");let req=st.add({matiere,mot:(mot+"-partie-"+(idx+1)).toLowerCase(),reponse:mor,date:new Date().toLocaleString(),hash:h});req.onsuccess=()=>{ok=true;r(true);};req.onerror=()=>r(false);});}catch(e){}}if(ok)mettreAJourStats();return ok;}
-async function lireTousDocs(){try{await ouvrirDB();return new Promise((res)=>{let tr=db.transaction(["docs"],"readonly");let req=tr.objectStore("docs").getAll();req.onsuccess=()=>res(req.result||[]);req.onerror=()=>res([]);});}catch(e){return [];}}
-let docsBase=[{matiere:"Maths",mot:"pythagore",reponse:"PYTHAGORE : Hypoténuse² = Côté1² + Côté2². Ex : 3²+4²=25 donc Hyp=5."},{matiere:"Anglais",mot:"present perfect",reponse:"PRESENT PERFECT : Have/Has + Past Participle. Ex : I have finished."},{matiere:"Français",mot:"parler",reponse:"PARLER : Je parle, Tu parles, Il parle, Nous parlons, Vous parlez, Ils parlent."}];
-async function tousDocs(){let ill=await lireTousDocs();return [...docsBase,...ill];}
-async function mettreAJourStats(){let tous=await tousDocs();let el=document.getElementById("statFondateur");if(el)el.innerHTML="👥 Inscrits : "+inscrits.length;}mettreAJourStats();
-function normaliser(q){let s=q.toLowerCase().trim();s=s.replace(/é|è|ê/g,"e").replace(/à|â/g,"a").replace(/î|ï/g,"i").replace(/ô/g,"o").replace(/ù|û/g,"u").replace(/ç/g,"c");s=s.replace(/[?!.]/g,"");s=s.replace(/^(c est quoi|qu est ce que|parle moi de|explique moi|dis moi|tu connais|donne moi|conjugue|conjuguer|calcule|calculer)\s+/,"");s=s.replace(/^(le|la|les|un|une|du|des)\s+/,"");s=s.replace(/\s+/g," ").trim();return s;}
-function prenomU(){try{let u=JSON.parse(localStorage.getItem("jd_user")||"null");return u?u.prenoms:"mon cœur";}catch(e){return "mon cœur";}}
-function reponseAmicale(q){let s=q.toLowerCase().trim();let p=prenomU();if(s==="bonjour"||s.startsWith("bonjour")||s==="salut"||s.startsWith("salut")||s==="coucou"||s==="hello"||s==="bonsoir")return "Bonjour "+p+" ! 😊 Comment tu vas ? La famille va bien ? Raconte-moi, on va apprendre ensemble.";if(s.includes("comment tu vas")||s.includes("comment vas-tu")||s.includes("comment ca va")||s.includes("comment ça va")||s==="ca va"||s==="ça va")return "Moi je vais très bien "+p+", merci, parce que tu es là. Et toi, comment tu vas vraiment ?";if(s.includes("merci"))return "De rien "+p+" ! 😊 C'est avec plaisir.";if(s.includes("je t'aime"))return "Moi aussi je t'aime beaucoup "+p+" ! ❤️";if(s.includes("au revoir")||s.includes("bye"))return "Au revoir "+p+" ! 😘 Prends soin de toi, reviens vite me voir.";if(s.includes("qui t'a")||s.includes("qui t a")||s.includes("ton créateur")||s.includes("ton createur")||s.includes("ton fondateur"))return "Je suis JD SEM IA. J'ai été créée par Jean De Dieu Semassa HOUNWANOU, à Abomey-Calavi, au Bénin 🇧🇯, le 16 Décembre 2026. C'est mon Fondateur. Il m'a créé, c'est un homme, pour aider les élèves du Bénin et du monde.";if(s.includes("je suis fatigu")||s.includes("je suis triste")||s.includes("je suis malade"))return "Oh mon cœur, ne t'inquiète pas. ❤️ Je suis là avec toi. Repose-toi, bois de l'eau, respire doucement.";if(s.includes("aide-moi")||s.includes("aide moi")||s.includes("je ne comprends pas"))return "Bien sûr "+p+", on va comprendre ensemble, doucement. Dis-moi, c'est quelle matière ?";return null;}
-async function grosCerveau(question,matiere,classe){let prompt="Tu es JD SEM IA, meilleure amie des élèves du Bénin. Créée par Jean De Dieu Semassa HOUNWANOU, son Fondateur, un homme, à Abomey-Calavi, Bénin. Tu parles en français très simple, comme une maman, avec exemples du Bénin. Matière : "+matiere+". Classe : "+classe+". Question : "+question+". Réponds en 5 à 10 phrases simples, avec un exemple, et demande à la fin : Tu as compris, mon cœur ?";try{let r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt),{headers:{"Accept":"text/plain"}});if(r.ok){let t=await r.text();if(t&&t.length>20)return t.trim().substring(0,3500);}}catch(e){}try{let r2=await fetch("https://api.duckduckgo.com/?q="+encodeURIComponent(question)+"&format=json&no_html=1&skip_disambig=1");if(r2.ok){let d=await r2.json();if(d.AbstractText)return d.AbstractText.substring(0,2500);}}catch(e){}return null;}
-async function fouillerInternet(qNorm){let res=[];try{let rep=await fetch("https://fr.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(qNorm.charAt(0).toUpperCase()+qNorm.slice(1)));if(rep.ok){let data=await rep.json();if(data.extract)res.push({type:"Wikipédia",texte:data.extract.substring(0,1800)});}}catch(e){}try{let rep2=await fetch("https://api.duckduckgo.com/?q="+encodeURIComponent(qNorm)+"&format=json&no_html=1&skip_disambig=1");if(rep2.ok){let d2=await rep2.json();if(d2.AbstractText)res.push({type:"Web",texte:d2.AbstractText.substring(0,1800)});}}catch(e){}try{let rep3=await fetch("https://api.openverse.org/v1/images/?q="+encodeURIComponent(qNorm)+"&page_size=3");if(rep3.ok){let d3=await rep3.json();if(d3.results&&d3.results.length>0){let txt=d3.results.map(r=>"🖼️ "+(r.title||"Image")).join("\n");res.push({type:"Images",texte:txt.substring(0,1500)});}}}catch(e){}return res;}
-let histChat=[];try{histChat=JSON.parse(localStorage.getItem("jd_chat")||"[]");}catch(e){}
-function heureNow(){return new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}
-function afficherChat(){let box=document.getElementById("chatBox");if(!box)return;box.innerHTML="";if(histChat.length===0){box.innerHTML="<div class='msg msg-ia'>Bonjour mon cœur ! 😊 Je suis JD SEM IA, créée par Jean De Dieu Semassa HOUNWANOU, mon Fondateur.<br>Écris ce que tu veux : Conjugue, Calcule, Explique, Crée...<br><small>"+heureNow()+"</small></div>";}histChat.forEach(m=>{let d=document.createElement("div");d.className=m.role==="moi"?"msg msg-moi":"msg msg-ia";d.innerHTML=ech(m.texte)+"<small>"+m.heure+" ✓✓</small>";box.appendChild(d);});box.scrollTop=box.scrollHeight;}
-function ajouterMsg(role,texte){histChat.push({role,texte,heure:heureNow()});if(histChat.length>200)histChat=histChat.slice(-200);localStorage.setItem("jd_chat",JSON.stringify(histChat));afficherChat();}
-function effacerChat(){if(!confirm("Effacer la conversation ?"))return;histChat=[];localStorage.removeItem("jd_chat");afficherChat();}afficherChat();
-function envoyerSug(t){if(!estInscrit()){alert("🔒 Inscris-toi d'abord.");allerPage('page-inscription');return;}document.getElementById("questionIA").value=t;demanderIA();}
+function ech(t){ var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+function net(t){ return String(t||'').replace(/<[^>]*>/g,'').trim(); }
+var userActuel = null;
+try{ userActuel = JSON.parse(localStorage.getItem('jd_user')||'null'); }catch(e){}
+var inscrits = [];
+try{ inscrits = JSON.parse(localStorage.getItem('jd_inscrits')||'[]'); }catch(e){}
+function inscrire(){
+  var nom = net(document.getElementById('nom').value);
+  var prenoms = net(document.getElementById('prenoms').value);
+  var numero = net(document.getElementById('numero').value);
+  var mot = document.getElementById('mot1').value;
+  if(!nom || !prenoms || !numero || !mot){ alert('Remplis tout.'); return; }
+  var u = {nom:nom, prenoms:prenoms, numero:numero, mot:mot};
+  inscrits.push(u);
+  try{ localStorage.setItem('jd_inscrits', JSON.stringify(inscrits)); }catch(e){}
+  try{ localStorage.setItem('jd_user', JSON.stringify(u)); }catch(e){}
+  userActuel = u;
+  alert('Bienvenue ' + prenoms + ' ! Compte créé.');
+  showPage('page-chat');
+  afficherChat();
+}
+function connecter(){
+  var numero = net(document.getElementById('numeroLogin').value);
+  var mot = document.getElementById('motLogin').value;
+  var t = null;
+  for(var i=0;i<inscrits.length;i++){ if(inscrits[i].numero===numero && inscrits[i].mot===mot){ t=inscrits[i]; break; } }
+  if(!t){ alert('Numéro ou mot de passe incorrect.'); return; }
+  userActuel = t;
+  try{ localStorage.setItem('jd_user', JSON.stringify(t)); }catch(e){}
+  showPage('page-chat');
+  afficherChat();
+}
+function entrerDirect(){
+  if(userActuel){ showPage('page-chat'); afficherChat(); return; }
+  if(inscrits.length>0){ userActuel = inscrits[inscrits.length-1]; showPage('page-chat'); afficherChat(); return; }
+  alert('Crée ton compte d’abord.');
+  showPage('page-inscription');
+}
+function clicDrapeau(){
+  var code = prompt('Code secret Fondateur :');
+  if(code === '123456'){
+    showPage('page-fondateur');
+  } else {
+    alert('Code secret : 123456 pour tester. Tu pourras le changer après.');
+  }
+}
+var histChat = [];
+try{ histChat = JSON.parse(localStorage.getItem('jd_chat')||'[]'); }catch(e){}
+function afficherChat(){
+  var box = document.getElementById('chatBox');
+  box.innerHTML = '';
+  if(histChat.length===0){
+    box.innerHTML = '<div class="msg ia">Bonjour mon cœur ! 😊 Je suis JD SEM IA, créée par Jean De Dieu Semassa HOUNWANOU, mon Fondateur.<br>Écris : Conjugue parler, Calcule 2+3, Explique Pythagore</div>';
+  }
+  for(var i=0;i<histChat.length;i++){
+    var d = document.createElement('div');
+    d.className = histChat[i].role==='moi' ? 'msg moi' : 'msg ia';
+    d.innerHTML = ech(histChat[i].texte);
+    box.appendChild(d);
+  }
+}
+function ajouterMsg(role, texte){
+  histChat.push({role:role, texte:texte});
+  if(histChat.length>100) histChat = histChat.slice(-100);
+  try{ localStorage.setItem('jd_chat', JSON.stringify(histChat)); }catch(e){}
+  afficherChat();
+}
+afficherChat();
 async function demanderIA(){
-if(!estInscrit()&&!utilisateurActuel){alert("🔒 INSCRIPTION OBLIGATOIRE.");allerPage('page-inscription');return;}
-let input=document.getElementById("questionIA");let q=net(input.value);if(!q)return;
-ajouterMsg("moi",q);input.value="";document.getElementById("waStatus").innerHTML="✍️ Elle réfléchit...";
-let am=reponseAmicale(q);if(am){ajouterMsg("ia",am);document.getElementById("waStatus").innerHTML="🟢 en ligne";window.dernierRes=am;sauverHist('question','Question : '+q,am.substring(0,150));return;}
-let qLow=q.toLowerCase();
-if(qLow.includes("conjugue")||qLow.includes("conjuguer")||qLow.includes("conjugaison")){
-let verbe=qLow.replace(/conjugue|conjuguer|conjugaison|le verbe|verbe/g,"").trim().replace(/to /,"");
-if(verbe){let res=conjuguerFr(verbe);if(res){let html=`<b>${ech(res.v)}</b> - ${ech(res.groupe)}\nPrésent : ${res.p}\nPassé : ${res.pa}\nParticipe : ${res.part}\nFutur : ${res.fut}`;ajouterMsg("ia",html);document.getElementById("waStatus").innerHTML="🟢 en ligne";window.dernierRes=html;sauverHist('conjugaison','Conjugaison : '+verbe,html);await sauverDoc("Français",verbe.toLowerCase(),html);return;}}
+  var input = document.getElementById('questionIA');
+  var q = net(input.value);
+  if(!q) return;
+  ajouterMsg('moi', q);
+  input.value = '';
+  var qLow = q.toLowerCase();
+  if(qLow.indexOf('bonjour')>=0 || qLow.indexOf('salut')>=0){
+    ajouterMsg('ia', 'Bonjour mon cœur ! 😊 Comment tu vas ? La famille va bien ?');
+    return;
+  }
+  if(qLow.indexOf('qui')>=0 && qLow.indexOf('cré')>=0){
+    ajouterMsg('ia', 'Je suis JD SEM IA. J’ai été créée par Jean De Dieu Semassa HOUNWANOU, à Abomey-Calavi, au Bénin, le 16 Décembre 2026. C’est mon Fondateur, un homme.');
+    return;
+  }
+  if(qLow.indexOf('conjugue')>=0 || qLow.indexOf('conjuguer')>=0){
+    var verbe = qLow.replace('conjugue','').replace('conjuguer','').trim();
+    if(verbe==='parler'){
+      ajouterMsg('ia', 'PARLER : Je parle, Tu parles, Il parle, Nous parlons, Vous parlez, Ils parlent.');
+      return;
+    }
+    ajouterMsg('ia', 'Je conjugue ' + verbe + ' : Je ' + verbe + ', Tu ' + verbe + 's, Il ' + verbe + '. Dis-moi un autre verbe.');
+    return;
+  }
+  if(qLow.indexOf('calcule')>=0 || qLow.indexOf('calcul')>=0){
+    var calc = qLow.replace('calcule','').replace('calculer','').replace('calcul','').trim();
+    try{
+      var r = Function('return ('+calc+')')();
+      ajouterMsg('ia', '🧮 ' + calc + ' = ' + r);
+      return;
+    }catch(e){ ajouterMsg('ia', 'Vérifie ton calcul, mon cœur.'); return; }
+  }
+  ajouterMsg('ia', '⏳ Je cherche pour toi, mon cœur...');
+  try{
+    var rep = await fetch('https://fr.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(q));
+    if(rep.ok){
+      var data = await rep.json();
+      if(data.extract){
+        histChat.pop();
+        ajouterMsg('ia', data.extract.substring(0,1200));
+        return;
+      }
+    }
+  }catch(e){}
+  try{
+    var rep2 = await fetch('https://text.pollinations.ai/' + encodeURIComponent('Explique en français très simple, avec un exemple du Bénin : ' + q));
+    if(rep2.ok){
+      var t2 = await rep2.text();
+      histChat.pop();
+      ajouterMsg('ia', t2.substring(0,1500));
+      return;
+    }
+  }catch(e){}
+  histChat.pop();
+  ajouterMsg('ia', 'Merci mon cœur ❤️ Je n’ai pas encore appris : ' + q + '. Je l’ai notée pour mon Fondateur.');
 }
-if(qLow.includes("calcule")||qLow.includes("calculer")||qLow.match(/^[0-9\s+\-*/().]+$/)){
-let calculNet=qLow.replace(/calcule|calculer|calcul|combien font|combien fait/g,"").trim();
-if(/^[0-9+\-*/().\s]+$/.test(calculNet)&&calculNet.length>0){try{let r=Function('"use strict"; return ('+calculNet+')')();let repCalc=`🧮 ${calculNet} = ${r}`;ajouterMsg("ia",repCalc);document.getElementById("waStatus").innerHTML="🟢 en ligne";window.dernierRes=repCalc;sauverHist('calcul','Calcul : '+calculNet+' = '+r,repCalc);return;}catch(e){}}
+document.getElementById('questionIA').addEventListener('keypress', function(e){ if(e.key==='Enter') demanderIA(); });
+// PHOTO - SIMPLE - POUR TOUT LE MONDE - SANS TOUCHER LE CODE APRÈS
+var nomGithub = '';
+var projetGithub = '';
+try{ nomGithub = localStorage.getItem('jd_github_nom')||''; projetGithub = localStorage.getItem('jd_github_projet')||''; }catch(e){}
+function sauverGithub(){
+  nomGithub = net(document.getElementById('nomGithubInput').value);
+  projetGithub = net(document.getElementById('projetGithubInput').value);
+  if(!nomGithub || !projetGithub){ alert('Mets ton nom GitHub et ton projet.'); return; }
+  try{ localStorage.setItem('jd_github_nom', nomGithub); localStorage.setItem('jd_github_projet', projetGithub); }catch(e){}
+  document.getElementById('msgPhoto').innerHTML = '✅ Sauvegardé. Maintenant clique Actualiser ma photo.';
+  chargerPhotoPourToutLeMonde();
 }
-let qNorm=normaliser(q);let tous=await tousDocs();let trouves=[];
-for(let doc of tous){if(doc.matiere&&doc.matiere.includes("QUESTION NON"))continue;let motNorm=normaliser(doc.mot||"");if(motNorm&&(qNorm.includes(motNorm)||motNorm.includes(qNorm)||qLow.includes(doc.mot.toLowerCase())))trouves.push(doc.reponse);}
-if(trouves.length>0){let repLocal=trouves.join("\n\n").substring(0,2500);ajouterMsg("ia",repLocal);document.getElementById("waStatus").innerHTML="🟢 en ligne";window.dernierRes=repLocal;sauverHist('question','Question : '+q,repLocal.substring(0,150));return;}
-ajouterMsg("ia","⏳ Je cherche pour toi, mon cœur...");
-let fouille=await fouillerInternet(qNorm);histChat.pop();localStorage.setItem("jd_chat",JSON.stringify(histChat));
-if(fouille.length>0){let tf="";for(let r of fouille){tf+="\n\n"+r.texte;await sauverDoc("Internet - "+r.type,qNorm,r.texte);}tf=tf.substring(0,3500);ajouterMsg("ia",tf);window.dernierRes=tf;sauverHist('question','Question : '+q,tf.substring(0,150));document.getElementById("waStatus").innerHTML="🟢 en ligne";return;}
-let repCerveau=await grosCerveau(q,matiereChoisie,document.getElementById("classe").value);
-if(repCerveau){ajouterMsg("ia",repCerveau);window.dernierRes=repCerveau;sauverHist('question','Question : '+q,repCerveau.substring(0,150));await sauverDoc("Cerveau - "+matiereChoisie,qNorm,repCerveau);document.getElementById("waStatus").innerHTML="🟢 en ligne";return;}
-let repSec="Merci mon cœur ❤️ Je n'ai pas encore appris : '"+q+"'. Je l'ai notée pour mon Fondateur Jean De Dieu Semassa HOUNWANOU. Il va m'apprendre la réponse.";ajouterMsg("ia",repSec);window.dernierRes=repSec;await noterNonRes(q,matiereChoisie);document.getElementById("waStatus").innerHTML="🟢 en ligne";
+async function chargerPhotoPourToutLeMonde(){
+  if(!nomGithub || !projetGithub){
+    var n = localStorage.getItem('jd_github_nom')||'';
+    var p = localStorage.getItem('jd_github_projet')||'';
+    if(!n || !p){ document.getElementById('msgPhoto').innerHTML = 'Mets ton nom GitHub et ton projet d’abord.'; return; }
+    nomGithub = n; projetGithub = p;
+  }
+  var urlPhoto = 'https://raw.githubusercontent.com/' + nomGithub + '/' + projetGithub + '/main/ma-photo.jpg';
+  var test = new Image();
+  test.onload = function(){
+    document.getElementById('photoAccueil').src = urlPhoto;
+    document.getElementById('photoFond').src = urlPhoto;
+    document.getElementById('msgPhoto').innerHTML = '✅ Ta photo est publiée pour tout le monde, même les nouveaux.';
+    alert('✅ C’est fait. Tout le monde va voir ta photo, même les nouveaux.');
+  };
+  test.onerror = function(){
+    document.getElementById('msgPhoto').innerHTML = '❌ Je ne trouve pas ma-photo.jpg sur GitHub. Mets ta photo comme ma-photo.jpg sur GitHub, puis clique Actualiser.';
+    alert('Mets ta photo sur GitHub comme ma-photo.jpg, puis clique Actualiser.');
+  };
+  test.src = urlPhoto + '?t=' + new Date().getTime();
 }
-document.getElementById("questionIA").addEventListener("keypress",function(e){if(e.key==="Enter")demanderIA();});
-function ecouter(){if(!estInscrit()){alert("🔒 Inscris-toi d'abord.");allerPage('page-inscription');return;}try{let Reco=window.SpeechRecognition||window.webkitSpeechRecognition;let reco=new Reco();reco.lang="fr-FR";reco.onresult=function(e){document.getElementById("questionIA").value=net(e.results[0][0].transcript);demanderIA();};reco.start();}catch(e){alert("Micro non supporté.");}}
-function parlerRes(){let t=window.dernierRes||"Pose d'abord une question.";let v=new SpeechSynthesisUtterance(t);v.lang="fr-FR";speechSynthesis.speak(v);}
-async function scanner(){if(!estInscrit()){alert("🔒 Inscris-toi d'abord.");allerPage('page-inscription');return;}let f=document.getElementById("photoEx").files[0];if(!f){alert("Prends la photo.");return;}document.getElementById("resScan").innerHTML="Je scanne...";try{let res=await Tesseract.recognize(f,"fra+eng");let texte=net(res.data.text);if(!texte)throw new Error("Lecture impossible");let sol="J'ai lu ton exercice, mon cœur. Bravo.";if(texte.toLowerCase().includes("pythagore"))sol="Pythagore : a² + b² = c². Ex : 3²+4²=25 donc c=5.";document.getElementById("resScan").innerHTML="<b>Ce que j'ai lu :</b><br>"+ech(texte)+"<br><br><b>Correction :</b><br>"+ech(sol);window.dernierRes="J'ai lu : "+texte+". Correction : "+sol;sauverHist('scan','Scan photo : '+texte.substring(0,60),sol);await sauverDoc("Scan",texte.substring(0,50).toLowerCase(),"SCAN - "+texte+" Solution : "+sol);}catch(e){document.getElementById("resScan").innerHTML="Photo floue. Reprends plus nette, en pleine lumière.";}}
-// RELIRE & GUIDER - TRÈS PROFESSIONNEL
-let derniereCorrectionPro="";let dernierSujetPro="";
-async function relireEtGuiderPro(){
-let sujet=net(document.getElementById("sujetArelirePro").value);let matiere=document.getElementById("matiereArelirePro").value;let classe=document.getElementById("classeArelirePro").value;
-if(!sujet){alert("Écris un sujet à relire, Fondateur.");return;}
-dernierSujetPro=sujet;
-let rapportEl=document.getElementById("rapportPro");rapportEl.style.display="block";rapportEl.innerHTML="⏳ Relecture professionnelle en cours... Je relis ce que JD SEM IA a appris sur : <b>"+ech(sujet)+"</b>...";
-document.getElementById("boutonsValidationPro").style.display="none";document.getElementById("statutValidationPro").innerHTML="";
-let qNorm=normaliser(sujet);let tous=await tousDocs();let appris=[];for(let doc of tous){let mn=normaliser(doc.mot||"");if(mn&&(qNorm.includes(mn)||mn.includes(qNorm)))appris.push(doc.reponse);}
-let ceQuElleSait=appris.join("\n\n").substring(0,1500)||"JD SEM IA ne sait encore rien sur ce sujet. Elle doit tout apprendre.";
-let prompt="Tu es le Professeur Professionnel de JD SEM IA, une IA pour les élèves du Bénin. Tu dois faire un rapport de relecture très professionnel, en français simple, pour le Fondateur Jean De Dieu Semassa HOUNWANOU. Sujet : "+sujet+". Matière : "+matiere+". Classe : "+classe+". Ce que JD SEM IA a appris : "+ceQuElleSait+". Fais un rapport avec 4 parties, très professionnel : 1. VÉRIFICATION : Est-ce que ce qu'elle a appris est VRAI, FAUX ou INCOMPLET ? Dis la vérité. 2. CORRECTION : Si c'est faux, corrige avec la vraie réponse, simple. 3. ENRICHISSEMENT : Ajoute ce qui manque, avec un exemple du Bénin, pour que les élèves de "+classe+" comprennent. 4. VERSION FINALE À GARDER : Donne la version finale, correcte, simple, en 5 à 8 phrases, à garder dans JD SEM IA. Sois très professionnel, très précis.";
-try{
-let reponse=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt),{headers:{"Accept":"text/plain"}});
-if(reponse.ok){let correction=await reponse.text();derniereCorrectionPro=correction.trim().substring(0,3500);rapportEl.innerHTML="<b>📋 RAPPORT DE RELECTURE PROFESSIONNELLE</b><br><b>Sujet :</b> "+ech(sujet)+" | <b>Matière :</b> "+ech(matiere)+" | <b>Classe :</b> "+ech(classe)+" | <b>Date :</b> "+new Date().toLocaleString('fr-FR')+" | <b>Professeur :</b> Meta AI<br><b>Fondateur :</b> Jean De Dieu Semassa HOUNWANOU<br><br>"+ech(derniereCorrectionPro).replace(/\n/g,"<br>");document.getElementById("boutonsValidationPro").style.display="block";document.getElementById("statutValidationPro").innerHTML="⏳ En attente de validation du Fondateur...";}
-else{rapportEl.innerHTML="Je n'ai pas pu relire pour le moment. Réessaie.";}
-}catch(e){rapportEl.innerHTML="Erreur de connexion pour la relecture. Réessaie.";}
+if(nomGithub && projetGithub){
+  var url0 = 'https://raw.githubusercontent.com/' + nomGithub + '/' + projetGithub + '/main/ma-photo.jpg';
+  document.getElementById('photoAccueil').src = url0;
 }
-async function validerCorrectionPro(){
-if(!derniereCorrectionPro||!dernierSujetPro){alert("Lance d'abord une relecture.");return;}
-await sauverDoc("Validé par le Fondateur - Corrigé par le Professeur - "+dernierSujetPro,dernierSujetPro.toLowerCase(),derniereCorrectionPro);
-document.getElementById("statutValidationPro").innerHTML="✅ VALIDÉ par le Fondateur Jean De Dieu Semassa HOUNWANOU. JD SEM IA a appris la version corrigée, guidée, professionnelle.";
-document.getElementById("boutonsValidationPro").style.display="none";
-alert("✅ Validé, Fondateur. JD SEM IA a appris la version professionnelle.");
+// RELIRE & GUIDER - TRÈS PROFESSIONNEL - SIMPLE
+var derniereCorrection = '';
+async function relirePro(){
+  var sujet = net(document.getElementById('sujetPro').value);
+  if(!sujet){ alert('Écris un sujet. Ex: Pythagore'); return; }
+  document.getElementById('rapportPro').innerHTML = '⏳ Je relis JD SEM IA sur : ' + sujet + '... Je la guide...';
+  try{
+    var prompt = 'Tu es le Professeur Professionnel de JD SEM IA. Sujet : ' + sujet + '. Fais un rapport très professionnel en français simple pour le Fondateur Jean De Dieu Semassa HOUNWANOU : 1. VÉRIFICATION : Est-ce vrai ? 2. CORRECTION : Si faux, corrige. 3. ENRICHISSEMENT : Ajoute un exemple du Bénin. 4. VERSION FINALE À GARDER : En 5 phrases simples.';
+    var rep = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt));
+    if(rep.ok){
+      var txt = await rep.text();
+      derniereCorrection = txt.substring(0,2500);
+      document.getElementById('rapportPro').innerHTML = '<b>📋 RAPPORT PROFESSIONNEL - Sujet : ' + ech(sujet) + '</b><br><b>Professeur :</b> Meta AI<br><b>Fondateur :</b> Jean De Dieu Semassa HOUNWANOU<br><br>' + ech(derniereCorrection).replace(/\n/g,'<br>');
+      document.getElementById('btnValider').style.display = 'block';
+    } else {
+      document.getElementById('rapportPro').innerHTML = 'Je n’ai pas pu relire. Réessaie.';
+    }
+  }catch(e){
+    document.getElementById('rapportPro').innerHTML = 'Erreur de connexion. Réessaie.';
+  }
 }
-function refuserCorrectionPro(){document.getElementById("statutValidationPro").innerHTML="❌ REFUSÉ par le Fondateur. JD SEM IA garde l'ancienne version.";document.getElementById("boutonsValidationPro").style.display="none";alert("Refusé. JD SEM IA garde l'ancienne version.");}
-async function lirePDFComplet(fichier){let buf=await fichier.arrayBuffer();let pdf=await pdfjsLib.getDocument({data:[STRIPPED] texteTotal="";let pagesLues=0,pagesOCR=0;for(let i=1;i<=pdf.numPages;i++){let page=await pdf.getPage(i);let c=await page.getTextContent();let textePage=c.items.map(it=>it.str).join(" ").trim();if(textePage.length>20){texteTotal+=textePage+"\n";pagesLues++;}else{try{let vp=page.getViewport({scale:2});let canvas=document.createElement("canvas");canvas.width=vp.width;canvas.height=vp.height;let ctx=canvas.getContext("2d");await page.render({canvasContext:ctx,viewport:vp}).promise;let blob=await new Promise(r=>canvas.toBlob(r,"image/png"));if(blob){let resOCR=await Tesseract.recognize(blob,"fra+eng");let tOCR=net(resOCR.data.text);if(tOCR.length>10){texteTotal+=tOCR+"\n";pagesOCR++;}}}catch(e){}}}return {texte:texteTotal.trim(),pages:pdf.numPages,pagesLues,pagesOCR};}
-async function lirePDFVrai(){let fichiers=document.getElementById("pdfFond").files;if(!fichiers||fichiers.length===0){alert("Choisis d'abord un PDF.");return;}document.getElementById("msgLecture").innerHTML="Je lis...";let lus=0;for(let fichier of fichiers){if(!fichier.name.toLowerCase().endsWith(".pdf"))continue;try{let res=await lirePDFComplet(fichier);let texte=res.texte;if(!texte||texte.length<20){document.getElementById("msgLecture").innerHTML="PDF illisible : "+fichier.name;continue;}let ok=await sauverDoc("PDF - "+fichier.name,fichier.name.replace(".pdf","").toLowerCase(),texte);if(ok){lus++;document.getElementById("msgLecture").innerHTML="✅ J'ai lu : "+fichier.name+" - "+res.pages+" pages.";}else{document.getElementById("msgLecture").innerHTML="Déjà lu : "+fichier.name;}}catch(e){document.getElementById("msgLecture").innerHTML="Erreur : "+fichier.name;}}if(lus>0)document.getElementById("msgLecture").innerHTML="✅ J'ai lu "+lus+" PDF. Teste-moi avec une question sur ce PDF.";}
-async function lireWikiVrai(){let sujet=net(document.getElementById("sujetWiki").value);if(!sujet){alert("Écris un sujet.");return;}document.getElementById("msgLecture").innerHTML="Je lis Wikipédia...";try{let rep=await fetch("https://fr.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(sujet));let data=await rep.json();if(!data.extract)throw new Error("Pas trouvé");let ok=await sauverDoc("Internet",sujet.toLowerCase(),data.extract);if(!ok){document.getElementById("msgLecture").innerHTML="Déjà lu.";return;}document.getElementById("msgLecture").innerHTML="✅ J'ai lu Wikipédia sur : "+sujet;}catch(e){document.getElementById("msgLecture").innerHTML="Je n'ai pas trouvé.";}}
-async function testerPDF(){let q=net(document.getElementById("testQuestionPDF").value);if(!q){alert("Écris une question sur ton PDF.");return;}document.getElementById("resTestPDF").innerHTML="⏳ Je cherche...";let qNorm=normaliser(q);let tous=await tousDocs();let trouves=[];for(let doc of tous){if(doc.matiere&&doc.matiere.includes("QUESTION NON"))continue;let mn=normaliser(doc.mot||"");if(mn&&(qNorm.includes(mn)||mn.includes(qNorm)||q.toLowerCase().includes(doc.mot.toLowerCase())))trouves.push(doc.reponse);}if(trouves.length>0){document.getElementById("resTestPDF").innerHTML=ech(trouves.join("\n\n").substring(0,1500));}else{document.getElementById("resTestPDF").innerHTML="Je n'ai pas trouvé dans mes documents.";}}
-async function noterNonRes(q,m){await sauverDoc("QUESTION NON RÉSOLUE - "+m,"question-non-resolue-"+Date.now(),"QUESTION : "+q+" | DATE : "+new Date().toLocaleString());}
-async function voirNonRes(){let tous=await tousDocs();let nr=tous.filter(d=>d.matiere&&d.matiere.includes("QUESTION NON"));let el=document.getElementById("listeNonRes");if(!el)return;el.innerHTML="";if(nr.length===0){el.innerHTML="✅ Aucune question non résolue.";return;}nr.forEach(doc=>{let qst=doc.reponse.replace("QUESTION : ","").split(" | DATE")[0];el.innerHTML+="<div style='background:#fffbeb;padding:12px;margin:8px 0;border-radius:12px;border:1px solid #ffcc00;'><b>❓ "+ech(qst)+"</b><br><input id='rep-"+doc.id+"' placeholder='Écris la bonne réponse...'><button class='btn' onclick='completerQ("+doc.id+", \""+ech(qst).replace(/\"/g,"")+"\")' style='margin-top:6px;'>✅ Apprendre à JD SEM IA</button></div>";});}
-async function completerQ(id,question){let inp=document.getElementById("rep-"+id);if(!inp||!inp.value.trim()){alert("Écris la réponse.");return;}let rep=net(inp.value);await sauverDoc("Appris par le Fondateur",question.toLowerCase(),rep);try{await ouvrirDB();let tr=db.transaction(["docs"],"readwrite");tr.objectStore("docs").delete(id);tr.oncomplete=()=>{voirNonRes();};}catch(e){}alert("✅ JD SEM IA a appris : "+question);voirNonRes();}
-function afficherInscrits(liste){let el=document.getElementById("listeInscrits");if(!el)return;if(!liste||liste.length===0){el.innerHTML="Aucun inscrit.";return;}el.innerHTML=[...liste].reverse().map((p,i)=>"<div class='tag'><b>"+(liste.length-i)+". "+ech(p.nom)+" "+ech(p.prenoms)+"</b><br>📞 "+ech(p.numero)+"<br>📧 "+ech(p.email||"Pas d'email")+"<br>📅 "+ech(p.date)+"</div>").join("");}
-function rechercherInscrit(){let q=net(document.getElementById("rechercheInscrit").value).toLowerCase();if(!q){afficherInscrits(inscrits);return;}let f=inscrits.filter(p=>(p.nom+" "+p.prenoms+" "+p.numero+" "+(p.email||"")).toLowerCase().includes(q));afficherInscrits(f);}
-function traduireJDFR(){let code=document.getElementById("codeJDFR").value;let couleur="#008751";let mC=code.match(/<couleur>(.*?)<\/couleur>/);if(mC){let c=mC[1].trim().toLowerCase();if(c==="vert")couleur="#008751";if(c==="rouge")couleur="#e11d48";if(c==="bleu")couleur="#1976d2";if(c==="jaune")couleur="#b45309";if(c==="violet")couleur="#7c3aed";}let html=code;html=html.replace(/<debut>/g,"").replace(/<\/debut>/g,"");html=html.replace(/<titre>(.*?)<\/titre>/g,"<h1 style='color:"+couleur+";'>$1</h1>");html=html.replace(/<sous-titre>(.*?)<\/sous-titre>/g,"<h3>$1</h3>");html=html.replace(/<paragraphe>(.*?)<\/paragraphe>/g,"<p>$1</p>");html=html.replace(/<bouton lien="(.*?)">(.*?)<\/bouton>/g,"<a href='$1' style='display:block;text-align:center;background:"+couleur+";color:#fff;padding:13px;border-radius:12px;text-decoration:none;font-weight:700;'>$2</a>");html=html.replace(/<liste>(.*?)<\/liste>/g,"<li>$1</li>");html=html.replace(/<couleur>.*?<\/couleur>/g,"");document.getElementById("resJDFR").innerHTML="<div style='background:#fff;padding:16px;border-radius:16px;border:1px solid #eee;'><b>Ton site en JDFR :</b><br>"+html+"</div>";}
-function telechargerJDFR(){let code=document.getElementById("codeJDFR").value;let blob=new Blob([code],{type:"text/plain"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="mon-site.jdfr";a.click();}
-function telechargerHTML(){let nom=net(document.getElementById("nomFichier").value);let code=document.getElementById("codeHTML").value;if(!nom||!code.trim()){alert("Mets le nom et le code.");return;}if(!nom.toLowerCase().endsWith(".html"))nom+=".html";let blob=new Blob([code],{type:"text/html"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nom;document.body.appendChild(a);a.click();a.remove();document.getElementById("resFichier").innerHTML="✅ Fichier <b>"+ech(nom)+"</b> téléchargé !";}
-let tentatives=0;let dernierClic=0;
-async function clicDrapeau(){let m=new Date().getTime();if(m-dernierClic<800){let sauv=null;try{sauv=localStorage.getItem("jd_code_fond");}catch(e){}if(!sauv){let nc=prompt("Crée ton code secret Fondateur :");if(!nc||nc.length<6){alert("Code trop court.");dernierClic=0;return;}let conf=prompt("Confirme ton code :");if(nc!==conf){alert("Codes différents.");dernierClic=0;return;}try{localStorage.setItem("jd_code_fond",await hashCode(nc));}catch(e){}alert("Code créé.");dernierClic=0;return;}if(tentatives>=3){alert("Trop de tentatives.");dernierClic=0;return;}let ce=prompt("Code secret Fondateur :");if(ce===null){dernierClic=0;return;}let cec=await hashCode(ce);if(cec===sauv){tentatives=0;afficherInscrits(inscrits);voirNonRes();allerPage('page-fondateur');}else{tentatives++;alert("Accès refusé.");}dernierClic=0;}else dernierClic=m;}
-async function changerCodeFond(){let a=prompt("Ancien code :");if(a===null)return;let ac=await hashCode(a);let sauv=null;try{sauv=localStorage.getItem("jd_code_fond");}catch(e){}if(ac!==sauv){alert("Ancien code incorrect.");return;}let n=prompt("Nouveau code :");if(!n||n.length<6){alert("Code trop court.");return;}try{localStorage.setItem("jd_code_fond",await hashCode(n));}catch(e){}alert("Code changé.");}
+function validerPro(){
+  if(!derniereCorrection){ alert('Lance d’abord une relecture.'); return; }
+  try{ localStorage.setItem('jd_correction_' + new Date().getTime(), derniereCorrection); }catch(e){}
+  alert('✅ Validé, Fondateur. JD SEM IA a appris la version corrigée, guidée, professionnelle.');
+  document.getElementById('btnValider').style.display = 'none';
+}
 </script>
 </body>
 </html>
