@@ -313,4 +313,4 @@ if(window.math){try{let off=()=>{throw new Error("off")};math.import({import:off
 (async()=>{try{let r=await fetch("data.json?t="+Date.now());if(r.ok){let j=await r.json();data={...data,...j};if(data.photo)afficherPhotoPartout(data.photo);}}catch(e){}afficherPhotoPartout(data.photo||PHOTO_DEFAUT);})();
 </script>
 </body>
-</html>
+</html> 
