@@ -69,6 +69,7 @@ textarea{min-height:90px;resize:vertical}
 .sl{width:110px;height:110px;border-radius:50%;background:#fff center/cover no-repeat;color:var(--v);display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:800}
 @keyframes so{to{opacity:0;visibility:hidden;pointer-events:none}}
 footer{background:#f0f2f5;padding:7px 10px;font-size:10px;color:var(--gris);display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap}
+body.guest header,body.guest .lv,body.guest footer{display:none}
 button:disabled{opacity:.55;cursor:not-allowed}
 </style>
 </head>
@@ -182,7 +183,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
    <select id="epClasse" aria-label="Classe"><option>CI</option><option>CE - CM</option><option>Collège</option><option>Lycée</option><option>Université</option><option>Toutes classes</option></select>
    <textarea id="epTexte" placeholder="Texte de l'épreuve..."></textarea>
    <input id="epFichier" type="file" accept=".pdf,.txt,.md,.doc,.docx,.mp4,.mp3,.zip">
-   <p class="ok">Un fichier de plus de 300 Ko nécessite Cloudinary.</p><p class="err" id="msgEp"></p>
+   <p class="ok">Pas de limite fixée par la plateforme : les gros fichiers vont sur Cloudinary (limite selon ton forfait).</p><p class="err" id="msgEp"></p>
    <button class="b" onclick="publierEpreuve()">Ajouter l'épreuve</button><div id="listeEpFond"></div>
   </div>
   <h3>📚 Faire lire des documents</h3>
@@ -195,6 +196,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </div>
   <h3>📖 Ajouter un concept</h3>
   <div class="box"><input id="nvNom" placeholder="Nom du concept"><input id="nvMots" placeholder="Mots pour le reconnaître"><textarea id="nvRep" placeholder="Explication, méthode, exemple..."></textarea><button class="b" onclick="ajouterConcept()">Ajouter</button></div>
+  <h3>✍️ Consignes à l'IA</h3>
+  <div class="box"><textarea id="consigne" maxlength="1500" placeholder="Ex : réponds toujours avec des exemples béninois (FCFA, marché...)"></textarea><button class="b" onclick="sauverConsigne()">Enregistrer</button><p class="ok" id="msgCons">Publie data.json pour que tous les élèves en profitent.</p></div>
   <h3>🧠 Serveur IA & WhatsApp</h3>
   <div class="box"><input id="proxyUrl" placeholder="URL du serveur IA (https://...)"><input id="waNum" placeholder="Ton WhatsApp avec indicatif, sans + (ex : 22997000000)" inputmode="tel"><button class="b" onclick="sauverServeur()">Sauver</button><p class="ok" id="msgSrv"></p><button class="b s" onclick="copierServeur()">📋 Copier le code du serveur IA</button><p class="ok">À coller dans un Worker Cloudflare (secret ANTHROPIC_API_KEY, variable ORIGIN = adresse de ton site).</p></div>
   <h3>🧾 Corrigés types</h3>
@@ -207,6 +210,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
    <p class="ok">Utilise un token à portée limitée (un seul dépôt, permission « Contents : écriture »). Il n'est jamais enregistré.</p>
    <button class="b" onclick="publierData()">Publier data.json</button><p class="ok" id="msgG"></p>
   </div>
+  <h3>🛠️ Mettre à jour le code</h3>
+  <div class="box"><p class="ok">Choisis un nouvel index.html : il est vérifié, l'ancien est sauvegardé, puis le nouveau est publié sur GitHub (mêmes champs que « Publier pour tous »).</p><input id="gF" placeholder="Fichier à remplacer" value="index.html"><input id="codeFile" type="file" accept=".html"><button class="b" onclick="majCode()">Vérifier et publier</button> <button class="b s" onclick="restaurerCode()">↩️ Restaurer la sauvegarde</button><p class="ok" id="msgCode"></p></div>
   <button class="b s" onclick="fermerFond()" style="width:100%">🔒 Fermer</button>
  </div>
 </section>
@@ -237,7 +242,7 @@ function lire(k,d){try{let x=JSON.parse(localStorage.getItem(k));return x??d}cat
 let warned=false;
 function stocker(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){if(!warned){warned=true;alert("Mémoire de l'appareil pleine : certaines données ne sont pas enregistrées.")}return false}}
 let level=lire("jd_level","col"),unlocked=false,user=lire("jd_user",null),inscrits=lire("jd_ins",[]),chat=[],hist=[];
-let data={docs:lire("jd_docs",[]),epreuves:lire("jd_ep",[]),photo:localStorage.getItem("jd_photo")||"",fond:localStorage.getItem("jd_fond")||"",extra:""};
+let data={docs:lire("jd_docs",[]),epreuves:lire("jd_ep",[]),photo:localStorage.getItem("jd_photo")||"",fond:localStorage.getItem("jd_fond")||"",extra:localStorage.getItem("jd_extra")||""};
 const ck=k=>"jd_"+k+"_"+(user?user.num:"x");
 const enc=new TextEncoder(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 const esc=t=>{let d=document.createElement("div");d.textContent=String(t??"");return d.innerHTML};
@@ -254,6 +259,48 @@ function fb(i,v){
 }
 function showFb(){let l=fbList();$("listeFb").innerHTML=l.length?l.map((x,i)=>"<div class='tag'><b>"+esc(x.q)+"</b><br><small>"+esc(x.date)+"</small><br><button class='b s' onclick='corrigerFb("+i+")'>Écrire le corrigé</button></div>").join(""):"Aucune pour l'instant. Les 👎 faits sur cet appareil apparaissent ici ; ceux des élèves t'arrivent par WhatsApp."}
 function corrigerFb(i){let x=fbList()[i];if(!x)return;$("cgTitre").value=x.q.slice(0,80);$("cgEnonce").value=x.q;$("cgRaison").focus()}
+function sauverConsigne(){data.extra=net($("consigne").value).slice(0,1500);localStorage.setItem("jd_extra",data.extra);setDirty(true);$("msgCons").textContent="Enregistré. Publie data.json pour que les élèves en profitent."}
+function ghCfg(msg){
+ let o=net($("gO").value),r=net($("gR").value),t=$("gT").value.trim(),nom=net($("gF").value)||"index.html";
+ if(!o||!r||!t){msg.textContent="Remplis nom GitHub, dépôt et token dans « Publier pour tous ».";return null}
+ return{base:"https://api.github.com/repos/"+encodeURIComponent(o)+"/"+encodeURIComponent(r)+"/contents/",h:{Authorization:"Bearer "+t,Accept:"application/vnd.github+json"},nom,bk:nom.replace(/\.html$/i,"")+".backup.html"};
+}
+async function ghGet(g,nom){let r=await ft(g.base+encodeURIComponent(nom),{headers:g.h},20000);if(r.status===404)return null;if(!r.ok)throw new Error("GitHub a refusé la lecture de "+nom+" ("+r.status+").");return r.json()}
+async function ghPut(g,nom,b64c,sha,m){
+ let c={message:m,content:b64c};if(sha)c.sha=sha;
+ let r=await ft(g.base+encodeURIComponent(nom),{method:"PUT",headers:{...g.h,"content-type":"application/json"},body:JSON.stringify(c)},60000);
+ if(!r.ok){let j=await r.json().catch(()=>({}));throw new Error(nom+" : "+(j.message||"refusé par GitHub."))}
+}
+async function majCode(){
+ let msg=$("msgCode"),f=$("codeFile").files[0];
+ if(!f){msg.textContent="Choisis le fichier HTML.";return}
+ let g=ghCfg(msg);if(!g)return;
+ let txt=await f.text();
+ if(!/<!DOCTYPE html>/i.test(txt)||!txt.includes("function insc")||!txt.includes("function publierData")||!txt.includes("function majCode")){msg.textContent="Fichier refusé : ce n'est pas une version complète de la plateforme (il doit garder l'inscription, la publication et cette mise à jour).";return}
+ try{new DOMParser().parseFromString(txt,"text/html").querySelectorAll("script:not([src]):not([type])").forEach(x=>new Function(x.textContent))}
+ catch(e){msg.textContent="Fichier refusé : erreur dans le code ("+e.message+"). Rien n'a été modifié.";return}
+ if(!confirm("Publier ce nouveau code ? L'ancienne version sera sauvegardée dans "+g.bk))return;
+ try{
+  msg.textContent="Sauvegarde de l'ancienne version...";
+  let cur=await ghGet(g,g.nom);
+  if(cur){
+   let c=String(cur.content||"").replace(/\s/g,"");if(!c)throw new Error("Ancienne version illisible : mise à jour annulée.");
+   let old=await ghGet(g,g.bk);await ghPut(g,g.bk,c,old&&old.sha,"Sauvegarde avant mise à jour du code");
+  }
+  msg.textContent="Publication du nouveau code...";
+  await ghPut(g,g.nom,b64(txt),cur&&cur.sha,"Mise à jour du code JD SEM MATHS IA");
+  msg.textContent="Code publié. Il sera en ligne dans quelques minutes. En cas de problème : « Restaurer la sauvegarde ».";$("gT").value="";
+ }catch(e){msg.textContent="Échec : "+e.message}
+}
+async function restaurerCode(){
+ let msg=$("msgCode"),g=ghCfg(msg);if(!g)return;
+ if(!confirm("Remplacer le code actuel par la sauvegarde ?"))return;
+ try{
+  let bk=await ghGet(g,g.bk);if(!bk||!bk.content)throw new Error("Aucune sauvegarde trouvée.");
+  let cur=await ghGet(g,g.nom);await ghPut(g,g.nom,String(bk.content).replace(/\s/g,""),cur&&cur.sha,"Restauration de la sauvegarde");
+  msg.textContent="Sauvegarde restaurée. En ligne dans quelques minutes.";$("gT").value="";
+ }catch(e){msg.textContent="Échec : "+e.message}
+}
 async function copierServeur(){
  let t=$("workerSrc").textContent.trim();
  try{await navigator.clipboard.writeText(t);$("msgSrv").textContent="Code copié."}
@@ -272,18 +319,32 @@ function ajouterCorrige(){
  stocker("jd_concepts",CONCEPTS);setDirty(true);showConcepts();$("cgTitre").value=$("cgEnonce").value=$("cgRaison").value="";$("msgCg").textContent="Corrigé ajouté. Publie data.json pour le partager.";
 }
 function oeil(id,b){let i=$(id);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"👁️":"🙈"}
+function sha256js(msg){
+ let P=[],i,n=2;while(P.length<64){if(P.every(p=>n%p))P.push(n);n++}
+ const fr=x=>Math.floor((x-Math.floor(x))*4294967296),K=P.map(p=>fr(Math.cbrt(p))),H=P.slice(0,8).map(p=>fr(Math.sqrt(p))),rr=(x,k)=>(x>>>k)|(x<<(32-k));
+ let b=Array.from(msg),l=b.length*8;b.push(128);while(b.length%64!==56)b.push(0);
+ for(i=7;i>=0;i--)b.push(i>3?0:(l>>>(i*8))&255);
+ for(let o=0;o<b.length;o+=64){
+  let w=[];for(i=0;i<16;i++)w[i]=(b[o+4*i]<<24)|(b[o+4*i+1]<<16)|(b[o+4*i+2]<<8)|b[o+4*i+3];
+  for(i=16;i<64;i++){let s0=rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3),s1=rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+  let [a,c,d,e,f,g,h,j]=H;
+  for(i=0;i<64;i++){let S1=rr(f,6)^rr(f,11)^rr(f,25),ch=(f&g)^(~f&h),t1=(j+S1+ch+K[i]+w[i])|0,S0=rr(a,2)^rr(a,13)^rr(a,22),mj=(a&c)^(a&d)^(c&d),t2=(S0+mj)|0;j=h;h=g;g=f;f=(e+t1)|0;e=d;d=c;c=a;a=(t1+t2)|0}
+  [a,c,d,e,f,g,h,j].forEach((v,k)=>H[k]=(H[k]+v)|0);
+ }
+ return H.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("");
+}
 async function kdf(t,salt,it){
- if(!window.crypto||!crypto.subtle)throw new Error("Cette page doit être ouverte en HTTPS.");
+ if(!window.crypto||!crypto.subtle){let h=t+salt;for(let i=0;i<3000;i++)h=sha256js(enc.encode(h+salt+t+i));return "j"+h}
  let k=await crypto.subtle.importKey("raw",enc.encode(t),"PBKDF2",false,["deriveBits"]);
  return hex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:enc.encode(salt),iterations:it},k,256));
 }
 const hashF=c=>kdf(c,"jd-sem-fondateur-v7",150000);
-async function shaOld(t){return hex(await crypto.subtle.digest("SHA-256",enc.encode(t)))}
+async function shaOld(t){return(window.crypto&&crypto.subtle)?hex(await crypto.subtle.digest("SHA-256",enc.encode(t))):sha256js(enc.encode(t))}
 const libs={};let IDX=null,PROXY=localStorage.getItem("jd_proxy")||"",WA=localStorage.getItem("jd_wa")||"";
 function loadScript(u){return libs[u]||(libs[u]=new Promise((ok,ko)=>{let s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=()=>{delete libs[u];ko(new Error("Bibliothèque indisponible (connexion ?)"))};document.head.appendChild(s)}))}
 function ft(u,o,ms){let c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
 
-function go(id){
+function go(id){document.body.classList.toggle("guest",!user);
  if(!["p-acc","p-log"].includes(id)&&!user){id="p-acc";$("errIns").textContent="Inscription obligatoire."}
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("on"));
  $(id)?.classList.add("on");$("drawer").classList.remove("open");
@@ -360,20 +421,34 @@ function contexte(q,ctx){
 function frCalc(m){
  return m.replace(/racine carr[ée]e? de\s*(\d+(?:[.,]\d+)?)/gi,"sqrt($1)").replace(/\bau carr[ée]\b/gi,"^2").replace(/\bau cube\b/gi,"^3").replace(/\bà la puissance\b|\bpuissance\b/gi,"^").replace(/multipli[ée]e? par|\bfois\b/gi,"*").replace(/divis[ée]e? par/gi,"/").replace(/\bplus\b/gi,"+").replace(/\bmoins\b/gi,"-").replace(/(\d)\s*x\s*(\d)/gi,"$1*$2");
 }
+async function verifie(q){
+ let t=q.replace(/,/g,".").replace(/²/g,"^2").replace(/×/g,"*").replace(/÷/g,"/"),r=[];
+ try{
+  let d=t.match(/d[ée]riv[ée]e?\s*(?:de|d')?\s*(?:f\(x\)\s*=\s*)?([^?]+)/i),e=t.match(/([0-9x+\-*\/().^ ]+=[0-9x+\-*\/().^ ]+)/i);
+  if(!(d&&/x/i.test(d[1]))&&!(e&&/x/i.test(e[1])))return "";
+  await loadScript(LIB.math);const F=v=>math.format(v,{precision:10});
+  if(d&&/x/i.test(d[1]))r.push("Dérivée de "+d[1].trim()+" par rapport à x : "+math.derivative(d[1].trim(),"x").toString());
+  else{
+   let [l,rr]=e[1].split("="),f=x=>math.evaluate("("+l+")-("+rr+")",{x}),f0=f(0),f1=f(1),fm=f(-1),a=(f1+fm)/2-f0,b=(f1-fm)/2;
+   if(Math.abs(4*a+2*b+f0-f(2))<1e-6){
+    if(Math.abs(a)<1e-9)r.push(Math.abs(b)<1e-9?"Équation "+e[1].trim()+" : sans solution unique (identité ou impossible).":"Équation "+e[1].trim()+" : x = "+F(-f0/b));
+    else{let D=b*b-4*a*f0;r.push("Équation "+e[1].trim()+" (degré 2) : discriminant = "+F(D)+(D<0?", aucune solution réelle.":D==0?", x = "+F(-b/(2*a)):", x1 = "+F((-b-Math.sqrt(D))/(2*a))+" et x2 = "+F((-b+Math.sqrt(D))/(2*a))))}
+   }
+  }
+ }catch(x){return ""}
+ return r.length?"RÉSULTAT VÉRIFIÉ PAR CALCUL : "+r.join(" ; "):"";
+}
 async function renderMaths(b){
  if(!/\$|\\\(|\\\[/.test(b.textContent))return;
  try{await loadScript(LIB.kt);await loadScript(LIB.kta);b.querySelectorAll(".ia").forEach(e=>renderMathInElement(e,{delimiters:[{left:"$$",right:"$$",display:true},{left:"\\[",right:"\\]",display:true},{left:"\\(",right:"\\)",display:false},{left:"$",right:"$",display:false}],throwOnError:false}))}catch(e){}
 }
 function systemP(ref){
- return "Tu es JD SEM MATHS IA, un assistant pédagogique créé par Jean De Dieu Semassa HOUNWANOU au Bénin. Niveau demandé : "+LV[level].p+". Écris dans un français correct (orthographe, accents, accords) et simple. Comprends les fautes de frappe, le langage SMS, les abréviations et les expressions courantes au Bénin ; reformule mentalement la question avant de répondre et, si elle est vraiment ambiguë, pose une seule question de clarification. Réponds en français clair et adapté à l'élève. Explique les notions étape par étape, définis les symboles, donne des exemples, vérifie les calculs et signale honnêtement les incertitudes. Quand des extraits de documents sont fournis, appuie-toi dessus en priorité, cite le titre du document utilisé, et si les extraits ne répondent pas à la question, dis-le avant de répondre avec tes connaissances. Ne prétends pas avoir lu un document qui n'est pas fourni. Écris les formules en LaTeX entre $...$. Si un CORRIGÉ TYPE est fourni, reproduis sa méthode, son ordre et son niveau de détail pour un exercice semblable. Pour un exercice, présente les données, la méthode, les calculs et la conclusion. "+(data.extra?"Consigne complémentaire : "+data.extra:"")+(ref?"\nDOCUMENTS ET CONCEPTS DE RÉFÉRENCE :\n"+ref:"");
+ return "Tu es JD SEM MATHS IA, un assistant pédagogique créé par Jean De Dieu Semassa HOUNWANOU au Bénin. Niveau demandé : "+LV[level].p+". Écris dans un français correct (orthographe, accents, accords) et simple. Comprends les fautes de frappe, le langage SMS, les abréviations et les expressions courantes au Bénin ; reformule mentalement la question avant de répondre et, si elle est vraiment ambiguë, pose une seule question de clarification. Réponds en français clair et adapté à l'élève. Explique les notions étape par étape, définis les symboles, donne des exemples, vérifie les calculs et signale honnêtement les incertitudes. Quand des extraits de documents sont fournis, appuie-toi dessus en priorité, cite le titre du document utilisé, et si les extraits ne répondent pas à la question, dis-le avant de répondre avec tes connaissances. Ne prétends pas avoir lu un document qui n'est pas fourni. Écris les formules en LaTeX entre $...$. Si un CORRIGÉ TYPE est fourni, reproduis sa méthode, son ordre et son niveau de détail pour un exercice semblable. Tu aides en mathématiques en priorité, mais aussi pour les autres matières scolaires et les questions générales, avec la même rigueur. Raisonne étape par étape avant de conclure et ne devine jamais : si un RÉSULTAT VÉRIFIÉ PAR CALCUL est fourni, utilise-le tel quel et explique seulement les étapes. Pour un exercice, présente les données, la méthode, les calculs et la conclusion. "+(data.extra?"Consigne complémentaire : "+data.extra:"")+(ref?"\nDOCUMENTS ET CONCEPTS DE RÉFÉRENCE :\n"+ref:"");
 }
 async function askIA(q,ref,ctx){
  if(PROXY){try{let pm=[{role:"system",content:systemP(ref)},...ctx,{role:"user",content:q}],r=await ft(PROXY,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:pm})},40000),j=await r.json();if(j.text)return j.text}catch(e){console.warn(e)}}
- try{
-  let msgs=[{role:"system",content:systemP(ref)},...ctx,{role:"user",content:q}];
-  let r=await ft(AI,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({model:"openai",messages:msgs})},25000);
-  if(r.ok){let j=await r.json(),t=j.choices?.[0]?.message?.content;if(t&&t.length>5)return t}
- }catch(e){console.warn(e)}
+ let msgs=[{role:"system",content:systemP(ref)},...ctx,{role:"user",content:q}];
+ for(let md of ["openai-large","openai"]){try{let r=await ft(AI,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({model:md,temperature:.3,messages:msgs})},30000);if(r.ok){let j=await r.json(),t=j.choices?.[0]?.message?.content;if(t&&t.length>5)return t}}catch(e){console.warn(e)}}
  try{
   let r=await ft("https://text.pollinations.ai/"+encodeURIComponent((systemP(ref)+"\nQuestion de l'élève : "+q).slice(0,3000)),{},25000);
   if(r.ok){let t=(await r.text()).trim();if(t.length>5)return t}
@@ -416,11 +491,11 @@ async function demander(){
   if(ql.includes("qui t")&&ql.includes("cre")){addMsg("ia","Je suis JD SEM MATHS IA, créée par Jean De Dieu Semassa HOUNWANOU au Bénin.");return}
   let calc=await localCalc(q);
   if(calc){addMsg("ia","🧮 "+calc);window.dernier=calc;saveHist(q,calc);return}
-  let cp=contexte(q,ctx),ref=cp.ref;
+  let cp=contexte(q,ctx),vf=await verifie(q),ref=(vf?vf+"\n---\n":"")+cp.ref;
   showTyping();
   let rep=await askIA(q,ref,ctx);
   hideTyping();
-  if(!rep&&cp.c)rep=cp.c.rep+"\n\n(Réponse hors ligne : le service d'IA est indisponible.)";
+  if(!rep&&vf)rep=vf;if(!rep&&cp.c)rep=cp.c.rep+"\n\n(Réponse hors ligne : le service d'IA est indisponible.)";
   if(!rep)rep="Je n'ai pas réussi à joindre le service d'intelligence artificielle. Vérifie ta connexion Internet et réessaie.";
   if(cp.src.length)rep+="\n\n📚 Sources : "+cp.src.join(", ");addMsg("ia",rep);window.dernier=rep;saveHist(q,rep);
  }finally{hideTyping();busy=false;setSt("🟢 en ligne")}
@@ -467,7 +542,7 @@ function telechargerEp(i){
 
 /* Espace Fondateur */
 function verrou(){return lire("jd_lock",{n:0,until:0})}
-function ouvrirFond(){
+function ouvrirFond(){if(!user){go("p-acc");return}
  $("fond").classList.add("open");
  if(unlocked){$("fondLogin").style.display="none";$("fondPanel").style.display="block";return}
  $("fondLogin").style.display="block";$("fondPanel").style.display="none";
@@ -488,7 +563,7 @@ async function entrerFond(){
  let h;try{h=await hashF(c)}catch(e){$("msgF").textContent=e.message;return}
  if(h===localStorage.getItem("jd_fond")||(data.fond&&h===data.fond)){
   unlocked=true;localStorage.removeItem("jd_lock");$("passF").value="";
-  $("fondLogin").style.display="none";$("fondPanel").style.display="block";majDocs();majEpreuves();showFb();$("proxyUrl").value=PROXY;$("waNum").value=WA;
+  $("fondLogin").style.display="none";$("fondPanel").style.display="block";majDocs();majEpreuves();showFb();$("proxyUrl").value=PROXY;$("waNum").value=WA;$("consigne").value=data.extra||"";
  }else{
   v.n++;if(v.n>=5){v.until=Date.now()+300000;v.n=0}
   localStorage.setItem("jd_lock",JSON.stringify(v));$("msgF").textContent="Code incorrect.";
@@ -584,7 +659,7 @@ async function publierEpreuve(){
  let titre=net($("epTitre").value),classe=$("epClasse").value,texte=net($("epTexte").value),f=$("epFichier").files[0],msg=$("msgEp");
  if(!titre){msg.textContent="Mets un titre.";return}
  if(!texte&&!f){msg.textContent="Ajoute un texte ou un fichier.";return}
- if(f&&f.size>100*1024*1024){msg.textContent="Fichier supérieur à 100 Mo.";return}
+ 
  let fileUrl="",dataUrl="",contenu="";
  if(f){
   if(/\.(pdf|txt|md|docx|png|jpe?g|webp)$/i.test(f.name)){msg.textContent="Lecture du fichier...";try{contenu=await lireUn(f)}catch(e){console.warn(e)}}
@@ -605,20 +680,23 @@ async function publierEpreuve(){
  majEpreuves();showEpreuves();
 }
 function b64(s){let b=enc.encode(s),r="";for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(r)}
+function shard(a,max){let o=[],c=[],n=0;for(let x of a){let l=JSON.stringify(x).length;if(c.length&&n+l>max){o.push(c);c=[];n=0}c.push(x);n+=l}if(c.length)o.push(c);return o}
 async function publierData(){
  let o=net($("gO").value),r=net($("gR").value),t=$("gT").value.trim(),msg=$("msgG");
  if(!o||!r||!t){msg.textContent="Remplis les trois champs.";return}
- let txt=JSON.stringify({docs:data.docs,concepts:CONCEPTS,extra:data.extra||"",proxy:PROXY,wa:WA,photo:data.photo||"",fondPartage:data.fond||"",epreuves:data.epreuves});
- if(txt.length>700000){msg.textContent="Données trop volumineuses (700 Ko max). Réduis les documents ou les petits fichiers intégrés.";return}
- let url="https://api.github.com/repos/"+encodeURIComponent(o)+"/"+encodeURIComponent(r)+"/contents/data.json",h={Authorization:"Bearer "+t,Accept:"application/vnd.github+json"};
- msg.textContent="Publication en cours...";
+ let dS=shard(data.docs,600000),eS=shard(data.epreuves,600000),N=Math.max(dS.length,eS.length);
+ let base="https://api.github.com/repos/"+encodeURIComponent(o)+"/"+encodeURIComponent(r)+"/contents/",h={Authorization:"Bearer "+t,Accept:"application/vnd.github+json"};
+ let put=async(nom,obj)=>{
+  let u=base+nom,cur=await ft(u,{headers:h},20000),sh;
+  if(cur.ok)sh=(await cur.json()).sha;else if(cur.status!==404)throw new Error("Vérification de "+nom+" impossible ("+cur.status+").");
+  let c={message:"Mise à jour JD SEM MATHS IA "+VER,content:b64(JSON.stringify(obj))};if(sh)c.sha=sh;
+  let res=await ft(u,{method:"PUT",headers:{...h,"content-type":"application/json"},body:JSON.stringify(c)},60000);
+  if(!res.ok){let j=await res.json().catch(()=>({}));throw new Error(nom+" : "+(j.message||"refusé par GitHub."))}
+ };
  try{
-  let cur=await ft(url,{headers:h},20000),sh;
-  if(cur.ok)sh=(await cur.json()).sha;else if(cur.status!==404)throw new Error("Impossible de vérifier le fichier GitHub ("+cur.status+").");
-  let corps={message:"Mise à jour JD SEM MATHS IA "+VER,content:b64(txt)};if(sh)corps.sha=sh;
-  let res=await ft(url,{method:"PUT",headers:{...h,"content-type":"application/json"},body:JSON.stringify(corps)},30000);
-  if(!res.ok){let j=await res.json().catch(()=>({}));throw new Error(j.message||"GitHub a refusé la publication.")}
-  setDirty(false);msg.textContent="Publication réussie. Les élèves verront la mise à jour après quelques minutes.";$("gT").value="";
+  for(let i=1;i<=N;i++){msg.textContent="Publication "+i+"/"+N+"...";await put("data-"+i+".json",{docs:dS[i-1]||[],epreuves:eS[i-1]||[]})}
+  await put("data.json",{parts:N,concepts:CONCEPTS,extra:data.extra||"",proxy:PROXY,wa:WA,photo:data.photo||"",fondPartage:data.fond||""});
+  setDirty(false);msg.textContent="Publication réussie ("+data.docs.length+" documents, "+data.epreuves.length+" épreuves). Visible dans quelques minutes.";$("gT").value="";
  }catch(e){msg.textContent="Publication échouée : "+e.message}
 }
 
@@ -666,18 +744,19 @@ function logout(){
  try{
   let r=await ft("data.json",{cache:"no-cache"},15000);if(!r.ok)return;
   let j=await r.json(),un=(a,b,k)=>{let s=new Set(a.map(x=>x[k]));return a.concat(b.filter(x=>!s.has(x[k])))};
+  for(let i=1;i<=(j.parts||0);i++){try{let pr=await ft("data-"+i+".json",{cache:"no-cache"},20000);if(pr.ok){let pj=await pr.json();j.docs=(j.docs||[]).concat(pj.docs||[]);j.epreuves=(j.epreuves||[]).concat(pj.epreuves||[])}}catch(e){}}
   if(Array.isArray(j.docs)){let d=j.docs.map(x=>({title:x.title,chunks:x.chunks||[]}));data.docs=dirty?un(data.docs,d,"title"):d}
   if(Array.isArray(j.epreuves)){data.epreuves=dirty?un(data.epreuves,j.epreuves,"titre"):j.epreuves}
   if(Array.isArray(j.concepts)&&j.concepts.length)CONCEPTS=dirty?un(CONCEPTS,j.concepts,"id"):j.concepts;
   if(j.fondPartage&&!dirty)data.fond=j.fondPartage;else if(j.fondPartage&&!data.fond)data.fond=j.fondPartage;
-  if(j.extra)data.extra=String(j.extra);if(/^https:\/\//.test(j.proxy||"")){PROXY=j.proxy;localStorage.setItem("jd_proxy",PROXY)}if(/^\d{6,15}$/.test(j.wa||"")){WA=j.wa;localStorage.setItem("jd_wa",WA)}
+  if(!dirty)data.extra=String(j.extra||"").slice(0,1500);if(/^https:\/\//.test(j.proxy||"")){PROXY=j.proxy;localStorage.setItem("jd_proxy",PROXY)}if(/^\d{6,15}$/.test(j.wa||"")){WA=j.wa;localStorage.setItem("jd_wa",WA)}
   if(j.photo&&!dirty){data.photo=j.photo;try{localStorage.setItem("jd_photo",j.photo)}catch(e){}afficherPhoto(j.photo)}
-  stocker("jd_docs",data.docs);stocker("jd_ep",data.epreuves);stocker("jd_concepts",CONCEPTS);
+  try{localStorage.setItem("jd_docs",JSON.stringify(data.docs));localStorage.setItem("jd_ep",JSON.stringify(data.epreuves));localStorage.setItem("jd_concepts",JSON.stringify(CONCEPTS))}catch(e){}
   majDocs();majEpreuves();showConcepts();showEpreuves();
  }catch(e){console.warn("Données distantes non chargées",e)}
 })();
 majDocs();majEpreuves();showConcepts();
-if(user&&user.num)entrer(user);else go("p-acc");
+if(user&&user.num&&inscrits.some(x=>x.num===user.num))entrer(user);else{user=null;localStorage.removeItem("jd_user");go("p-acc")}
 </script>
 </body>
 </html>
