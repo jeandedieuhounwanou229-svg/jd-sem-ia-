@@ -839,4 +839,73 @@ async function publierData(){
   if(cur.ok)sh=(await cur.json()).sha;else if(cur.status!==404)throw new Error("Vérification de "+nom+" impossible ("+cur.status+").");
   let c={message:"Mise à jour JD SEM MATHS IA "+VER,content:b64(JSON.stringify(obj))};if(sh)c.sha=sh;
   let res=await ft(u,{method:"PUT",headers:{...h,"content-type":"application/json"},body:JSON.stringify(c)},60000);
-  if(!res.ok){let j=await res.json().catc
+  if(!res.ok){let j=await res.json().catch(()=>({}));throw new Error(nom+" : "+(j.message||"refusé par GitHub."))}
+ };
+ try{
+  for(let i=1;i<=N;i++){msg.textContent="Publication "+i+"/"+N+"...";await put("data-"+i+".json",{docs:dS[i-1]||[],epreuves:eS[i-1]||[]})}
+  await put("data.json",{parts:N,concepts:CONCEPTS,extra:data.extra||"",proxy:PROXY,wa:WA,photo:data.photo||"",fondPartage:data.fond||""});
+  setDirty(false);msg.textContent="Publication réussie ("+data.docs.length+" documents, "+data.epreuves.length+" épreuves). Visible dans quelques minutes.";$("gT").value="";
+ }catch(e){msg.textContent="Publication échouée : "+e.message}
+}
+
+/* Comptes */
+function entrer(u){
+ user=u;stocker("jd_user",u);chat=lire(ck("chat"),[]);hist=lire(ck("hist"),[]);
+ $("tu").textContent="👤 "+u.pre;$("nomEspace").textContent=u.pre+" "+u.nom+" • "+(u.classe||"")+" • Bénin 🇧🇯";
+ let mp={"CI":"ci","CE - CM":"prim","6e":"col","5e":"col","4e":"col","3e":"col","2nde":"lyc","1ère":"lyc","Tle":"lyc","Collège":"col","Lycée":"lyc","Université":"uni"};
+ if(mp[u.classe]){level=mp[u.classe];renderLv()}
+ $("filtreClasse").value=[...$("filtreClasse").options].some(o=>o.value===u.classe)?u.classe:"Toutes";
+ go("p-ia");
+}
+async function insc(e){
+ e.preventDefault();
+ let n=net($("nom").value),p=net($("pre").value),nu=normNum($("num").value),cl=$("classe").value,a=$("m1").value,b=$("m2").value,err=$("errIns");
+ if(!n||!p||nu.length<6){err.textContent="Remplis les champs (numéro valide d'au moins 6 chiffres).";return}
+ if(a.length<8||!/[A-Z]/.test(a)||!/[a-z]/.test(a)||!/[0-9]/.test(a)||!/[^A-Za-z0-9]/.test(a)){err.textContent="Mot de passe : 8 caractères, majuscule, minuscule, chiffre et un signe.";return}
+ if(a!==b){err.textContent="Les deux mots de passe sont différents.";return}
+ if(inscrits.find(x=>x.num===nu)){err.textContent="Ce numéro existe déjà. Utilise la connexion.";return}
+ try{
+  let salt=hex(crypto.getRandomValues(new Uint8Array(16))),u={nom:n,pre:p,num:nu,classe:cl,salt,mdp:await kdf(a,salt,100000),date:new Date().toLocaleString("fr-FR")};
+  inscrits.push(u);
+  if(!stocker("jd_ins",inscrits)){inscrits.pop();err.textContent="Impossible d'enregistrer le compte sur cet appareil.";return}
+  err.textContent="";entrer(u);
+ }catch(x){err.textContent=x.message}
+}
+async function conn(){
+ let nu=normNum($("numL").value),m=$("motL").value,msg=$("msgL"),t=inscrits.find(x=>x.num===nu||x.num===net($("numL").value));
+ try{
+  let ok=false;
+  if(t){
+   if(t.salt)ok=(await kdf(m,t.salt,100000))===t.mdp;
+   else if((await shaOld(m))===t.mdp){ok=true;t.salt=hex(crypto.getRandomValues(new Uint8Array(16)));t.mdp=await kdf(m,t.salt,100000);t.num=normNum(t.num)||t.num;stocker("jd_ins",inscrits)}
+  }
+  if(!ok){msg.textContent="Numéro ou mot de passe incorrect.";return}
+  msg.textContent="";$("motL").value="";entrer(t);
+ }catch(x){msg.textContent=x.message}
+}
+function logout(){
+ user=null;chat=[];hist=[];localStorage.removeItem("jd_user");if("speechSynthesis" in window)speechSynthesis.cancel();
+ $("tu").textContent="Invité";$("nomEspace").textContent="Jean De Dieu Semassa HOUNWANOU • Bénin 🇧🇯";go("p-acc");
+}
+
+/* Données publiées */
+(async()=>{
+ try{
+  let r=await ft("data.json",{cache:"no-cache"},15000);if(!r.ok)return;
+  let j=await r.json(),un=(a,b,k)=>{let s=new Set(a.map(x=>x[k]));return a.concat(b.filter(x=>!s.has(x[k])))};
+  for(let i=1;i<=(j.parts||0);i++){try{let pr=await ft("data-"+i+".json",{cache:"no-cache"},20000);if(pr.ok){let pj=await pr.json();j.docs=(j.docs||[]).concat(pj.docs||[]);j.epreuves=(j.epreuves||[]).concat(pj.epreuves||[])}}catch(e){}}
+  if(Array.isArray(j.docs)){let d=j.docs.map(x=>({title:x.title,chunks:x.chunks||[],niv:x.niv||"",chap:x.chap||"",kind:x.kind||""}));data.docs=dirty?un(data.docs,d,"title"):d}
+  if(Array.isArray(j.epreuves)){data.epreuves=dirty?un(data.epreuves,j.epreuves,"titre"):j.epreuves}
+  if(Array.isArray(j.concepts)&&j.concepts.length)CONCEPTS=avecBase(dirty?un(CONCEPTS,j.concepts,"id"):j.concepts);
+  if(j.fondPartage&&!dirty)data.fond=j.fondPartage;else if(j.fondPartage&&!data.fond)data.fond=j.fondPartage;
+  if(!dirty)data.extra=String(j.extra||"").slice(0,1500);if(/^https:\/\//.test(j.proxy||"")){PROXY=j.proxy;localStorage.setItem("jd_proxy",PROXY)}if(/^\d{6,15}$/.test(j.wa||"")){WA=j.wa;localStorage.setItem("jd_wa",WA)}
+  if(j.photo&&!dirty){data.photo=j.photo;try{localStorage.setItem("jd_photo",j.photo)}catch(e){}afficherPhoto(j.photo)}
+  try{localStorage.setItem("jd_docs",JSON.stringify(data.docs));localStorage.setItem("jd_ep",JSON.stringify(data.epreuves));localStorage.setItem("jd_concepts",JSON.stringify(CONCEPTS))}catch(e){}
+  majDocs();majEpreuves();showConcepts();showEpreuves();
+ }catch(e){console.warn("Données distantes non chargées",e)}
+})();
+majDocs();majEpreuves();showConcepts();
+if(user&&user.num&&inscrits.some(x=>x.num===user.num))entrer(user);else{user=null;localStorage.removeItem("jd_user");go("p-acc")}
+</script>
+</body>
+</html>
