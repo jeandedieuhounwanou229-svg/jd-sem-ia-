@@ -92,7 +92,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <div class="mi" onclick="go('p-concepts')">📚 Concepts<small>Pythagore, Thalès, Fractions...</small></div>
   <div class="mi" onclick="go('p-cal')">🧮 Calculateur</div>
   <div class="mi" onclick="go('p-epreuves')">📄 Épreuves & Exercices<small><span id="nbEp">0</span> à télécharger</small></div>
-  <div class="mi" onclick="go('p-docs')">📄 Mes Documents<small><span id="nbDocs">0</span> lus</small></div>
   <div class="mi" onclick="go('p-hist')">🕘 Historique</div>
   <div class="mi" onclick="logout()">🚪 Déconnexion</div>
   <button class="b s" onclick="$('drawer').classList.remove('open')" style="width:100%;margin-top:8px">Fermer</button>
@@ -108,7 +107,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
    <input id="nom" placeholder="Nom *" autocomplete="family-name" required>
    <input id="pre" placeholder="Prénoms *" autocomplete="given-name" required>
    <input id="num" placeholder="Numéro *" inputmode="tel" autocomplete="tel" required>
-   <select id="classe" aria-label="Classe"><option>CI</option><option>CE - CM</option><option>Collège</option><option>Lycée</option><option>Université</option></select>
+   <select id="classe" aria-label="Classe"><option>CI</option><option>CE - CM</option><option>6e</option><option>5e</option><option>4e</option><option>3e</option><option>2nde</option><option>1ère</option><option>Tle</option><option>Université</option></select>
    <div class="pw"><input id="m1" type="password" placeholder="Mot de passe *" autocomplete="new-password" required><button type="button" class="eye" aria-label="Afficher" onclick="oeil('m1',this)">👁️</button></div>
    <p class="ok">8 caractères minimum, avec majuscule, minuscule, chiffre et un signe (ex : ! ? @ # $ - _).</p>
    <div class="pw"><input id="m2" type="password" placeholder="Confirmer *" autocomplete="new-password" required><button type="button" class="eye" aria-label="Afficher" onclick="oeil('m2',this)">👁️</button></div>
@@ -145,9 +144,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
  </div>
 </div>
 
-<div id="p-concepts" class="page"><div class="ct"><div class="card"><h2>📚 Concepts</h2><div id="listeConcepts"></div><button class="btn btn3" onclick="go('p-ia')">← Mon espace</button></div></div></div>
+<div id="p-concepts" class="page"><div class="ct"><div class="card"><h2>📚 Concepts</h2><input id="rechCo" placeholder="🔍 Chercher un concept (ex : dérivée, Thalès...)" oninput="showConcepts()"><div id="listeConcepts"></div><button class="btn btn3" onclick="go('p-ia')">← Mon espace</button></div></div></div>
 <div id="p-cal" class="page"><div class="ct"><div class="card"><h2>🧮 Calculateur</h2><input id="calc" placeholder="Ex : 2+3*4, sqrt(16), 3^2"><button class="btn" onclick="calculer()">Calculer</button><p id="resCal" style="text-align:center;font-weight:700"></p><p class="err" id="errCal"></p><button class="btn btn3" onclick="go('p-ia')">← Mon espace</button></div></div></div>
-<div id="p-epreuves" class="page"><div class="ct"><div class="card"><h2>📄 Épreuves & Exercices</h2><p class="ok">Documents publiés par le Fondateur.</p><input id="rechEp" placeholder="🔍 Rechercher..." oninput="showEpreuves()"><select id="filtreClasse" aria-label="Classe" onchange="showEpreuves()"><option value="Toutes">Toutes classes</option><option>CI</option><option>CE - CM</option><option>Collège</option><option>Lycée</option><option>Université</option></select><div id="listeEpreuves"></div><button class="btn btn3" onclick="go('p-ia')">← Mon espace</button></div></div></div>
+<div id="p-epreuves" class="page"><div class="ct"><div class="card"><h2>📄 Épreuves & Exercices</h2><p class="ok">Documents publiés par le Fondateur.</p><input id="rechEp" placeholder="🔍 Rechercher..." oninput="showEpreuves()"><select id="filtreClasse" aria-label="Classe" onchange="showEpreuves()"><option value="Toutes">Toutes classes</option><option>CI</option><option>CE - CM</option><option>6e</option><option>5e</option><option>4e</option><option>3e</option><option>2nde</option><option>1ère</option><option>Tle</option><option>Université</option></select><div id="listeEpreuves"></div><button class="btn btn3" onclick="go('p-ia')">← Mon espace</button></div></div></div>
 <div id="p-docs" class="page"><div class="ct"><div class="card"><h2>📄 Mes Documents</h2><p class="ok" id="statDocs"></p><div id="listeDocs"></div><button class="btn btn3" onclick="go('p-ia')">← Mon espace</button></div></div></div>
 <div id="p-hist" class="page"><div class="ct"><div class="card"><h2>🕘 Historique</h2><div id="listeHist"></div><button class="btn btn2" onclick="effHist()">🗑️ Effacer</button></div></div></div>
 
@@ -175,15 +174,34 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <div class="box"><p class="ok">Son empreinte est publiée dans data.json pour fonctionner sur tes autres appareils. Choisis un code long et unique.</p>
    <div class="pw"><input id="codePartage" type="password" placeholder="Code partagé (10 car. min.)"><button type="button" class="eye" aria-label="Afficher" onclick="oeil('codePartage',this)">👁️</button></div>
    <button class="b" onclick="sauverCodePartage()">Sauver le code partagé</button><p class="ok" id="msgPartage"></p></div>
-  <h3>☁️ Stockage Cloudinary</h3>
+  <h3>☁️ Stockage Cloudinary (optionnel)</h3>
+  <p class="ok">Inutile pour démarrer : tes fichiers vont déjà sur GitHub. Cloudinary sert seulement si tes fichiers deviennent très nombreux ou très lourds (vidéos).</p>
   <div class="box"><input id="cloudName" placeholder="Cloud name"><input id="cloudPreset" placeholder="Upload preset (unsigned)"><button class="b" onclick="sauverCloud()">Sauver le stockage</button><p class="ok" id="msgCloud"></p></div>
+  <h3>🎓 Apprentissage de l'IA</h3>
+  <div class="box"><p class="ok">Choisis la classe, colle un cours entier ou juste un point précis : l'IA découpe, classe et retient. Commence petit (un chapitre), teste, corrige, puis continue.</p>
+   <select id="apNiv" aria-label="Classe"><option>CI</option><option>CE - CM</option><option>6e</option><option>5e</option><option>4e</option><option>3e</option><option>2nde</option><option>1ère</option><option>Tle</option><option>Université</option><option>Toutes classes</option></select>
+   <input id="apChap" placeholder="Chapitre (ex : Les fractions) : facultatif, l'IA le devine">
+   <select id="apType" aria-label="Type de contenu"><option value="Cours">📘 Cours complet (l'IA découpe)</option><option value="Méthode">🪜 Méthode pas à pas</option><option value="Exercice">✏️ Exercice corrigé</option><option value="Remarque">⚠️ Erreurs fréquentes</option></select>
+   <textarea id="apTexte" placeholder="Colle ici le cours, la méthode ou l'exercice..."></textarea>
+   <input id="apFichier" type="file" accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp" aria-label="Fichier de cours">
+   <button class="b" onclick="apAnalyser()">🔍 Analyser</button> <button class="b s" id="apOk" style="display:none" onclick="apEnregistrer()">✅ Valider et enseigner</button>
+   <p class="ok" id="apMsg"></p><div id="apPrev"></div></div>
+  <h3>📊 Ce que l'IA sait, classe par classe</h3><div class="box" id="apStats"></div>
+  <h3>🧪 Tester l'IA comme un élève</h3>
+  <div class="box"><select id="tsNiv" aria-label="Classe"><option>CI</option><option>CE - CM</option><option>6e</option><option>5e</option><option>4e</option><option>3e</option><option>2nde</option><option>1ère</option><option>Tle</option><option>Université</option></select><input id="tsQ" placeholder="Pose une question d'élève..."><button class="b" onclick="apTester()">Tester</button><div id="tsOut"></div></div>
   <h3>📄 Publier une épreuve</h3>
   <div class="box">
    <input id="epTitre" placeholder="Titre de l'épreuve">
-   <select id="epClasse" aria-label="Classe"><option>CI</option><option>CE - CM</option><option>Collège</option><option>Lycée</option><option>Université</option><option>Toutes classes</option></select>
+   <select id="epClasse" aria-label="Classe" onchange="aideEp()"><option>CI</option><option>CE - CM</option><option>6e</option><option>5e</option><option>4e</option><option>3e</option><option>2nde</option><option>1ère</option><option>Tle</option><option>Université</option><option>Toutes classes</option></select>
+   <select id="epType" aria-label="Type"><option>Devoir</option><option>Composition</option><option>Examen blanc</option><option>BEPC</option><option>BAC</option><option>Exercices</option><option>Cours</option></select>
+   <select id="epSerie" aria-label="Série (lycée)"><option value="">Série : sans objet</option><option>A1</option><option>A2</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select>
+   <input id="epAnnee" placeholder="Année scolaire * (ex : 2025-2026)" inputmode="numeric">
+   <p class="ok" id="epAide"></p>
    <textarea id="epTexte" placeholder="Texte de l'épreuve..."></textarea>
    <input id="epFichier" type="file" accept=".pdf,.txt,.md,.doc,.docx,.mp4,.mp3,.zip">
-   <p class="ok">Pas de limite fixée par la plateforme : les gros fichiers vont sur Cloudinary (limite selon ton forfait).</p><p class="err" id="msgEp"></p>
+   <textarea id="epCorrige" placeholder="Corrigé (conseillé) : l'IA apprend de ton raisonnement..."></textarea>
+   <input id="epCorrF" type="file" accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp" aria-label="Fichier du corrigé">
+   <p class="ok">Les gros fichiers (sans limite de taille fixée) sont découpés et envoyés automatiquement sur ton GitHub (remplis d'abord « Publier pour tous » : nom, dépôt, token). Aucun autre compte n'est nécessaire.</p><p class="err" id="msgEp"></p>
    <button class="b" onclick="publierEpreuve()">Ajouter l'épreuve</button><div id="listeEpFond"></div>
   </div>
   <h3>📚 Faire lire des documents</h3>
@@ -198,12 +216,21 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <div class="box"><input id="nvNom" placeholder="Nom du concept"><input id="nvMots" placeholder="Mots pour le reconnaître"><textarea id="nvRep" placeholder="Explication, méthode, exemple..."></textarea><button class="b" onclick="ajouterConcept()">Ajouter</button></div>
   <h3>✍️ Consignes à l'IA</h3>
   <div class="box"><textarea id="consigne" maxlength="1500" placeholder="Ex : réponds toujours avec des exemples béninois (FCFA, marché...)"></textarea><button class="b" onclick="sauverConsigne()">Enregistrer</button><p class="ok" id="msgCons">Publie data.json pour que tous les élèves en profitent.</p></div>
-  <h3>🧠 Serveur IA & WhatsApp</h3>
+  <h3>🧠 Serveur IA & WhatsApp (optionnel)</h3>
+  <p class="ok">Inutile pour démarrer : l'IA gratuite fonctionne déjà. Le serveur sert à brancher une IA plus puissante (payante, avec ta propre clé). Le numéro WhatsApp sert à recevoir les questions notées 👎.</p>
   <div class="box"><input id="proxyUrl" placeholder="URL du serveur IA (https://...)"><input id="waNum" placeholder="Ton WhatsApp avec indicatif, sans + (ex : 22997000000)" inputmode="tel"><button class="b" onclick="sauverServeur()">Sauver</button><p class="ok" id="msgSrv"></p><button class="b s" onclick="copierServeur()">📋 Copier le code du serveur IA</button><p class="ok">À coller dans un Worker Cloudflare (secret ANTHROPIC_API_KEY, variable ORIGIN = adresse de ton site).</p></div>
   <h3>🧾 Corrigés types</h3>
   <div class="box"><input id="cgTitre" placeholder="Titre (ex : Pythagore, calcul de l'hypoténuse)"><textarea id="cgEnonce" placeholder="Énoncé type..."></textarea><textarea id="cgRaison" placeholder="Raisonnement complet, étape par étape..."></textarea><button class="b" onclick="ajouterCorrige()">Ajouter le corrigé</button><p class="ok" id="msgCg"></p></div>
   <h3>👎 Questions à corriger</h3>
   <div class="box" id="listeFb"></div>
+  <h3>🗄️ Mon coffre (documents volumineux)</h3>
+  <div class="box"><p class="ok">Garde ici tes épreuves d'université et tes gros documents. Pas de limite fixée : les fichiers sont découpés automatiquement. Tu les retélécharges de partout avec ton token (mêmes champs que « Publier pour tous »).</p>
+  <input id="cfTitre" placeholder="Titre (si un seul fichier)">
+  <select id="cfCat" aria-label="Classe"><option>CI</option><option>CE - CM</option><option>6e</option><option>5e</option><option>4e</option><option>3e</option><option>2nde</option><option>1ère</option><option>Tle</option><option>Université</option><option>Toutes classes</option></select>
+  <select id="cfPartage" aria-label="Visibilité"><option value="0">🔒 Moi seul (non proposé aux élèves)</option><option value="1">👥 Partagé avec les élèves</option></select>
+  <input id="cfFichiers" type="file" multiple>
+  <button class="b" onclick="coffreAjouter()">Envoyer dans le coffre</button> <button class="b s" onclick="coffreListe()">Actualiser la liste</button>
+  <p class="ok" id="msgCoffre"></p><div id="listeCoffre"></div></div>
   <h3>🌍 Publier pour tous</h3>
   <div class="box">
    <input id="gO" placeholder="Nom GitHub"><input id="gR" placeholder="Nom du dépôt"><input id="gT" type="password" placeholder="Token GitHub" autocomplete="off">
@@ -268,8 +295,46 @@ function ghCfg(msg){
 async function ghGet(g,nom){let r=await ft(g.base+encodeURIComponent(nom),{headers:g.h},20000);if(r.status===404)return null;if(!r.ok)throw new Error("GitHub a refusé la lecture de "+nom+" ("+r.status+").");return r.json()}
 async function ghPut(g,nom,b64c,sha,m){
  let c={message:m,content:b64c};if(sha)c.sha=sha;
- let r=await ft(g.base+encodeURIComponent(nom),{method:"PUT",headers:{...g.h,"content-type":"application/json"},body:JSON.stringify(c)},60000);
+ let r=await ft(g.base+nom.split("/").map(encodeURIComponent).join("/"),{method:"PUT",headers:{...g.h,"content-type":"application/json"},body:JSON.stringify(c)},60000);
  if(!r.ok){let j=await r.json().catch(()=>({}));throw new Error(nom+" : "+(j.message||"refusé par GitHub."))}
+ return r.json().catch(()=>({}));
+}
+const PART=20*1024*1024,unb64=c=>new TextDecoder().decode(Uint8Array.from(atob(c.replace(/\s/g,"")),x=>x.charCodeAt(0)));
+async function envoyerParties(g,f,msg){
+ let id=Date.now()+"-"+f.name.replace(/[^\w.\-]/g,"_"),n=Math.max(1,Math.ceil(f.size/PART)),parts=[];
+ for(let i=0;i<n;i++){msg.textContent=f.name+" : envoi "+(i+1)+"/"+n+"...";let pn="coffre/"+id+".p"+String(i+1).padStart(3,"0");await ghPut(g,pn,(await fileToDataUrl(f.slice(i*PART,(i+1)*PART))).split(",")[1],null,"Ajout : "+f.name);parts.push(pn)}
+ return parts;
+}
+async function uploadGH(f,msg){let g=ghCfg(msg);if(!g)throw new Error("remplis d'abord nom GitHub, dépôt et token (Quotidien → Publier pour tous)");return envoyerParties(g,f,msg)}
+function sauverBlob(b,nom){let u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=nom;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+async function coffreAjouter(){
+ let msg=$("msgCoffre"),fs=$("cfFichiers").files,g=ghCfg(msg);
+ if(!fs.length){msg.textContent="Choisis au moins un fichier.";return}if(!g)return;
+ let t0=net($("cfTitre").value),cat=$("cfCat").value,partage=$("cfPartage").value==="1";
+ try{
+  let man=await ghGet(g,"coffre/index.json"),list=man?JSON.parse(unb64(man.content)):[],sha=man&&man.sha;
+  for(let f of fs){
+   let parts=await envoyerParties(g,f,msg),it={id:parts[0],titre:(t0&&fs.length===1)?t0:f.name,nom:f.name,cat,partage,taille:f.size,parts,date:new Date().toLocaleDateString("fr-FR")};
+   list.unshift(it);
+   let rs=await ghPut(g,"coffre/index.json",b64(JSON.stringify(list)),sha,"Coffre : liste");sha=rs.content&&rs.content.sha;
+   if(partage){data.epreuves.unshift({type:"Document",serie:"",annee:String(new Date().getFullYear()),titre:it.titre,classe:cat,texte:"",fichier:f.name,fileUrl:"",parts,dataUrl:"",date:it.date});stocker("jd_ep",data.epreuves);setDirty(true);majEpreuves()}
+  }
+  msg.textContent="Envoyé dans le coffre."+(partage?" Publie data.json pour que les élèves le voient.":"");$("cfFichiers").value="";$("cfTitre").value="";coffreListe();
+ }catch(e){msg.textContent="Échec : "+e.message}
+}
+async function coffreListe(){
+ let msg=$("msgCoffre"),g=ghCfg(msg);if(!g)return;
+ try{
+  let man=await ghGet(g,"coffre/index.json");window._cof=man?JSON.parse(unb64(man.content)):[];
+  $("listeCoffre").innerHTML=window._cof.map((x,i)=>"<div class='tag'><b>"+esc(x.titre)+"</b><br>"+esc(x.cat)+" • "+(x.partage?"👥 partagé":"🔒 privé")+" • "+(x.taille/1048576).toFixed(1)+" Mo • "+esc(x.date)+"<br><button class='b' onclick='coffreTel("+i+")'>⬇️ Télécharger</button></div>").join("")||"Le coffre est vide.";
+ }catch(e){msg.textContent="Échec : "+e.message}
+}
+async function coffreTel(i){
+ let it=(window._cof||[])[i],msg=$("msgCoffre"),g=ghCfg(msg);if(!g||!it)return;
+ try{
+  let bs=[];for(let k=0;k<it.parts.length;k++){msg.textContent="Téléchargement "+(k+1)+"/"+it.parts.length+"...";let r=await ft(g.base+it.parts[k].split("/").map(encodeURIComponent).join("/"),{headers:{...g.h,Accept:"application/vnd.github.raw"}},180000);if(!r.ok)throw new Error("lecture impossible ("+r.status+")");bs.push(await r.arrayBuffer())}
+  sauverBlob(new Blob(bs),it.nom);msg.textContent="Téléchargé : "+it.nom;
+ }catch(e){msg.textContent="Échec : "+e.message}
 }
 async function majCode(){
  let msg=$("msgCode"),f=$("codeFile").files[0];
@@ -363,7 +428,7 @@ function setDirty(v){dirty=v;localStorage.setItem("jd_dirty",v?"1":"0")}
 
 function majDocs(){IDX=null;
  let n=data.docs.length,ex=data.docs.reduce((a,d)=>a+(d.chunks?.length||0),0);
- $("nbDocs").textContent=n;$("statDocs").textContent=n+" document(s), "+ex+" extrait(s).";
+ $("statDocs").textContent=n+" document(s), "+ex+" extrait(s).";
  let h=n?data.docs.map(d=>"<div class='tag'><b>"+esc(d.title)+"</b> ("+(d.chunks?.length||0)+" extraits)</div>").join(""):"<div class='empty'><b>Aucun document</b>Le Fondateur pourra ajouter des cours.</div>";
  $("listeDocs").innerHTML=h;$("listeDocsFond").innerHTML=n?h:"Aucun document.";
 }
@@ -393,30 +458,47 @@ let CONCEPTS=[
 {id:"aire",mots:"aire surface rectangle carré triangle cercle périmètre",titre:"Aires",rep:"AIRES\nRectangle : longueur × largeur.\nCarré : côté × côté.\nTriangle : (base × hauteur) / 2.\nDisque : π × rayon².\nToujours préciser l'unité d'aire, par exemple m² ou cm²."},
 {id:"pourcentage",mots:"pourcentage pourcent réduction augmentation prix",titre:"Pourcentages",rep:"POURCENTAGES\nPour calculer p % d'une quantité Q, on utilise p × Q / 100.\nExemple : 10 % de 5 000 FCFA = 500 FCFA."}
 ];
-let anc=lire("jd_concepts",null);if(Array.isArray(anc)&&anc.length)CONCEPTS=anc;
+const BASE_TXT="Nombres|Nombres premiers|premier diviseurs crible|Un nombre premier a exactement deux diviseurs : 1 et lui-même (2, 3, 5, 7, 11...). Pour tester n, on essaie les premiers jusqu'à √n.\nNombres|PGCD|plus grand commun diviseur euclide|PGCD(a,b) : plus grand entier qui divise a et b. Algorithme d'Euclide : on divise a par b, puis b par le reste, jusqu'à reste 0 ; le dernier reste non nul est le PGCD.\nNombres|PPCM|plus petit commun multiple|PPCM(a,b) : plus petit multiple commun non nul. On a PGCD(a,b) × PPCM(a,b) = a × b. Sert à réduire au même dénominateur.\nNombres|Critères de divisibilité|divisible multiple reste|Par 2 : chiffre des unités pair. Par 3 (ou 9) : somme des chiffres divisible par 3 (ou 9). Par 5 : finit par 0 ou 5. Par 10 : finit par 0. Par 4 : deux derniers chiffres divisibles par 4.\nNombres|Puissances|exposant puissance carré cube|a^n = a×a×...×a (n fois). a^m × a^n = a^(m+n) ; a^m / a^n = a^(m−n) ; (a^m)^n = a^(mn) ; a^0 = 1 ; a^(−n) = 1/a^n.\nNombres|Racines carrées|racine carré sqrt radical|√a est le nombre positif dont le carré vaut a. √(ab) = √a × √b ; √(a/b) = √a / √b ; √(a²) = |a|. Ne pas écrire √(a+b) = √a + √b.\nNombres|Écriture scientifique|notation scientifique puissance de 10|Un nombre s'écrit a × 10^n avec 1 ≤ a < 10 et n entier. Exemple : 45 000 = 4,5 × 10^4 ; 0,003 = 3 × 10^(−3).\nNombres|Nombres relatifs|positif négatif signe addition|Même signe : on additionne les valeurs absolues et on garde le signe. Signes différents : on soustrait et on garde le signe du plus grand. Moins par moins donne plus.\nNombres|Arrondi et valeur approchée|arrondir troncature encadrement|Arrondir à 10^(−n) : regarder le chiffre suivant ; 5 ou plus, on augmente le dernier chiffre, sinon on garde. Exemple : 3,14159 arrondi au centième = 3,14.\nNombres|Proportionnalité|proportionnel coefficient tableau|Deux grandeurs sont proportionnelles si on passe de l'une à l'autre en multipliant par un même coefficient. Un tableau est de proportionnalité si les quotients y/x sont égaux.\nNombres|Règle de trois|quatrième proportionnelle produit en croix|Si a correspond à b, alors c correspond à (b × c) / a. Exemple : 3 cahiers coûtent 900 FCFA ; 5 cahiers coûtent 900 × 5 / 3 = 1 500 FCFA.\nNombres|Vitesse, distance, temps|vitesse moyenne km/h|v = d / t ; d = v × t ; t = d / v. Attention aux unités : km avec h, m avec s. Pour passer de m/s à km/h on multiplie par 3,6.\nNombres|Conversions d'unités|conversion km m cm litre masse|Longueurs : km, hm, dam, m, dm, cm, mm (×10 à chaque pas). Aires : ×100. Volumes : ×1000. 1 L = 1 dm³ ; 1 m³ = 1 000 L ; 1 kg = 1 000 g.\nNombres|Priorités opérationnelles|priorité calcul parenthèses ordre|Ordre : parenthèses, puissances, multiplications et divisions (de gauche à droite), puis additions et soustractions. Exemple : 2 + 3 × 4 = 14.\nNombres|Fractions : multiplication et division|produit quotient inverse simplifier|a/b × c/d = ac/bd. Diviser par une fraction, c'est multiplier par son inverse : a/b ÷ c/d = a/b × d/c. Penser à simplifier.\nAlgèbre|Développement et factorisation|développer factoriser distributivité|k(a+b) = ka + kb (développer). ka + kb = k(a+b) (factoriser : chercher le facteur commun). (a+b)(c+d) = ac + ad + bc + bd.\nAlgèbre|Identités remarquables|carré somme différence|(a+b)² = a² + 2ab + b² ; (a−b)² = a² − 2ab + b² ; (a+b)(a−b) = a² − b². Servent à développer et factoriser.\nAlgèbre|Inéquations|inéquation inégalité intervalle|Se résout comme une équation, mais on change le sens de l'inégalité quand on multiplie ou divise par un nombre négatif. Exemple : −2x > 6 donne x < −3.\nAlgèbre|Systèmes d'équations|système deux inconnues substitution combinaison|Deux méthodes : substitution (isoler une inconnue et la remplacer) ou combinaison (additionner les équations pour éliminer une inconnue). Vérifier la solution dans les deux équations.\nAlgèbre|Équation du second degré|ax²+bx+c discriminant delta racines|Δ = b² − 4ac. Si Δ > 0 : x = (−b ± √Δ)/(2a) (deux solutions). Si Δ = 0 : x = −b/(2a). Si Δ < 0 : pas de solution réelle.\nAlgèbre|Signe d'un trinôme|trinôme signe parabole|ax²+bx+c est du signe de a à l'extérieur des racines et du signe de −a entre les racines (si Δ > 0). Si Δ < 0, il a toujours le signe de a.\nAlgèbre|Polynômes|polynôme degré racine division|Un polynôme est une somme de monômes. a est racine de P si P(a) = 0, donc P(x) = (x − a)Q(x). Le degré est la plus grande puissance de x.\nAlgèbre|Valeur absolue|valeur absolue distance||x| est la distance de x à 0 : |x| = x si x ≥ 0, −x sinon. |x| = a (a>0) donne x = a ou x = −a. |x| < a équivaut à −a < x < a.\nAlgèbre|Équation produit nul|produit nul facteur|Un produit est nul si l'un de ses facteurs est nul : A×B = 0 équivaut à A = 0 ou B = 0. On factorise d'abord, puis on résout chaque facteur.\nGéométrie|Périmètre|périmètre contour|Périmètre = somme des longueurs des côtés. Rectangle : 2(L + l). Carré : 4c. Cercle : 2πr.\nGéométrie|Cercle et disque|cercle disque rayon diamètre circonférence π|Circonférence = 2πr = πd. Aire du disque = πr². Le diamètre vaut deux fois le rayon.\nGéométrie|Réciproque de Pythagore|réciproque triangle rectangle vérifier|Si c² = a² + b² (c le plus grand côté), alors le triangle est rectangle. Sinon il ne l'est pas. On calcule séparément les deux membres.\nGéométrie|Réciproque de Thalès|réciproque parallèles rapports égaux|Si les rapports AM/AB et AN/AC sont égaux et que les points sont alignés dans le même ordre, alors (MN) est parallèle à (BC).\nGéométrie|Somme des angles d'un triangle|angles triangle 180|La somme des angles d'un triangle vaut 180°. Dans un triangle isocèle, les angles à la base sont égaux. Dans un triangle équilatéral, chaque angle vaut 60°.\nGéométrie|Triangles semblables|similitude rapport angles égaux|Deux triangles sont semblables si leurs angles sont égaux deux à deux. Leurs côtés sont alors proportionnels, et les aires sont dans le rapport k².\nGéométrie|Quadrilatères usuels|parallélogramme losange rectangle carré trapèze|Parallélogramme : côtés opposés parallèles, diagonales de même milieu. Rectangle : 4 angles droits. Losange : 4 côtés égaux. Carré : rectangle et losange. Trapèze : deux côtés parallèles.\nGéométrie|Médiatrice|médiatrice équidistant|La médiatrice d'un segment est la droite perpendiculaire en son milieu. Ses points sont équidistants des extrémités. Les médiatrices d'un triangle se coupent au centre du cercle circonscrit.\nGéométrie|Bissectrice|bissectrice angle|La bissectrice d'un angle le partage en deux angles égaux. Ses points sont équidistants des côtés. Les bissectrices d'un triangle se coupent au centre du cercle inscrit.\nGéométrie|Angle inscrit et angle au centre|angle inscrit angle au centre cercle|Un angle au centre mesure le double de l'angle inscrit qui intercepte le même arc. Deux angles inscrits interceptant le même arc sont égaux.\nGéométrie|Polygones réguliers|polygone régulier somme des angles|La somme des angles d'un polygone à n côtés vaut (n−2) × 180°. Un polygone régulier a tous ses côtés et tous ses angles égaux.\nGéométrie|Symétrie axiale|symétrie axe miroir|Le symétrique d'un point A par rapport à (d) est A' tel que (d) est la médiatrice de [AA']. La symétrie conserve longueurs, angles et aires.\nGéométrie|Symétrie centrale|symétrie centrale centre|Le symétrique de A par rapport à O est A' tel que O est le milieu de [AA']. Elle transforme une droite en droite parallèle.\nGéométrie|Translation|translation vecteur glissement|La translation de vecteur u déplace chaque point M en M' tel que MM' = u. Elle conserve longueurs, angles et parallélisme.\nGéométrie|Rotation|rotation centre angle|La rotation de centre O et d'angle θ déplace M en M' tel que OM' = OM et l'angle MOM' = θ. Elle conserve distances et angles.\nGéométrie|Homothétie|homothétie rapport agrandissement réduction|L'homothétie de centre O et de rapport k envoie M sur M' tel que OM' = k × OM. Les longueurs sont multipliées par |k|, les aires par k², les volumes par |k|³.\nGéométrie|Droites parallèles et angles|angles alternes internes correspondants|Deux droites parallèles coupées par une sécante forment des angles alternes-internes égaux et des angles correspondants égaux. La réciproque permet de prouver le parallélisme.\nEspace|Volume du pavé et du cube|volume pavé cube|Pavé : V = L × l × h. Cube : V = c³. Aire totale du cube = 6c².\nEspace|Cylindre|cylindre volume aire latérale|V = πr²h. Aire latérale = 2πrh. Aire totale = 2πrh + 2πr².\nEspace|Cône et pyramide|cône pyramide volume|V = (1/3) × aire de la base × hauteur. Pour un cône : V = (1/3)πr²h.\nEspace|Sphère et boule|sphère boule volume|Aire de la sphère = 4πr². Volume de la boule = (4/3)πr³.\nEspace|Prisme droit|prisme volume|V = aire de la base × hauteur. Aire latérale = périmètre de la base × hauteur.\nTrigonométrie|Trigonométrie du triangle rectangle|cosinus sinus tangente soh cah toa|Dans un triangle rectangle : sin = côté opposé / hypoténuse ; cos = côté adjacent / hypoténuse ; tan = opposé / adjacent. Moyen mnémotechnique : SOH-CAH-TOA.\nTrigonométrie|Cercle trigonométrique|cercle trigonométrique radian|Sur le cercle de rayon 1, le point d'angle x a pour coordonnées (cos x ; sin x). π rad = 180°. Un tour complet = 2π rad.\nTrigonométrie|Valeurs remarquables|valeurs remarquables 30 45 60|sin 30° = 1/2 ; cos 30° = √3/2 ; sin 45° = cos 45° = √2/2 ; sin 60° = √3/2 ; cos 60° = 1/2 ; tan 45° = 1.\nTrigonométrie|Relations trigonométriques|cos² sin² formule tan|cos²x + sin²x = 1 ; tan x = sin x / cos x. cos(−x) = cos x ; sin(−x) = −sin x ; sin(π − x) = sin x ; cos(π − x) = −cos x.\nTrigonométrie|Formules d'addition|addition duplication cos(a+b)|cos(a+b) = cos a cos b − sin a sin b ; sin(a+b) = sin a cos b + cos a sin b ; cos 2a = cos²a − sin²a ; sin 2a = 2 sin a cos a.\nTrigonométrie|Équations trigonométriques|équation cos x = a sin x = a|cos x = cos a donne x = a + 2kπ ou x = −a + 2kπ. sin x = sin a donne x = a + 2kπ ou x = π − a + 2kπ (k entier).\nVecteurs|Vecteurs|vecteur égalité chasles|Un vecteur a une direction, un sens et une norme. Relation de Chasles : AB + BC = AC. ABCD est un parallélogramme si AB = DC.\nVecteurs|Coordonnées et norme d'un vecteur|coordonnées vecteur norme|AB a pour coordonnées (xB − xA ; yB − yA). Sa norme est √(x² + y²). Deux vecteurs sont colinéaires si xy' − x'y = 0.\nVecteurs|Milieu et distance|milieu distance repère|Milieu de [AB] : ((xA + xB)/2 ; (yA + yB)/2). Distance AB = √((xB − xA)² + (yB − yA)²) dans un repère orthonormé.\nVecteurs|Équation de droite|équation droite y=mx+p|Une droite non verticale a pour équation y = mx + p (m coefficient directeur, p ordonnée à l'origine). Avec deux points : m = (y2 − y1)/(x2 − x1).\nVecteurs|Parallélisme et perpendicularité|droites parallèles perpendiculaires coefficient directeur|Deux droites sont parallèles si elles ont le même coefficient directeur. Elles sont perpendiculaires (repère orthonormé) si m × m' = −1.\nVecteurs|Produit scalaire|produit scalaire orthogonal|u·v = xx' + yy' = ||u|| × ||v|| × cos θ. Deux vecteurs sont orthogonaux si u·v = 0.\nVecteurs|Barycentre|barycentre centre de gravité|G barycentre de (A,a) et (B,b) avec a+b ≠ 0 : aGA + bGB = 0. Le centre de gravité d'un triangle est le barycentre de A, B, C avec les mêmes poids.\nFonctions|Fonction affine et linéaire|affine linéaire f(x)=ax+b droite|f(x) = ax + b est représentée par une droite de pente a. Si b = 0, f est linéaire (proportionnalité). Croissante si a > 0, décroissante si a < 0.\nFonctions|Fonction carré|parabole x² carré|f(x) = x² : parabole de sommet O, paire. Décroissante sur ]−∞ ; 0], croissante sur [0 ; +∞[, minimum 0.\nFonctions|Fonction inverse|inverse 1/x hyperbole|f(x) = 1/x définie sur ℝ privé de 0, décroissante sur chaque intervalle, impaire. Sa courbe est une hyperbole.\nFonctions|Ensemble de définition|domaine définition dénominateur racine|On exclut les valeurs qui annulent un dénominateur et celles qui rendent négatif ce qui est sous une racine carrée. Pour ln(u) il faut u > 0.\nFonctions|Variations et tableau|variation croissante décroissante tableau|f est croissante si x1 < x2 implique f(x1) ≤ f(x2). Le signe de f'(x) donne les variations : positive, f croît ; négative, f décroît.\nFonctions|Limites|limite infini asymptote|Si lim f(x) = l en +∞, la droite y = l est asymptote horizontale. Si lim f(x) = ±∞ en a, la droite x = a est asymptote verticale. Formes indéterminées : ∞−∞, 0×∞, ∞/∞, 0/0.\nFonctions|Continuité|continue théorème valeurs intermédiaires|f est continue en a si lim f(x) = f(a). Théorème des valeurs intermédiaires : si f est continue sur [a;b], elle prend toute valeur entre f(a) et f(b).\nFonctions|Règles de dérivation|dérivée somme produit quotient|(u+v)' = u'+v' ; (uv)' = u'v + uv' ; (u/v)' = (u'v − uv')/v² ; (x^n)' = n x^(n−1) ; (√x)' = 1/(2√x) ; (1/x)' = −1/x².\nFonctions|Tangente à une courbe|tangente dérivée équation|La tangente en a a pour équation y = f'(a)(x − a) + f(a). Le nombre dérivé f'(a) est son coefficient directeur.\nFonctions|Primitives|primitive antidérivée|F est une primitive de f si F' = f. Exemples : x^n donne x^(n+1)/(n+1) ; 1/x donne ln|x| ; e^x donne e^x ; cos x donne sin x. On ajoute une constante.\nFonctions|Intégrale|intégrale aire primitive|∫ de a à b de f(x)dx = F(b) − F(a). Pour f ≥ 0 sur [a;b], c'est l'aire sous la courbe. Linéarité : ∫(f+g) = ∫f + ∫g.\nFonctions|Fonction exponentielle|exponentielle e^x|exp(x) = e^x est définie sur ℝ, strictement positive, égale à sa dérivée. e^(a+b) = e^a e^b ; e^(−a) = 1/e^a ; limite en −∞ : 0 ; en +∞ : +∞.\nFonctions|Logarithme népérien|logarithme ln népérien|ln est définie sur ]0 ; +∞[, réciproque de exp. ln(ab) = ln a + ln b ; ln(a/b) = ln a − ln b ; ln(a^n) = n ln a ; ln 1 = 0 ; ln e = 1 ; (ln x)' = 1/x.\nFonctions|Étude d'une fonction|étude fonction plan|Plan : domaine, parité, limites et asymptotes, dérivée et signe, tableau de variations, points particuliers, tracé de la courbe.\nFonctions|Parité d'une fonction|paire impaire symétrie|f est paire si f(−x) = f(x) (courbe symétrique par rapport à l'axe des ordonnées). f est impaire si f(−x) = −f(x) (symétrie par rapport à l'origine).\nFonctions|Équations différentielles|équation différentielle y'=ay|Les solutions de y' = ay sont y = C e^(ax). Pour y' = ay + b, la solution est y = C e^(ax) − b/a. La constante C est fixée par une condition initiale.\nSuites|Suites arithmétiques|suite arithmétique raison|u(n+1) = u(n) + r. Terme général : u(n) = u(0) + n r. Somme des n+1 premiers termes : (n+1)(u(0) + u(n))/2.\nSuites|Suites géométriques|suite géométrique raison q|u(n+1) = q × u(n). Terme général : u(n) = u(0) q^n. Somme : u(0)(1 − q^(n+1))/(1 − q) pour q ≠ 1.\nSuites|Limite d'une suite|convergence suite limite|Une suite géométrique de raison q tend vers 0 si |q| < 1 et vers l'infini si q > 1. Une suite croissante majorée converge. Théorème des gendarmes : encadrement par deux suites de même limite.\nSuites|Raisonnement par récurrence|récurrence initialisation hérédité|1) Initialisation : vérifier la propriété au premier rang. 2) Hérédité : supposer vraie au rang n, la démontrer au rang n+1. 3) Conclure que la propriété est vraie pour tout n.\nStatistiques|Moyenne, médiane, mode|moyenne médiane mode étendue|Moyenne = somme des valeurs / effectif total (pondérée par les effectifs). Médiane : valeur qui partage la série ordonnée en deux moitiés. Mode : valeur la plus fréquente. Étendue = max − min.\nStatistiques|Variance et écart-type|variance écart-type dispersion|Variance V = moyenne des carrés des écarts à la moyenne. Écart-type σ = √V. Plus σ est grand, plus la série est dispersée. Quartiles Q1 et Q3 : 25 % et 75 % des valeurs.\nStatistiques|Probabilités de base|probabilité événement équiprobable|P(A) = nombre de cas favorables / nombre de cas possibles (équiprobabilité). 0 ≤ P ≤ 1 ; P(non A) = 1 − P(A) ; P(A∪B) = P(A) + P(B) − P(A∩B).\nStatistiques|Arbre de probabilités|arbre probabilités branches|On multiplie les probabilités le long d'un chemin et on additionne celles des chemins menant au même résultat. La somme des probabilités sortant d'un nœud vaut 1.\nStatistiques|Dénombrement|arrangement permutation factorielle|n! = n × (n−1) × ... × 1. Permutations de n objets : n!. Arrangements de p parmi n : n!/(n−p)!. Tirages successifs avec remise : n^p.\nStatistiques|Combinaisons|combinaison parmi coefficient binomial|C(n,p) = n! / (p!(n−p)!) : nombre de façons de choisir p éléments parmi n sans ordre. C(n,0) = 1 ; C(n,p) = C(n,n−p).\nStatistiques|Probabilité conditionnelle|conditionnelle indépendance bayes|P(A sachant B) = P(A∩B)/P(B). Indépendance : P(A∩B) = P(A)P(B). Probabilités totales : P(A) = P(A∩B) + P(A∩non B).\nStatistiques|Loi binomiale|binomiale bernoulli succès|Pour n épreuves indépendantes de succès p : P(X=k) = C(n,k) p^k (1−p)^(n−k). Espérance = np ; variance = np(1−p).\nAutres|Nombres complexes|complexe i module argument|z = a + ib avec i² = −1. Conjugué : a − ib. Module |z| = √(a²+b²). Forme trigonométrique : z = r(cos θ + i sin θ). Produit : on multiplie les modules, on additionne les arguments.\nAutres|Ensembles|ensemble union intersection|A∪B : éléments de A ou de B. A∩B : éléments communs. Complémentaire de A : éléments qui ne sont pas dans A. Cardinal : |A∪B| = |A| + |B| − |A∩B|.\nAutres|Logique et raisonnement|implication contraposée absurde|A⇒B est équivalente à sa contraposée (non B)⇒(non A). Raisonnement par l'absurde : on suppose le contraire et on aboutit à une contradiction. Un contre-exemple suffit pour réfuter une affirmation.\nAutres|Division euclidienne|division euclidienne quotient reste|a = b × q + r avec 0 ≤ r < b. Exemple : 47 = 5 × 9 + 2. Elle sert pour le PGCD et les congruences.\nAutres|Congruences|congruence modulo|a ≡ b (mod n) si a et b ont le même reste dans la division par n. On peut additionner et multiplier des congruences. Utile pour les critères de divisibilité et les derniers chiffres.\nGéométrie|Aires usuelles|aire trapèze losange parallélogramme|Triangle : b×h/2. Parallélogramme : b×h. Losange : D×d/2. Trapèze : (B+b)×h/2. Disque : πr².\nGéométrie|Inégalité triangulaire|inégalité triangulaire construction|Dans un triangle, chaque côté est inférieur ou égal à la somme des deux autres : AB ≤ AC + CB. Égalité si C est sur le segment [AB]. Sert à vérifier qu'un triangle existe.\nNombres|Évolution en pourcentage|augmentation baisse coefficient multiplicateur taux|Augmenter de t % : multiplier par 1 + t/100. Baisser de t % : multiplier par 1 − t/100. Évolutions successives : on multiplie les coefficients. Taux = (valeur finale − initiale) / initiale.\nStatistiques|Fréquences et diagrammes|fréquence effectif diagramme histogramme|Fréquence = effectif / effectif total (somme = 1). Pourcentage = fréquence × 100. Diagramme en bâtons, circulaire (angle = fréquence × 360°) ou histogramme pour les classes.";
+const BASE=BASE_TXT.split("\n").map(l=>{let [cat,titre,mots,rep]=l.split("|");return{id:"b-"+norm(titre).replace(/ /g,"-"),cat,titre,mots:titre+" "+mots,rep:titre.toUpperCase()+"\n"+rep}});
+const avecBase=a=>a.concat(BASE.filter(b=>!a.some(x=>x.id===b.id)));
+let anc=lire("jd_concepts",null);if(Array.isArray(anc)&&anc.length)CONCEPTS=anc;CONCEPTS=avecBase(CONCEPTS);
 
 const STOP=new Set("le la les un une des de du et en est que qui quoi dans pour par sur avec ce cet cette ces au aux ou mais donc comment quel quelle quels quelles je tu il elle nous vous ils me te se mon ma mes ton ta tes son sa ses pas ne explique expliquer moi peux peut dis donne montre cest sont etre fait faire svp stp veux voudrais besoin aide aider".split(" "));
 const SYN={racine:"sqrt radical",carre:"puissance",cube:"puissance",produit:"multiplication",somme:"addition",difference:"soustraction",quotient:"division",probleme:"exercice",resoudre:"equation",derivee:"derive fonction",hypotenuse:"pythagore",parallele:"thales",pourcent:"pourcentage",reduction:"pourcentage",perimetre:"aire",surface:"aire",demi:"fraction",moitie:"fraction"};
-const stem=w=>w.length>4?w.replace(/(ements?|ations?|ables?|iques?|euses?|eurs?|ions?|ant|ent|es|s|x|e)$/,""):w;
+const stem=w=>w.length>3?w.replace(/(ements?|ations?|ables?|iques?|euses?|eurs?|ions?|ant|ent|es|s|x|e)$/,""):w;
 const mots=q=>norm(q).split(" ").filter(w=>w.length>1&&!STOP.has(w));
 function lev(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+const SYNG=["additionner,addition,somme,ajouter,total,sommer","soustraire,soustraction,difference,retrancher,enlever,reste","multiplier,multiplication,produit,fois","diviser,division,quotient,partager,repartir","definition,definir,notion,signifier","formule,expression,relation,egalite","propriete,theoreme,regle,loi","exemple,illustration,cas","exercice,probleme,application,enonce","corrige,solution,correction,reponse","fraction,rationnel,numerateur,denominateur,rapport","pourcentage,pourcent,taux,pour cent","equation,inconnue,resoudre,trouver x","inequation,inegalite","aire,surface,superficie","perimetre,contour","volume,contenance,capacite","moyenne,moyenne arithmetique","mediane,milieu serie","erreur,faute,piege,confusion","vitesse,rapidite,vitesse moyenne","racine,radical,sqrt,racine carree","puissance,exposant,carre,cube","derivee,derivation,nombre derive,taux de variation","limite,tendre,asymptote,infini","probabilite,chance,hasard,probable","suite,terme general,recurrence","angle,degre,rotation","droite,equation de droite,coefficient directeur,pente","triangle rectangle,pythagore,hypotenuse","parallele,thales,proportionnel,proportionnalite","cercle,disque,rayon,diametre,circonference","pgcd,diviseur commun,euclide","ppcm,multiple commun","nombre relatif,positif,negatif,signe","fonction,courbe,representation graphique,variation","vecteur,translation","statistique,serie,effectif,frequence"].map(g=>[...new Set(g.split(",").flatMap(p=>{let t=mots(p).map(stem);return t.length===1?t:[]}))]);
+const SYNM={};SYNG.forEach(g=>g.forEach(t=>{(SYNM[t]=SYNM[t]||new Set);g.forEach(u=>{if(u!==t)SYNM[t].add(u)})}));
+function fen(x){let ph=x.match(/[^.!?\n]+[.!?]*/g)||[x],o=[],cur="";ph.forEach(p=>{if(cur&&(cur+p).length>450){o.push(cur.trim());cur=cur.slice(-100)}cur+=p+" "});if(cur.trim())o.push(cur.trim());return o}
 function build(){
- let it=[],df={},tot=0;
- CONCEPTS.forEach(c=>it.push({t:c.titre,x:c.rep,c:1,k:c.mots}));
- data.docs.forEach(d=>(d.chunks||[]).forEach(x=>it.push({t:d.title,x})));
+ let it=[],df={},tot=0,add=(o,x)=>fen(x).forEach(w=>it.push({...o,x:w}));
+ CONCEPTS.forEach(c=>c.rep.length>700?add({t:c.titre,c:1,k:c.mots,cat:c.cat},c.rep):it.push({t:c.titre,x:c.rep,c:1,k:c.mots,cat:c.cat}));
+ data.docs.forEach(d=>(d.chunks||[]).forEach(x=>add({t:d.title,niv:d.niv||"",kind:d.kind||""},x)));
  it.forEach(i=>{let tf={},n=0;mots(i.t+" "+(i.k||"")+" "+i.x).map(stem).forEach(w=>{tf[w]=(tf[w]||0)+1;n++});i.tf=tf;i.len=n;tot+=n;for(let w in tf)df[w]=(df[w]||0)+1});
  IDX={it,df,avg:tot/(it.length||1)};
 }
 function cherche(q){
  if(!IDX)build();
- let qt=[...new Set(mots(q).flatMap(w=>[w,...(SYN[w]||"").split(" ").filter(Boolean)]).map(stem).map(w=>{if(IDX.df[w]||w.length<5)return w;for(let k in IDX.df)if(Math.abs(k.length-w.length)<=1&&lev(k,w)<=1)return k;return w}))];
- let N=IDX.it.length;
- return IDX.it.map(i=>{let s=0;for(let w of qt){let f=i.tf[w]||0;if(!f)continue;let d=IDX.df[w];s+=Math.log(1+(N-d+.5)/(d+.5))*f*2.2/(f+1.2*(.25+.75*i.len/IDX.avg))}return{i,s}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,6);
+ let nq=norm(q),W={};
+ mots(q).forEach(w=>{let t=stem(w);if(!IDX.df[t]&&t.length>=5)for(let k in IDX.df)if(Math.abs(k.length-t.length)<=1&&lev(k,t)<=1){t=k;break}W[t]=1});
+ Object.keys(W).forEach(t=>(SYNM[t]||[]).forEach(u=>{if(!W[u])W[u]=.5}));
+ let ik=/c est quoi|qu est ce|signifie|veut dire|definition|definir/.test(nq)?"Définition":/exemple/.test(nq)?"Exemple":/exercice|probleme|enonce/.test(nq)?"Exercice":/corrige|solution|correction/.test(nq)?"Corrigé":/erreur|faute|piege/.test(nq)?"Remarque":/methode|etape|demarche|procedure|marche a suivre|comment/.test(nq)?"Méthode":"",N=IDX.it.length;
+ return IDX.it.map(i=>{let s=0;for(let w in W){let f=i.tf[w]||0;if(!f)continue;let d=IDX.df[w];s+=W[w]*Math.log(1+(N-d+.5)/(d+.5))*f*2.2/(f+1.2*(.25+.75*i.len/IDX.avg))}return{i,s:s*nivBoost(i)*(ik&&i.kind===ik?1.6:1)}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,8);
 }
 function contexte(q,ctx){
  let pq=ctx.filter(m=>m.role==="user").slice(-1)[0],qq=q.split(/\s+/).length<6&&pq?pq.content+" "+q:q;
- let r=cherche(qq),top=r[0]?r[0].s:0,k=r.filter(x=>x.s>=top*.5&&x.s>=1.2).slice(0,3),c=k.find(x=>x.i.c);
- return{ref:k.map(x=>"[Source : "+x.i.t+"]\n"+x.i.x.slice(0,1400)).join("\n---\n"),c:c?{rep:c.i.x}:null,src:[...new Set(k.filter(x=>!x.i.c).map(x=>x.i.t))]};
+ let r=cherche(qq),top=r[0]?r[0].s:0,k=r.filter(x=>x.s>=top*.5&&x.s>=1.2).slice(0,4),c=k.find(x=>x.i.c);
+ return{top,best:k[0]?k[0].i.x:"",ref:k.map(x=>"[Source : "+x.i.t+"]\n"+x.i.x).join("\n---\n"),all:k.map(x=>x.i.t+(x.i.niv?" ["+x.i.niv+"]":"")),c:c?{rep:c.i.x}:null,src:[...new Set(k.filter(x=>!x.i.c).map(x=>x.i.t))]};
+}
+async function reformuler(q){
+ let t=await askIA("Question d'élève : "+q+"\nÉcris 3 reformulations différentes de cette question, avec d'autres mots, une par ligne. Puis une ligne « MOTS-CLÉS : » listant les notions de mathématiques concernées, synonymes inclus. Réponds uniquement avec ces lignes.","",[],"Tu aides un moteur de recherche scolaire en français. Tu comprends les fautes, le langage SMS et toutes les façons de poser une même question.");
+ return t?t.slice(0,600):"";
+}
+async function preparer(q,ctx){
+ let cp=contexte(q,ctx);
+ if(data.docs.length&&cp.top<2.5){let rw=await reformuler(q);if(rw){let c2=contexte(q+" "+rw,ctx);if(c2.top>cp.top){c2.rw=rw;cp=c2}}}
+ return cp;
 }
 function frCalc(m){
  return m.replace(/racine carr[ée]e? de\s*(\d+(?:[.,]\d+)?)/gi,"sqrt($1)").replace(/\bau carr[ée]\b/gi,"^2").replace(/\bau cube\b/gi,"^3").replace(/\bà la puissance\b|\bpuissance\b/gi,"^").replace(/multipli[ée]e? par|\bfois\b/gi,"*").replace(/divis[ée]e? par/gi,"/").replace(/\bplus\b/gi,"+").replace(/\bmoins\b/gi,"-").replace(/(\d)\s*x\s*(\d)/gi,"$1*$2");
@@ -443,14 +525,15 @@ async function renderMaths(b){
  try{await loadScript(LIB.kt);await loadScript(LIB.kta);b.querySelectorAll(".ia").forEach(e=>renderMathInElement(e,{delimiters:[{left:"$$",right:"$$",display:true},{left:"\\[",right:"\\]",display:true},{left:"\\(",right:"\\)",display:false},{left:"$",right:"$",display:false}],throwOnError:false}))}catch(e){}
 }
 function systemP(ref){
- return "Tu es JD SEM MATHS IA, un assistant pédagogique créé par Jean De Dieu Semassa HOUNWANOU au Bénin. Niveau demandé : "+LV[level].p+". Écris dans un français correct (orthographe, accents, accords) et simple. Comprends les fautes de frappe, le langage SMS, les abréviations et les expressions courantes au Bénin ; reformule mentalement la question avant de répondre et, si elle est vraiment ambiguë, pose une seule question de clarification. Réponds en français clair et adapté à l'élève. Explique les notions étape par étape, définis les symboles, donne des exemples, vérifie les calculs et signale honnêtement les incertitudes. Quand des extraits de documents sont fournis, appuie-toi dessus en priorité, cite le titre du document utilisé, et si les extraits ne répondent pas à la question, dis-le avant de répondre avec tes connaissances. Ne prétends pas avoir lu un document qui n'est pas fourni. Écris les formules en LaTeX entre $...$. Si un CORRIGÉ TYPE est fourni, reproduis sa méthode, son ordre et son niveau de détail pour un exercice semblable. Tu aides en mathématiques en priorité, mais aussi pour les autres matières scolaires et les questions générales, avec la même rigueur. Raisonne étape par étape avant de conclure et ne devine jamais : si un RÉSULTAT VÉRIFIÉ PAR CALCUL est fourni, utilise-le tel quel et explique seulement les étapes. Pour un exercice, présente les données, la méthode, les calculs et la conclusion. "+(data.extra?"Consigne complémentaire : "+data.extra:"")+(ref?"\nDOCUMENTS ET CONCEPTS DE RÉFÉRENCE :\n"+ref:"");
+ return "Tu es JD SEM MATHS IA, un assistant pédagogique créé par Jean De Dieu Semassa HOUNWANOU au Bénin. Niveau demandé : "+LV[level].p+". Écris dans un français correct (orthographe, accents, accords) et simple. Comprends les fautes de frappe, le langage SMS, les abréviations et les expressions courantes au Bénin ; reformule mentalement la question avant de répondre et, si elle est vraiment ambiguë, pose une seule question de clarification. Réponds en français clair et adapté à l'élève. Explique les notions étape par étape, définis les symboles, donne des exemples, vérifie les calculs et signale honnêtement les incertitudes. Quand des extraits de documents sont fournis, appuie-toi dessus en priorité, cite le titre du document utilisé, et si les extraits ne répondent pas à la question, dis-le avant de répondre avec tes connaissances. Réponds uniquement à la question posée, quelle que soit sa formulation : une même question peut être écrite de plusieurs façons, comprends l'intention. N'énumère jamais tout un cours ni tout un document : n'utilise que les passages utiles, reformulés pour l'élève, sans les recopier en entier. Ne prétends pas avoir lu un document qui n'est pas fourni. Écris les formules en LaTeX entre $...$. Si un extrait de COURS de la classe de l'élève est fourni, suis son vocabulaire, sa méthode et son niveau, et n'utilise pas de notions d'un niveau supérieur sans le dire. Si un CORRIGÉ TYPE est fourni, reproduis sa méthode, son ordre et son niveau de détail pour un exercice semblable. Tu aides en mathématiques en priorité, mais aussi pour les autres matières scolaires et les questions générales, avec la même rigueur. Raisonne étape par étape avant de conclure et ne devine jamais : si un RÉSULTAT VÉRIFIÉ PAR CALCUL est fourni, utilise-le tel quel et explique seulement les étapes. Pour un exercice, présente les données, la méthode, les calculs et la conclusion. "+(data.extra?"Consigne complémentaire : "+data.extra:"")+(ref?"\nDOCUMENTS ET CONCEPTS DE RÉFÉRENCE :\n"+ref:"");
 }
-async function askIA(q,ref,ctx){
- if(PROXY){try{let pm=[{role:"system",content:systemP(ref)},...ctx,{role:"user",content:q}],r=await ft(PROXY,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:pm})},40000),j=await r.json();if(j.text)return j.text}catch(e){console.warn(e)}}
- let msgs=[{role:"system",content:systemP(ref)},...ctx,{role:"user",content:q}];
+async function askIA(q,ref,ctx,so){
+ let SP=so||systemP(ref);
+ if(PROXY){try{let pm=[{role:"system",content:SP},...ctx,{role:"user",content:q}],r=await ft(PROXY,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:pm})},40000),j=await r.json();if(j.text)return j.text}catch(e){console.warn(e)}}
+ let msgs=[{role:"system",content:SP},...ctx,{role:"user",content:q}];
  for(let md of ["openai-large","openai"]){try{let r=await ft(AI,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({model:md,temperature:.3,messages:msgs})},30000);if(r.ok){let j=await r.json(),t=j.choices?.[0]?.message?.content;if(t&&t.length>5)return t}}catch(e){console.warn(e)}}
  try{
-  let r=await ft("https://text.pollinations.ai/"+encodeURIComponent((systemP(ref)+"\nQuestion de l'élève : "+q).slice(0,3000)),{},25000);
+  let r=await ft("https://text.pollinations.ai/"+encodeURIComponent((SP+"\nQuestion de l'élève : "+q).slice(0,3000)),{},25000);
   if(r.ok){let t=(await r.text()).trim();if(t.length>5)return t}
  }catch(e){console.warn(e)}
  return null;
@@ -473,7 +556,7 @@ function showChat(){
  b.scrollTop=b.scrollHeight;
 }
 function addMsg(role,texte){chat.push({role,texte,heure:heure()});if(chat.length>200)chat=chat.slice(-200);stocker(ck("chat"),chat);showChat()}
-function showTyping(){let b=$("chat"),d=document.createElement("div");d.className="typing";d.id="typing";d.innerHTML="<i></i><i></i><i></i>";b.appendChild(d);b.scrollTop=b.scrollHeight}
+function showTyping(){if($("typing"))return;let b=$("chat"),d=document.createElement("div");d.className="typing";d.id="typing";d.innerHTML="<i></i><i></i><i></i>";b.appendChild(d);b.scrollTop=b.scrollHeight}
 const hideTyping=()=>$("typing")?.remove();
 function effChat(){chat=[];localStorage.removeItem(ck("chat"));showChat()}
 function sug(t){$("q").value=t;demander()}
@@ -491,11 +574,11 @@ async function demander(){
   if(ql.includes("qui t")&&ql.includes("cre")){addMsg("ia","Je suis JD SEM MATHS IA, créée par Jean De Dieu Semassa HOUNWANOU au Bénin.");return}
   let calc=await localCalc(q);
   if(calc){addMsg("ia","🧮 "+calc);window.dernier=calc;saveHist(q,calc);return}
-  let cp=contexte(q,ctx),vf=await verifie(q),ref=(vf?vf+"\n---\n":"")+cp.ref;
+  showTyping();let cp=await preparer(q,ctx),vf=await verifie(q),ref=(vf?vf+"\n---\n":"")+cp.ref;
   showTyping();
   let rep=await askIA(q,ref,ctx);
   hideTyping();
-  if(!rep&&vf)rep=vf;if(!rep&&cp.c)rep=cp.c.rep+"\n\n(Réponse hors ligne : le service d'IA est indisponible.)";
+  if(!rep&&vf)rep=vf;if(!rep&&cp.best)rep=cp.best+"\n\n(Réponse hors ligne : extrait le plus proche de ta question.)";
   if(!rep)rep="Je n'ai pas réussi à joindre le service d'intelligence artificielle. Vérifie ta connexion Internet et réessaie.";
   if(cp.src.length)rep+="\n\n📚 Sources : "+cp.src.join(", ");addMsg("ia",rep);window.dernier=rep;saveHist(q,rep);
  }finally{hideTyping();busy=false;setSt("🟢 en ligne")}
@@ -522,19 +605,82 @@ function parler(){
 function saveHist(t,d){hist.unshift({t,d,date:new Date().toLocaleString("fr-FR")});if(hist.length>200)hist=hist.slice(0,200);stocker(ck("hist"),hist)}
 function showHist(){$("listeHist").innerHTML=hist.length?hist.map(a=>"<div class='tag'><b>"+esc(a.t)+"</b><br>"+esc(a.d.slice(0,180))+"<br><small>"+esc(a.date)+"</small></div>").join(""):"<div class='empty'>Aucun historique.</div>"}
 function effHist(){hist=[];localStorage.removeItem(ck("hist"));showHist()}
-function showConcepts(){IDX=null;$("listeConcepts").innerHTML=CONCEPTS.map((c,i)=>"<div class='tag'><b>"+esc(c.titre)+"</b><br><button class='b s' onclick='demanderConcept("+i+")'>Demander une explication</button></div>").join("")}
+function showConcepts(){
+ IDX=null;let q=norm(($("rechCo")||{}).value||"");
+ $("listeConcepts").innerHTML=CONCEPTS.map((c,i)=>({c,i})).filter(x=>!/^Corrigé/.test(x.c.titre)&&(!q||norm(x.c.titre+" "+x.c.mots+" "+(x.c.cat||"")).includes(q))).map(x=>"<div class='tag'><b>"+esc(x.c.titre)+"</b>"+(x.c.cat?" <small>• "+esc(x.c.cat)+"</small>":"")+"<br><button class='b s' onclick='demanderConcept("+x.i+")'>Demander une explication</button></div>").join("")||"<div class='empty'>Aucun concept trouvé.</div>";
+}
 function demanderConcept(i){let c=CONCEPTS[i];if(!c)return;go("p-ia");$("q").value="Explique le concept : "+c.titre;demander()}
+const GRP={"6e":"Collège","5e":"Collège","4e":"Collège","3e":"Collège","2nde":"Lycée","1ère":"Lycée","Tle":"Lycée"},memeClasse=(a,b)=>a===b||GRP[a]===b||GRP[b]===a;
+const NIVS=["CI","CE - CM","6e","5e","4e","3e","2nde","1ère","Tle","Université"],NIV2LV={"CI":"ci","CE - CM":"prim","6e":"col","5e":"col","4e":"col","3e":"col","2nde":"lyc","1ère":"lyc","Tle":"lyc","Université":"uni"};
+const KINDS=[["Définition",/^(définitions?|def\.?)(?![\wàâçéèêëîïôûùüœ])/i],["Propriété",/^(propriétés?|théorèmes?|règles?|formules?|réciproque)(?![\wàâçéèêëîïôûùüœ])/i],["Méthode",/^(méthodes?|comment|astuce)(?![\wàâçéèêëîïôûùüœ])/i],["Exemple",/^(exemples?|applications?)(?![\wàâçéèêëîïôûùüœ])/i],["Exercice",/^(exercices?|problèmes?|activités?)(?![\wàâçéèêëîïôûùüœ])/i],["Corrigé",/^(corrigés?|solutions?|corrections?)(?![\wàâçéèêëîïôûùüœ])/i],["Remarque",/^(remarques?|attention|à retenir|rappels?|erreurs?)(?![\wàâçéèêëîïôûùüœ])/i]];
+function nivBoost(i){let n=window._niv||(user&&user.classe);if(i.c&&/^(Trigonométrie|Vecteurs|Fonctions|Suites|Autres|Statistiques)$/.test(i.cat||"")&&["CI","CE - CM","6e","5e","4e"].includes(n))return .5;if(!i.niv||!n||i.niv==="Toutes classes")return 1;return memeClasse(i.niv,n)?1.4:.6}
+function analyser(t,def){
+ let parts=[],cur={kind:def||"Cours",x:""};
+ for(let l of t.split(/\r?\n/)){let m=l.trim().replace(/^[#*\-\d.)\s]+/,""),k=KINDS.find(([n,r])=>r.test(m));
+  if(/^(chapitre|leçon)\b/i.test(m))continue;
+  if(k){if(cur.x.trim())parts.push(cur);cur={kind:k[0],x:l+"\n"}}else cur.x+=l+"\n"}
+ if(cur.x.trim())parts.push(cur);
+ return parts.flatMap(p=>chunk(p.x).map(x=>({kind:p.kind,x})));
+}
+async function apAnalyser(){
+ let msg=$("apMsg"),t=net($("apTexte").value),f=$("apFichier").files[0];
+ try{if(f){msg.textContent="Lecture du fichier...";t=(t+"\n\n"+await lireUn(f)).trim()}}catch(e){msg.textContent=e.message;return}
+ if(t.length<30){msg.textContent="Colle un texte plus long ou choisis un fichier.";return}
+ let parts=analyser(t,$("apType").value),chap=net($("apChap").value)||(t.split(/\r?\n/).map(x=>x.replace(/^[#*\s]+/,"").trim()).find(x=>x.length>2&&x.length<80)||"Sans titre").replace(/^(chapitre|leçon)\s*\d*\s*[:\-–.]?\s*/i,""),c={};
+ window._ap={niv:$("apNiv").value,chap,parts};parts.forEach(p=>c[p.kind]=(c[p.kind]||0)+1);
+ $("apPrev").innerHTML="<div class='tag'><b>Ce que l'IA a compris</b><br>Classe : "+esc(_ap.niv)+" • Chapitre : "+esc(chap)+"<br>"+parts.length+" partie(s) : "+Object.entries(c).map(([k,v])=>v+" "+k).join(", ")+"</div>"+parts.slice(0,8).map(p=>"<div class='tag'><b>"+esc(p.kind)+"</b> : "+esc(p.x.trim().slice(0,110))+"…</div>").join("")+(parts.length>8?"<p class='ok'>… et "+(parts.length-8)+" autres.</p>":"");
+ $("apOk").style.display="";msg.textContent="Vérifie, puis valide.";
+}
+function apEnregistrer(){
+ let a=window._ap,msg=$("apMsg");if(!a)return;
+ let by={},old=data.docs.slice();a.parts.forEach(p=>(by[p.kind]=by[p.kind]||[]).push(p.x.trim()));
+ for(let k in by){let title="Cours "+a.niv+" – "+a.chap+" – "+k;data.docs=data.docs.filter(d=>d.title!==title);data.docs.push({title,chunks:by[k],niv:a.niv,chap:a.chap,kind:k})}
+ if(!stocker("jd_docs",data.docs)){data.docs=old;msg.textContent="Mémoire pleine : rien n'a été enregistré.";return}
+ setDirty(true);majDocs();apStats();
+ $("apTexte").value=$("apFichier").value="";$("apPrev").innerHTML="";$("apOk").style.display="none";window._ap=null;
+ msg.textContent="✅ L'IA a appris « "+a.chap+" » ("+a.niv+"). Teste-la plus bas, puis publie data.json.";
+}
+function apStats(){
+ let rows=NIVS.map(n=>{let ds=data.docs.filter(d=>d.niv===n),ch=new Set(ds.map(d=>d.chap)),np=ds.reduce((a,d)=>a+d.chunks.length,0),ne=data.epreuves.filter(e=>e.classe===n).length,pct=Math.min(100,ch.size*10);
+  return "<div style='margin:8px 0'><b>"+n+"</b> : "+ch.size+" chapitre(s), "+np+" partie(s), "+ne+" épreuve(s)<div style='height:8px;background:#e9edef;border-radius:99px;overflow:hidden'><i style='display:block;height:100%;width:"+pct+"%;background:var(--v2)'></i></div></div>"});
+ $("apStats").innerHTML="<p class='ok'>"+CONCEPTS.length+" concepts intégrés. Objectif de départ : 10 chapitres par classe.</p>"+rows.join("")+(data.docs.some(d=>d.niv)?"":"<p class='ok'>Pas encore de cours : commence par un chapitre de 6e !</p>");
+}
+async function apTester(){
+ let q=net($("tsQ").value),niv=$("tsNiv").value,out=$("tsOut"),old=level;if(!q)return;
+ out.textContent="Analyse en cours...";window._niv=niv;level=NIV2LV[niv]||level;
+ try{
+  let cp=await preparer(q,[]),vf=await verifie(q),rep=await askIA(q,(vf?vf+"\n---\n":"")+cp.ref,[]);
+  out.innerHTML="<div class='tag'><b>Sources utilisées</b><br>"+(cp.all.length?cp.all.map(esc).join("<br>"):"⚠️ Aucune source : l'IA répond avec ses seules connaissances. Ajoute un cours sur ce sujet.")+(cp.rw?"<br>🔎 Question reformulée : "+esc(cp.rw.split("\n")[0]):"")+(vf?"<br>🧮 Résultat vérifié par calcul":"")+"</div><div class='tag'><b>Réponse</b><br>"+esc(rep||"(Pas de réponse : vérifie la connexion.)").replace(/\n/g,"<br>")+"</div><button class='b s' onclick=\"$('apTexte').value='Question d\\'élève : '+$('tsQ').value+'\\n';$('apNiv').value=$('tsNiv').value;$('apTexte').focus()\">🛠️ À améliorer : enseigner la bonne méthode</button>";
+ }finally{window._niv=null;level=old}
+}
+function aideEp(){
+ let c=$("epClasse").value,g={"6e":"c","5e":"c","4e":"c","3e":"b","2nde":"l","1ère":"l","Tle":"t"}[c]||"p",
+ T={p:"Primaire : une épreuve par fichier, avec la matière et le trimestre dans le titre. En CM2, publie aussi les sujets du CEP des années passées.",c:"Collège : devoirs et compositions du trimestre. Titre conseillé : « Maths 5e – Devoir 1, 1er trimestre ».",b:"3e : prépare le BEPC. Publie les sujets de BEPC des années passées (type « BEPC », avec l'année) et des BEPC blancs, avec leurs corrigés.",l:"Lycée : choisis la série (A1, A2, B, C, D...). En 2nde, laisse « sans objet » si la série n'est pas encore choisie.",t:"Terminale : prépare le BAC. Choisis la série, mets le type « BAC » avec l'année, et ajoute le corrigé : l'IA apprend de chaque corrigé."};
+ $("epAide").textContent=T[g]+" ✔ PDF avec texte sélectionnable (pas une photo floue) ✔ Année scolaire obligatoire ✔ Corrigé conseillé.";
+}
+const AIDE_HTML="<b>❓ Aide rapide</b><br>• <b>Publier</b> : les élèves ne voient rien tant que tu n'as pas fait « Publier data.json » (onglet Quotidien).<br>• <b>Épreuves</b> : choisis la classe (6e à Tle), le type, la série (lycée) et l'année, ajoute le PDF et si possible le corrigé. L'IA lit le PDF et le corrigé et s'en sert pour répondre aux élèves.<br>• <b>Apprentissage</b> : choisis la classe, colle un cours entier ou un point précis ; l'IA le découpe et le classe. Tu vérifies, tu valides, puis tu la testes comme un élève.<br>• <b>Documents</b> : des cours à faire lire à l'IA.<br>• <b>Corrigés types</b> : un énoncé et ton raisonnement complet.<br>• <b>Questions à corriger</b> : les réponses notées 👎.<br>• <b>Réglages</b> (une seule fois) : photo, code partagé, Cloudinary pour les gros fichiers, serveur IA, consignes.<br>• <b>Avancé</b> : concepts et mise à jour du code.";
+function fondTab(k){document.querySelectorAll("#fondPanel [data-cat]").forEach(e=>e.style.display=e.dataset.cat===k?"":"none");document.querySelectorAll("#fondTabs button").forEach(b=>b.style.outline=b.dataset.k===k?"2px solid var(--v2)":"")}
+function initFondMenu(){
+ let P=$("fondPanel");if(P.dataset.m)return;P.dataset.m="1";
+ let cur=null,cat=t=>/épreuve|documents|Corrigés|corriger|Publier pour tous|Apprentissage|IA sait|Tester l'IA/i.test(t)?"q":/concept|Mettre à jour|Cloudinary|Serveur IA/i.test(t)?"a":"r";
+ [...P.children].forEach(el=>{if(el.tagName==="H3")cur=cat(el.textContent);if(cur&&el.tagName!=="BUTTON")el.dataset.cat=cur});
+ let bar=document.createElement("div");bar.id="fondTabs";bar.style.cssText="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px";
+ [["q","📌 Quotidien"],["r","⚙️ Réglages"],["a","🧩 Avancé"],["h","❓ Aide"]].forEach(([k,l])=>{let b=document.createElement("button");b.className="b s";b.dataset.k=k;b.textContent=l;b.onclick=()=>fondTab(k);bar.appendChild(b)});
+ let h=document.createElement("div");h.className="box";h.dataset.cat="h";h.innerHTML=AIDE_HTML;
+ P.insertBefore(h,P.firstChild);P.insertBefore(bar,P.firstChild);fondTab("q");
+}
 function showEpreuves(){
  let q=norm($("rechEp").value),f=$("filtreClasse").value;
- let list=data.epreuves.filter(e=>(f==="Toutes"||e.classe===f||e.classe==="Toutes classes")&&(!q||norm(e.titre+" "+e.classe+" "+(e.texte||"")).includes(q)));
+ let list=data.epreuves.filter(e=>(f==="Toutes"||memeClasse(e.classe,f)||e.classe==="Toutes classes")&&(!q||norm(e.titre+" "+e.classe+" "+(e.type||"")+" "+(e.annee||"")+" "+(e.serie||"")+" "+(e.texte||"")).includes(q)));
  let l=$("listeEpreuves");
  if(!list.length){l.innerHTML="<div class='empty'><b>Aucune épreuve</b>Reviens plus tard.</div>";return}
- l.innerHTML=list.map(e=>{let i=data.epreuves.indexOf(e);return "<div class='tag'><b>"+esc(e.titre)+"</b><br>Classe : "+esc(e.classe)+" • "+esc(e.date||"")+(e.texte?"<br>"+esc(e.texte.slice(0,150)):"")+"<br><button class='b' onclick='telechargerEp("+i+")'>⬇️ Télécharger / ouvrir</button></div>"}).join("");
+ l.innerHTML=list.map(e=>{let i=data.epreuves.indexOf(e);return "<div class='tag'><b>"+esc(e.titre)+"</b><br>"+esc([e.type,e.classe,e.serie&&"série "+e.serie,e.annee].filter(Boolean).join(" • "))+" • publié le "+esc(e.date||"")+(e.texte?"<br>"+esc(e.texte.slice(0,150)):"")+"<br><button class='b' onclick='telechargerEp("+i+")'>⬇️ Télécharger / ouvrir</button></div>"}).join("");
 }
 function suppEp(i){if(!confirm("Retirer cette épreuve ?"))return;data.epreuves.splice(i,1);stocker("jd_ep",data.epreuves);setDirty(true);majEpreuves();showEpreuves()}
 function telechargerEp(i){
  let e=data.epreuves[i];if(!e)return;
- if(e.fileUrl&&/^https:\/\//i.test(e.fileUrl)){window.open(e.fileUrl,"_blank","noopener");return}
+ if(Array.isArray(e.parts)&&e.parts.length&&e.parts.every(x=>/^coffre\/[\w.\-]+$/.test(x))){(async()=>{try{let bs=[];for(let u of e.parts){let r=await ft(u,{},180000);if(!r.ok)throw new Error("fichier introuvable (mise en ligne en cours ?)");bs.push(await r.arrayBuffer())}sauverBlob(new Blob(bs),e.fichier||"document")}catch(x){alert("Téléchargement impossible : "+x.message)}})();return}
+ if(e.fileUrl&&/^(https:\/\/|epreuves\/)/i.test(e.fileUrl)){window.open(e.fileUrl,"_blank","noopener");return}
  if(e.dataUrl&&/^data:/.test(e.dataUrl)){let a=document.createElement("a");a.href=e.dataUrl;a.download=e.fichier||"epreuve";a.click();return}
  let u=URL.createObjectURL(new Blob(["JD SEM MATHS IA\n"+e.titre+"\n"+e.classe+"\n\n"+(e.texte||"")],{type:"text/plain"})),a=document.createElement("a");
  a.href=u;a.download=(e.titre||"epreuve").replace(/[^a-z0-9]/gi,"_")+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
@@ -563,7 +709,7 @@ async function entrerFond(){
  let h;try{h=await hashF(c)}catch(e){$("msgF").textContent=e.message;return}
  if(h===localStorage.getItem("jd_fond")||(data.fond&&h===data.fond)){
   unlocked=true;localStorage.removeItem("jd_lock");$("passF").value="";
-  $("fondLogin").style.display="none";$("fondPanel").style.display="block";majDocs();majEpreuves();showFb();$("proxyUrl").value=PROXY;$("waNum").value=WA;$("consigne").value=data.extra||"";
+  $("fondLogin").style.display="none";$("fondPanel").style.display="block";majDocs();majEpreuves();showFb();$("proxyUrl").value=PROXY;$("waNum").value=WA;$("consigne").value=data.extra||"";aideEp();initFondMenu();apStats();
  }else{
   v.n++;if(v.n>=5){v.until=Date.now()+300000;v.n=0}
   localStorage.setItem("jd_lock",JSON.stringify(v));$("msgF").textContent="Code incorrect.";
@@ -656,27 +802,29 @@ function ajouterConcept(){
 }
 const fileToDataUrl=f=>new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
 async function publierEpreuve(){
- let titre=net($("epTitre").value),classe=$("epClasse").value,texte=net($("epTexte").value),f=$("epFichier").files[0],msg=$("msgEp");
+ let titre=net($("epTitre").value),classe=$("epClasse").value,texte=net($("epTexte").value),f=$("epFichier").files[0],msg=$("msgEp"),type=$("epType").value,serie=$("epSerie").value,annee=net($("epAnnee").value),corrige=net($("epCorrige").value),cf=$("epCorrF").files[0];
  if(!titre){msg.textContent="Mets un titre.";return}
+ if(!/\d{4}/.test(annee)){msg.textContent="Indique l'année scolaire (ex : 2025-2026).";return}
  if(!texte&&!f){msg.textContent="Ajoute un texte ou un fichier.";return}
  
- let fileUrl="",dataUrl="",contenu="";
+ let fileUrl="",dataUrl="",contenu="",parts=null;
  if(f){
   if(/\.(pdf|txt|md|docx|png|jpe?g|webp)$/i.test(f.name)){msg.textContent="Lecture du fichier...";try{contenu=await lireUn(f)}catch(e){console.warn(e)}}
   msg.textContent="Envoi du fichier...";
   try{fileUrl=await uploadCloud(f)}catch(e){
    if(f.size<=300000){try{dataUrl=await fileToDataUrl(f)}catch(e2){}if(!dataUrl){msg.textContent="Impossible d'enregistrer le fichier.";return}}
-   else{msg.textContent="Échec de l'envoi ("+e.message+"). Configure Cloudinary ou choisis un fichier de moins de 300 Ko.";return}
+   else{try{parts=await uploadGH(f,msg)}catch(e2){msg.textContent="Envoi impossible : "+e2.message;return}}
   }
  }
- let ep={titre,classe,texte:(texte+"\n\n"+contenu).trim(),fichier:f?f.name:"",fileUrl,dataUrl,date:new Date().toLocaleDateString("fr-FR")};
+ if(cf){try{corrige=(corrige+"\n"+await lireUn(cf)).trim()}catch(e){msg.textContent="Corrigé illisible : "+e.message;return}}
+ let ep={parts,type,serie,annee,titre,classe,texte:(texte+"\n\n"+contenu).trim(),fichier:f?f.name:"",fileUrl,dataUrl,date:new Date().toLocaleDateString("fr-FR")};
  let i=data.epreuves.findIndex(x=>x.titre===titre&&x.classe===classe);
  if(i>=0)data.epreuves[i]=ep;else data.epreuves.unshift(ep);
  if(!stocker("jd_ep",data.epreuves)){msg.textContent="Mémoire insuffisante : ajout annulé.";return}
  setDirty(true);
- if(texte||contenu)ajouterDoc("Épreuve - "+titre,texte+"\n"+contenu);
- $("epTitre").value=$("epTexte").value=$("epFichier").value="";
- msg.textContent=fileUrl?"Épreuve enregistrée (fichier sur Cloudinary). Publie data.json pour la partager.":"Épreuve enregistrée sur cet appareil. Publie data.json pour la partager.";
+ if(texte||contenu||corrige)ajouterDoc("Épreuve "+type+" "+classe+(serie?" série "+serie:"")+" "+annee+" - "+titre,"ÉPREUVE ("+type+", "+classe+(serie?", série "+serie:"")+", "+annee+") : "+titre+"\n"+texte+"\n"+contenu+(corrige?"\n\nCORRIGÉ DE L'ÉPREUVE :\n"+corrige:""));
+ $("epTitre").value=$("epTexte").value=$("epFichier").value=$("epCorrige").value=$("epCorrF").value="";
+ msg.textContent=(fileUrl||parts)?"Épreuve enregistrée (fichier envoyé). Publie data.json pour la partager.":"Épreuve enregistrée sur cet appareil. Publie data.json pour la partager.";
  majEpreuves();showEpreuves();
 }
 function b64(s){let b=enc.encode(s),r="";for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(r)}
@@ -691,72 +839,4 @@ async function publierData(){
   if(cur.ok)sh=(await cur.json()).sha;else if(cur.status!==404)throw new Error("Vérification de "+nom+" impossible ("+cur.status+").");
   let c={message:"Mise à jour JD SEM MATHS IA "+VER,content:b64(JSON.stringify(obj))};if(sh)c.sha=sh;
   let res=await ft(u,{method:"PUT",headers:{...h,"content-type":"application/json"},body:JSON.stringify(c)},60000);
-  if(!res.ok){let j=await res.json().catch(()=>({}));throw new Error(nom+" : "+(j.message||"refusé par GitHub."))}
- };
- try{
-  for(let i=1;i<=N;i++){msg.textContent="Publication "+i+"/"+N+"...";await put("data-"+i+".json",{docs:dS[i-1]||[],epreuves:eS[i-1]||[]})}
-  await put("data.json",{parts:N,concepts:CONCEPTS,extra:data.extra||"",proxy:PROXY,wa:WA,photo:data.photo||"",fondPartage:data.fond||""});
-  setDirty(false);msg.textContent="Publication réussie ("+data.docs.length+" documents, "+data.epreuves.length+" épreuves). Visible dans quelques minutes.";$("gT").value="";
- }catch(e){msg.textContent="Publication échouée : "+e.message}
-}
-
-/* Comptes */
-function entrer(u){
- user=u;stocker("jd_user",u);chat=lire(ck("chat"),[]);hist=lire(ck("hist"),[]);
- $("tu").textContent="👤 "+u.pre;$("nomEspace").textContent=u.pre+" "+u.nom+" • "+(u.classe||"")+" • Bénin 🇧🇯";
- let mp={"CI":"ci","CE - CM":"prim","Collège":"col","Lycée":"lyc","Université":"uni"};
- if(mp[u.classe]){level=mp[u.classe];renderLv()}
- go("p-ia");
-}
-async function insc(e){
- e.preventDefault();
- let n=net($("nom").value),p=net($("pre").value),nu=normNum($("num").value),cl=$("classe").value,a=$("m1").value,b=$("m2").value,err=$("errIns");
- if(!n||!p||nu.length<6){err.textContent="Remplis les champs (numéro valide d'au moins 6 chiffres).";return}
- if(a.length<8||!/[A-Z]/.test(a)||!/[a-z]/.test(a)||!/[0-9]/.test(a)||!/[^A-Za-z0-9]/.test(a)){err.textContent="Mot de passe : 8 caractères, majuscule, minuscule, chiffre et un signe.";return}
- if(a!==b){err.textContent="Les deux mots de passe sont différents.";return}
- if(inscrits.find(x=>x.num===nu)){err.textContent="Ce numéro existe déjà. Utilise la connexion.";return}
- try{
-  let salt=hex(crypto.getRandomValues(new Uint8Array(16))),u={nom:n,pre:p,num:nu,classe:cl,salt,mdp:await kdf(a,salt,100000),date:new Date().toLocaleString("fr-FR")};
-  inscrits.push(u);
-  if(!stocker("jd_ins",inscrits)){inscrits.pop();err.textContent="Impossible d'enregistrer le compte sur cet appareil.";return}
-  err.textContent="";entrer(u);
- }catch(x){err.textContent=x.message}
-}
-async function conn(){
- let nu=normNum($("numL").value),m=$("motL").value,msg=$("msgL"),t=inscrits.find(x=>x.num===nu||x.num===net($("numL").value));
- try{
-  let ok=false;
-  if(t){
-   if(t.salt)ok=(await kdf(m,t.salt,100000))===t.mdp;
-   else if((await shaOld(m))===t.mdp){ok=true;t.salt=hex(crypto.getRandomValues(new Uint8Array(16)));t.mdp=await kdf(m,t.salt,100000);t.num=normNum(t.num)||t.num;stocker("jd_ins",inscrits)}
-  }
-  if(!ok){msg.textContent="Numéro ou mot de passe incorrect.";return}
-  msg.textContent="";$("motL").value="";entrer(t);
- }catch(x){msg.textContent=x.message}
-}
-function logout(){
- user=null;chat=[];hist=[];localStorage.removeItem("jd_user");if("speechSynthesis" in window)speechSynthesis.cancel();
- $("tu").textContent="Invité";$("nomEspace").textContent="Jean De Dieu Semassa HOUNWANOU • Bénin 🇧🇯";go("p-acc");
-}
-
-/* Données publiées */
-(async()=>{
- try{
-  let r=await ft("data.json",{cache:"no-cache"},15000);if(!r.ok)return;
-  let j=await r.json(),un=(a,b,k)=>{let s=new Set(a.map(x=>x[k]));return a.concat(b.filter(x=>!s.has(x[k])))};
-  for(let i=1;i<=(j.parts||0);i++){try{let pr=await ft("data-"+i+".json",{cache:"no-cache"},20000);if(pr.ok){let pj=await pr.json();j.docs=(j.docs||[]).concat(pj.docs||[]);j.epreuves=(j.epreuves||[]).concat(pj.epreuves||[])}}catch(e){}}
-  if(Array.isArray(j.docs)){let d=j.docs.map(x=>({title:x.title,chunks:x.chunks||[]}));data.docs=dirty?un(data.docs,d,"title"):d}
-  if(Array.isArray(j.epreuves)){data.epreuves=dirty?un(data.epreuves,j.epreuves,"titre"):j.epreuves}
-  if(Array.isArray(j.concepts)&&j.concepts.length)CONCEPTS=dirty?un(CONCEPTS,j.concepts,"id"):j.concepts;
-  if(j.fondPartage&&!dirty)data.fond=j.fondPartage;else if(j.fondPartage&&!data.fond)data.fond=j.fondPartage;
-  if(!dirty)data.extra=String(j.extra||"").slice(0,1500);if(/^https:\/\//.test(j.proxy||"")){PROXY=j.proxy;localStorage.setItem("jd_proxy",PROXY)}if(/^\d{6,15}$/.test(j.wa||"")){WA=j.wa;localStorage.setItem("jd_wa",WA)}
-  if(j.photo&&!dirty){data.photo=j.photo;try{localStorage.setItem("jd_photo",j.photo)}catch(e){}afficherPhoto(j.photo)}
-  try{localStorage.setItem("jd_docs",JSON.stringify(data.docs));localStorage.setItem("jd_ep",JSON.stringify(data.epreuves));localStorage.setItem("jd_concepts",JSON.stringify(CONCEPTS))}catch(e){}
-  majDocs();majEpreuves();showConcepts();showEpreuves();
- }catch(e){console.warn("Données distantes non chargées",e)}
-})();
-majDocs();majEpreuves();showConcepts();
-if(user&&user.num&&inscrits.some(x=>x.num===user.num))entrer(user);else{user=null;localStorage.removeItem("jd_user");go("p-acc")}
-</script>
-</body>
-</html>
+  if(!res.ok){let j=await res.json().catc
