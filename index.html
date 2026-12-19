@@ -1,208 +1,630 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JD SEM MATHS IA - v5 Vérifié</title><link rel="icon" href="data:image/svg+xml,[STRIPPED]">
-<meta name="theme-color" content="#075E54"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="JD SEM MATHS IA">
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JD SEM MATHS IA</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.85em' font-size='85'%3E%E2%88%9A%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#075E54">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>
+(function(){var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#075E54"/><circle cx="256" cy="256" r="190" fill="#fff"/><text x="256" y="350" font-size="260" font-weight="800" text-anchor="middle" fill="#075E54" font-family="sans-serif">\u221A</text></svg>';
+var m={name:"JD SEM MATHS IA",short_name:"Maths IA",lang:"fr",start_url:location.href.split("#")[0],display:"standalone",background_color:"#075E54",theme_color:"#075E54",icons:[{src:"data:image/svg+xml,"+encodeURIComponent(svg),sizes:"any",type:"image/svg+xml"}]};
+var l=document.createElement("link");l.rel="manifest";l.href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify(m));document.head.appendChild(l)})();
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.0/math.min.js"></script>
-<style>:root{--v:#075E54;--v2:#00a884;--bg:#ECE5DD;--gris:#667781;--bord:#d1d7db}
-*{box-sizing:border-box}body{margin:0;display:flex;flex-direction:column;height:100vh;background:var(--bg);font:15px/1.5 "Bricolage Grotesque",system-ui;color:#111b21}
+<style>
+:root{--v:#075E54;--v2:#00a884;--bg:#ECE5DD;--gris:#667781;--bord:#d1d7db}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;height:100dvh;background:var(--bg);font:16px/1.5 "Bricolage Grotesque",system-ui,sans-serif;color:#111b21}
 header{background:var(--v);color:#fff;padding:10px;display:flex;gap:10px;align-items:center}
-.logo{width:44px;height:44px;border-radius:50%;background:#fff center/cover no-repeat;color:var(--v);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;cursor:pointer;border:2px solid #fff;flex:none;overflow:hidden;background-size:cover;background-position:center;touch-action:manipulation}
-.head{flex:1;min-width:0}.head b{font-size:17px}.head b span{color:#25D366}.head small{font-size:11px;color:#d9fdd3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lv{display:flex;gap:6px;overflow-x:auto;padding:7px 12px;background:var(--v)}.lv button{border:0;background:rgba(255,255,255,.15);color:#fff;padding:5px 12px;border-radius:999px;font:inherit;cursor:pointer}.lv button.on{background:#25D366;color:#06281a}
-#drawer{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:60}#drawer.open{display:block}.dr{width:280px;height:100%;background:#fff;padding:14px;overflow:auto}.mi{padding:12px;border-radius:10px;cursor:pointer;font-weight:600;border-bottom:1px solid #f0f2f5}.mi small{display:block;color:var(--gris);font-weight:400;font-size:11px}.avatar{width:64px;height:64px;border-radius:50%;background:#fff center/cover no-repeat;border:3px solid var(--v2);margin:0 auto 8px;background-size:cover;background-position:center}
-.page{display:none;flex:1;flex-direction:column;overflow:hidden}.page.on{display:flex}.ct{max-width:480px;margin:0 auto;width:100%;padding:10px;overflow:auto;flex:1}
-.card{background:#fff;padding:16px;border-radius:12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.06)}input,select,textarea{width:100%;padding:11px;margin:6px 0 10px;border:1px solid var(--bord);border-radius:12px;font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--v2)}
-.btn{width:100%;padding:12px;border:0;border-radius:999px;background:var(--v2);color:#fff;font-weight:800;cursor:pointer;font:inherit}.btn2{background:#111b21}.btn3{background:#e9edef;color:#111b21}.err{color:#e11d48;font-size:12px;min-height:16px;text-align:center}.ok{color:var(--gris);font-size:12px}
-.pw{position:relative}.pw input{padding-right:44px}.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:18px;cursor:pointer}
-#chat{flex:1;overflow:auto;padding:14px 10px;display:flex;flex-direction:column;gap:7px}.m{max-width:88%;padding:8px 11px;border-radius:12px;white-space:pre-wrap;word-break:break-word}.me{align-self:flex-end;background:#DCF8C6;border-top-right-radius:2px}.ia{align-self:flex-start;background:#fff;border-top-left-radius:2px}.m small{display:block;font-size:10px;color:var(--gris);text-align:right}
-.typing{display:flex;gap:4px;padding:8px 11px;background:#fff;border-radius:12px;align-self:flex-start}.typing i{width:7px;height:7px;border-radius:50%;background:var(--gris);animation:tp 1s infinite}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}@keyframes tp{0%,100%{opacity:.3}50%{opacity:1}}
-.bar{display:flex;gap:8px;padding:8px;background:#f0f2f5}.bar input{flex:1;margin:0;border:0;border-radius:999px}.bar button{width:48px;height:48px;border-radius:50%;border:0;background:var(--v2);color:#fff;font-size:20px;cursor:pointer}.bar .s{background:#fff;color:var(--v);border:1px solid var(--bord)}
-.empty{text-align:center;padding:24px 12px;color:var(--gris)}.empty b{color:var(--v);display:block;font-size:16px;margin-bottom:6px}
-#fond{position:fixed;inset:0;z-index:80;overflow:auto;background:#f0f2f5;padding:14px;display:none}#fond.open{display:block}.box{border:1px solid #e9edef;background:#fff;border-radius:12px;padding:12px;margin-bottom:10px}.b{border:0;background:var(--v2);color:#fff;font:inherit;padding:8px 14px;border-radius:999px;cursor:pointer}.b.s{background:#e9edef;color:#111b21}.tag{background:#f0f2f5;padding:10px;border-radius:10px;font-size:12px;margin:5px 0}
-#splash{position:fixed;inset:0;background:var(--v);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;gap:10px;animation:splashOut .5s ease 2s forwards}.splash-logo{width:110px;height:110px;border-radius:50%;background:#fff center/cover no-repeat;color:var(--v);display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:800;background-size:cover;background-position:center}.splash-bar{width:120px;height:4px;background:rgba(255,255,255,.3);border-radius:999px;overflow:hidden}.splash-bar i{display:block;height:100%;width:40%;background:#25D366;animation:sp 1s infinite}@keyframes sp{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}@keyframes splashOut{to{opacity:0;visibility:hidden;pointer-events:none}}
-</style></head><body>
-<div id="splash"><div class="splash-logo" id="splashLogo">√</div><h1 style="margin:0">JD SEM <span style="color:#25D366">MATHS IA</span></h1><p style="margin:0;font-size:12px;opacity:.9">Jean De Dieu Semassa HOUNWANOU • Bénin 🇧🇯</p><div class="splash-bar"><i></i></div><p style="font-size:11px;opacity:.7">Chargement de ton espace... v5 Vérifié</p></div>
-<script>setTimeout(function(){var s=document.getElementById("splash");if(s)s.style.display="none"},2000);window.addEventListener("load",function(){setTimeout(function(){var s=document.getElementById("splash");if(s)s.style.display="none"},500)});</script>
-<header><button onclick="document.getElementById('drawer').classList.add('open')" style="background:none;border:0;color:#fff;font-size:22px;cursor:pointer">☰</button><div class="logo" id="logo">√</div><div class="head"><b>JD SEM <span>MATHS IA</span></b><br><small id="st">🟢 en ligne • <span id="tu">Invité</span></small></div><div>📐 ⋮</div></header>
+.logo{width:44px;height:44px;border-radius:50%;background:#fff center/cover no-repeat;color:var(--v);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;cursor:pointer;border:2px solid #fff;flex:none;overflow:hidden;touch-action:manipulation}
+.head{flex:1;min-width:0}.head b{font-size:17px}.head b span{color:#25D366}.head small{font-size:11px;color:#d9fdd3}
+.lv{display:flex;gap:6px;overflow-x:auto;padding:7px 12px;background:var(--v)}
+.lv button{border:0;background:rgba(255,255,255,.15);color:#fff;padding:5px 12px;border-radius:999px;font:inherit;cursor:pointer;white-space:nowrap}
+.lv button.on{background:#25D366;color:#06281a}
+#drawer{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:60}
+#drawer.open{display:block}.dr{width:280px;max-width:85%;height:100%;background:#fff;padding:14px;overflow:auto}
+.mi{padding:12px;border-radius:10px;cursor:pointer;font-weight:600;border-bottom:1px solid #f0f2f5}
+.mi small{display:block;color:var(--gris);font-weight:400;font-size:11px}
+.avatar{width:64px;height:64px;border-radius:50%;background:#fff center/cover no-repeat;border:3px solid var(--v2);margin:0 auto 8px}
+.page{display:none;flex:1;flex-direction:column;overflow:hidden;min-height:0}.page.on{display:flex}
+.ct{max-width:480px;margin:0 auto;width:100%;padding:10px;overflow:auto;flex:1}
+.card{background:#fff;padding:16px;border-radius:12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+input,select,textarea{width:100%;padding:11px;margin:6px 0 10px;border:1px solid var(--bord);border-radius:12px;font:inherit;font-size:16px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--v2)}
+textarea{min-height:90px;resize:vertical}
+.btn{width:100%;padding:12px;border:0;border-radius:999px;background:var(--v2);color:#fff;font-weight:800;cursor:pointer;font:inherit;font-weight:800;margin-bottom:8px}
+.btn2{background:#111b21}.btn3{background:#e9edef;color:#111b21}
+.err{color:#e11d48;font-size:12px;min-height:16px;text-align:center}
+.ok{color:var(--gris);font-size:12px}
+.pw{position:relative}.pw input{padding-right:44px}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:18px;cursor:pointer}
+#chat{flex:1;overflow:auto;padding:14px 10px;display:flex;flex-direction:column;gap:7px;min-height:0}
+.m{max-width:88%;padding:8px 11px;border-radius:12px;white-space:pre-wrap;word-break:break-word}
+.me{align-self:flex-end;background:#DCF8C6;border-top-right-radius:2px}
+.ia{align-self:flex-start;background:#fff;border-top-left-radius:2px}
+.m small{display:block;font-size:10px;color:var(--gris);text-align:right}
+.typing{display:flex;gap:4px;padding:8px 11px;background:#fff;border-radius:12px;align-self:flex-start}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--gris);animation:tp 1s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes tp{0%,100%{opacity:.3}50%{opacity:1}}
+.bar{display:flex;gap:8px;padding:8px;background:#f0f2f5}
+.bar input{flex:1;margin:0;border:0;border-radius:999px}
+.bar button{width:48px;height:48px;border-radius:50%;border:0;background:var(--v2);color:#fff;font-size:20px;cursor:pointer}
+.bar .s{background:#fff;color:var(--v);border:1px solid var(--bord)}
+.sg{display:flex;gap:6px;overflow-x:auto;padding:6px 10px}
+.sg button{border:1px solid var(--bord);background:#fff;border-radius:999px;padding:5px 10px;font:inherit;white-space:nowrap}
+.empty{text-align:center;padding:24px 12px;color:var(--gris)}
+.empty b{color:var(--v);display:block;font-size:16px;margin-bottom:6px}
+#fond{position:fixed;inset:0;z-index:80;overflow:auto;background:#f0f2f5;padding:14px;display:none}
+#fond.open{display:block}
+.box{border:1px solid #e9edef;background:#fff;border-radius:12px;padding:12px;margin-bottom:10px}
+.b{border:0;background:var(--v2);color:#fff;font:inherit;padding:8px 14px;border-radius:999px;cursor:pointer}
+.b.s{background:#e9edef;color:#111b21}
+.tag{background:#f0f2f5;padding:10px;border-radius:10px;font-size:13px;margin:5px 0;overflow-wrap:anywhere}
+#splash{position:fixed;inset:0;background:var(--v);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;gap:10px;animation:so .5s ease 1.8s forwards}
+.sl{width:110px;height:110px;border-radius:50%;background:#fff center/cover no-repeat;color:var(--v);display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:800}
+@keyframes so{to{opacity:0;visibility:hidden;pointer-events:none}}
+footer{background:#f0f2f5;padding:7px 10px;font-size:10px;color:var(--gris);display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap}
+button:disabled{opacity:.55;cursor:not-allowed}
+</style>
+</head>
+<body>
+<div id="splash"><div class="sl" id="splashLogo">√</div><h1 style="margin:0">JD SEM <span style="color:#25D366">MATHS IA</span></h1><p style="margin:0;font-size:12px">Jean De Dieu Semassa HOUNWANOU • Bénin 🇧🇯</p></div>
+
+<header>
+ <button aria-label="Menu" onclick="$('drawer').classList.add('open')" style="background:none;border:0;color:#fff;font-size:22px">☰</button>
+ <div class="logo" id="logo" role="img" aria-label="Logo">√</div>
+ <div class="head"><b>JD SEM <span>MATHS IA</span></b><br><small><span id="stt">🟢 en ligne</span> • <span id="tu">Invité</span></small></div>
+</header>
 <div class="lv" id="lv"></div>
-<div id="drawer" onclick="if(event.target===this)this.classList.remove('open')"><div class="dr"><div class="avatar" id="avatarEspace"></div><h2 style="color:var(--v);margin:0;text-align:center">MON ESPACE</h2><p style="color:var(--gris);font-size:12px;text-align:center" id="nomEspace">Jean De Dieu Semassa HOUNWANOU • Bénin 🇧🇯</p>
-<div class="mi" onclick="go('p-ia')">💬 Conversation Maths<small>Tout se passe ici</small></div>
-<div class="mi" onclick="go('p-concepts')">📚 Concepts<small>Pythagore, Thalès, Fractions...</small></div>
-<div class="mi" onclick="go('p-cal')">🧮 Calculateur<small>Vérifié</small></div>
-<div class="mi" onclick="go('p-epreuves')">📄 Épreuves & Exercices<small><span id="nbEp">0</span> à télécharger</small></div>
-<div class="mi" onclick="go('p-docs')">📄 Mes Documents<small><span id="nbDocs">0</span> lus</small></div>
-<div class="mi" onclick="go('p-hist')">🕘 Historique</div>
-<div class="mi" onclick="logout()">🚪 Déconnexion</div><button class="b s" onclick="document.getElementById('drawer').classList.remove('open')" style="width:100%">Fermer</button></div></div>
 
-<div id="p-acc" class="page on"><div class="ct"><div style="background:var(--v);color:#fff;padding:22px;text-align:center;border-radius:14px"><div class="logo" style="margin:0 auto;width:90px;height:90px;font-size:32px" id="logoAcc">√</div><h1>JD SEM <span style="color:#25D366">MATHS IA</span></h1><p>Inscription obligatoire, 1 seule fois pour toujours.<br>Après, tu entres directement dans ton espace.</p></div>
-<div class="card"><h2 style="color:var(--v);margin:0">Créer ton compte - 1 seule fois</h2><p class="ok">Tu t'inscris une seule fois. Après, c'est pour toujours.</p><form onsubmit="return insc()"><input id="nom" placeholder="Nom *" required><input id="pre" placeholder="Prénoms *" required><input id="num" placeholder="Numéro *" required><select id="classe"><option>CI</option><option>CE - CM</option><option>Collège</option><option>Lycée</option><option>Université</option></select><div class="pw"><input id="m1" type="password" placeholder="Mot de passe *" required minlength="8"><button type="button" class="eye" onclick="oeil('m1',this)">👁️</button></div><div class="pw"><input id="m2" type="password" placeholder="Confirmer *" required><button type="button" class="eye" onclick="oeil('m2',this)">👁️</button></div><p class="err" id="errIns"></p><button class="btn">CRÉER - ENTRER DANS MON ESPACE →</button></form><p class="ok" style="text-align:center">Déjà inscrit ? Utilise "Se connecter", avec le même numéro.</p><button class="btn btn2" onclick="go('p-log')">SE CONNECTER - DÉJÀ INSCRIT</button></div></div></div>
+<div id="drawer" onclick="if(event.target===this)this.classList.remove('open')">
+ <div class="dr">
+  <div class="avatar" id="avatarEspace"></div>
+  <h2 style="color:var(--v);margin:0;text-align:center">MON ESPACE</h2>
+  <p style="color:var(--gris);font-size:12px;text-align:center" id="nomEspace">Jean De Dieu Semassa HOUNWANOU • Bénin 🇧🇯</p>
+  <div class="mi" onclick="go('p-ia')">💬 Conversation Maths<small>Tout se passe ici</small></div>
+  <div class="mi" onclick="go('p-concepts')">📚 Concepts<small>Pythagore, Thalès, Fractions...</small></div>
+  <div class="mi" onclick="go('p-cal')">🧮 Calculateur</div>
+  <div class="mi" onclick="go('p-epreuves')">📄 Épreuves & Exercices<small><span id="nbEp">0</span> à télécharger</small></div>
+  <div class="mi" onclick="go('p-docs')">📄 Mes Documents<small><span id="nbDocs">0</span> lus</small></div>
+  <div class="mi" onclick="go('p-hist')">🕘 Historique</div>
+  <div class="mi" onclick="logout()">🚪 Déconnexion</div>
+  <button class="b s" onclick="$('drawer').classList.remove('open')" style="width:100%;margin-top:8px">Fermer</button>
+ </div>
+</div>
 
-<div id="p-log" class="page"><div class="ct"><div class="card"><h2>Se connecter</h2><p class="ok">Tu es déjà inscrit ? Entre ton numéro et ton mot de passe.</p><input id="numL" placeholder="Numéro *"><div class="pw"><input id="motL" type="password" placeholder="Mot de passe *"><button type="button" class="eye" onclick="oeil('motL',this)">👁️</button></div><p class="err" id="msgL"></p><button class="btn" onclick="conn()">ENTRER DANS MON ESPACE →</button></div></div></div>
+<div id="p-acc" class="page on"><div class="ct">
+ <div style="background:var(--v);color:#fff;padding:22px;text-align:center;border-radius:14px;margin-bottom:10px"><h1 style="margin:0">JD SEM <span style="color:#25D366">MATHS IA</span></h1><p>Inscription obligatoire. Ensuite, connecte-toi avec ton numéro.</p></div>
+ <div class="card">
+  <h2 style="color:var(--v);margin:0">Créer ton compte</h2>
+  <p class="ok">Le compte reste enregistré sur cet appareil. Conserve ton numéro et ton mot de passe.</p>
+  <form onsubmit="insc(event)">
+   <input id="nom" placeholder="Nom *" autocomplete="family-name" required>
+   <input id="pre" placeholder="Prénoms *" autocomplete="given-name" required>
+   <input id="num" placeholder="Numéro *" inputmode="tel" autocomplete="tel" required>
+   <select id="classe" aria-label="Classe"><option>CI</option><option>CE - CM</option><option>Collège</option><option>Lycée</option><option>Université</option></select>
+   <div class="pw"><input id="m1" type="password" placeholder="Mot de passe *" autocomplete="new-password" required><button type="button" class="eye" aria-label="Afficher" onclick="oeil('m1',this)">👁️</button></div>
+   <p class="ok">8 caractères minimum, avec majuscule, minuscule, chiffre et un signe (ex : ! ? @ # $ - _).</p>
+   <div class="pw"><input id="m2" type="password" placeholder="Confirmer *" autocomplete="new-password" required><button type="button" class="eye" aria-label="Afficher" onclick="oeil('m2',this)">👁️</button></div>
+   <p class="err" id="errIns"></p>
+   <button class="btn">CRÉER MON COMPTE →</button>
+  </form>
+  <button class="btn btn2" onclick="go('p-log')">SE CONNECTER</button>
+  <p class="ok">Confidentialité : tes questions sont envoyées à un service d'IA public (Pollinations). N'y écris pas d'informations personnelles.</p>
+ </div>
+</div></div>
 
-<div id="p-ia" class="page"><div id="chat"></div>
-<div style="display:flex;gap:6px;overflow-x:auto;padding:6px 10px"><button onclick="sug('Explique Pythagore')" style="border:1px solid var(--bord);background:#fff;border-radius:999px;padding:5px 10px">📐 Pythagore</button><button onclick="sug('C est quoi Thalès ?')" style="border:1px solid var(--bord);background:#fff;border-radius:999px;padding:5px 10px">📐 Thalès</button><button onclick="sug('Calcule 2+3*4')" style="border:1px solid var(--bord);background:#fff;border-radius:999px;padding:5px 10px">🧮 Calcule</button><button onclick="sug('Explique les fractions')" style="border:1px solid var(--bord);background:#fff;border-radius:999px;padding:5px 10px">🍕 Fractions</button></div>
-<div class="bar"><button class="s" onclick="ecouter()">🎤</button><input id="q" placeholder="Message..."><button onclick="demander()">➤</button></div>
-<div style="padding:6px 10px;background:#f0f2f5;display:flex;gap:8px"><button class="b s" onclick="parler()" style="flex:1">🔊 Écouter</button><button class="b s" onclick="effChat()" style="flex:1">🗑️ Effacer</button></div></div>
+<div id="p-log" class="page"><div class="ct"><div class="card">
+ <h2>Se connecter</h2>
+ <input id="numL" placeholder="Numéro *" inputmode="tel" autocomplete="tel">
+ <div class="pw"><input id="motL" type="password" placeholder="Mot de passe *" autocomplete="current-password"><button type="button" class="eye" aria-label="Afficher" onclick="oeil('motL',this)">👁️</button></div>
+ <p class="err" id="msgL"></p>
+ <button class="btn" onclick="conn()">ENTRER →</button>
+ <button class="btn btn3" onclick="go('p-acc')">← Inscription</button>
+</div></div></div>
+
+<div id="p-ia" class="page">
+ <div id="chat" aria-live="polite"></div>
+ <div class="sg">
+  <button onclick="sug('Explique Pythagore')">📐 Pythagore</button><button onclick="sug('Explique Thalès')">📐 Thalès</button><button onclick="sug('Calcule 2+3*4')">🧮 Calcule</button><button onclick="sug('Explique les fractions')">🍕 Fractions</button>
+ </div>
+ <div class="bar">
+  <button class="s" aria-label="Micro" onclick="ecouter()">🎤</button>
+  <input id="q" placeholder="Message..." enterkeyhint="send">
+  <button aria-label="Envoyer" onclick="demander()">➤</button>
+ </div>
+ <div style="padding:6px 10px;background:#f0f2f5;display:flex;gap:8px">
+  <button class="b s" onclick="parler()" style="flex:1">🔊 Écouter</button>
+  <button class="b s" onclick="effChat()" style="flex:1">🗑️ Effacer</button>
+ </div>
+</div>
 
 <div id="p-concepts" class="page"><div class="ct"><div class="card"><h2>📚 Concepts</h2><div id="listeConcepts"></div><button class="btn btn3" onclick="go('p-ia')">← Mon espace</button></div></div></div>
-<div id="p-cal" class="page"><div class="ct"><div class="card"><h2>🧮 Calculateur</h2><input id="calc" placeholder="Ex: 2+3*4, sqrt(16), 3^2"><button class="btn" onclick="calculer()">Calculer</button><p id="resCal" style="text-align:center;font-weight:700"></p><p class="err" id="errCal"></p><button class="btn btn3" onclick="go('p-ia')">← Mon espace</button></div></div></div>
-<div id="p-epreuves" class="page"><div class="ct"><div class="card"><h2>📄 Épreuves & Exercices</h2><p class="ok">Publiés par ton Fondateur. Tu télécharges le vrai fichier.</p><input id="rechEp" placeholder="🔍 Rechercher une épreuve..." oninput="showEpreuves()"><select id="filtreClasse" onchange="showEpreuves()"><option value="Toutes">Toutes classes</option><option>CI</option><option>CE - CM</option><option>Collège</option><option>Lycée</option><option>Université</option></select><div id="listeEpreuves"></div><button class="btn btn3" onclick="go('p-ia')">← Mon espace</button></div></div></div>
-<div id="p-docs" class="page"><div class="ct"><div class="card"><h2>📄 Mes Documents</h2><p class="ok" id="statDocs">0 document.</p><div id="listeDocs"></div><button class="btn btn3" onclick="go('p-ia')">← Mon espace</button></div></div></div>
+<div id="p-cal" class="page"><div class="ct"><div class="card"><h2>🧮 Calculateur</h2><input id="calc" placeholder="Ex : 2+3*4, sqrt(16), 3^2"><button class="btn" onclick="calculer()">Calculer</button><p id="resCal" style="text-align:center;font-weight:700"></p><p class="err" id="errCal"></p><button class="btn btn3" onclick="go('p-ia')">← Mon espace</button></div></div></div>
+<div id="p-epreuves" class="page"><div class="ct"><div class="card"><h2>📄 Épreuves & Exercices</h2><p class="ok">Documents publiés par le Fondateur.</p><input id="rechEp" placeholder="🔍 Rechercher..." oninput="showEpreuves()"><select id="filtreClasse" aria-label="Classe" onchange="showEpreuves()"><option value="Toutes">Toutes classes</option><option>CI</option><option>CE - CM</option><option>Collège</option><option>Lycée</option><option>Université</option></select><div id="listeEpreuves"></div><button class="btn btn3" onclick="go('p-ia')">← Mon espace</button></div></div></div>
+<div id="p-docs" class="page"><div class="ct"><div class="card"><h2>📄 Mes Documents</h2><p class="ok" id="statDocs"></p><div id="listeDocs"></div><button class="btn btn3" onclick="go('p-ia')">← Mon espace</button></div></div></div>
 <div id="p-hist" class="page"><div class="ct"><div class="card"><h2>🕘 Historique</h2><div id="listeHist"></div><button class="btn btn2" onclick="effHist()">🗑️ Effacer</button></div></div></div>
 
-<footer><span>JD SEM MATHS IA • Jean De Dieu Semassa HOUNWANOU • Abomey-Calavi</span><span><button onclick="effChat()" style="border:0;background:none;color:var(--v2);text-decoration:underline;cursor:pointer">Nouvelle conversation</button></span></footer>
+<footer><span>JD SEM MATHS IA • Jean De Dieu Semassa HOUNWANOU • Bénin</span><button onclick="effChat()" style="border:0;background:none;color:var(--v2);text-decoration:underline">Nouvelle conversation</button></footer>
 
-<section id="fond"><h2 style="color:var(--v)">👑 Espace Fondateur</h2>
-<div id="fondLogin" class="box"><div id="blocC" style="display:none"><p class="ok">1er accès sur ce téléphone : crée ton code. Ou utilise ton Code Partagé si tu l'as déjà publié.</p><div class="pw"><input id="c1" type="password" placeholder="Crée ton code secret" minlength="6"><button type="button" class="eye" onclick="oeil('c1',this)">👁️</button></div><div class="pw"><input id="c2" type="password" placeholder="Confirme ton code secret" minlength="6"><button type="button" class="eye" onclick="oeil('c2',this)">👁️</button></div><button class="b" onclick="creerCode()">Créer mon code</button><p class="err" id="msgC"></p></div>
-<div id="blocE" style="display:none"><div class="pw"><input id="passF" type="password" placeholder="Code secret" minlength="6"><button type="button" class="eye" onclick="oeil('passF',this)">👁️</button></div><button class="b" onclick="entrerFond()">Entrer</button><p class="err" id="msgF"></p><p class="ok" id="infoPartage" style="text-align:center"></p></div><button class="b s" onclick="fermerFond()">Fermer</button></div>
-<div id="fondPanel" style="display:none">
-<h3>📸 Ma Photo - Logo + Portail secret</h3><div class="box"><div class="avatar" id="phPrev" style="width:90px;height:90px"></div><p class="ok">Ta photo devient le logo partout. Double-clic OU appui long sur ta photo = ton espace.</p><input id="photoFond" type="file" accept="image/*"><p class="ok" id="phMsg"></p><button class="b" onclick="preparerPhoto()">✅ Mettre ma photo comme logo</button></div>
-<h3>🔑 Code Partagé - Pour tous tes téléphones</h3><div class="box"><p class="ok">Crée un code partagé une fois, publie, et ce même code marche sur tous tes téléphones.</p><div class="pw"><input id="codePartage" type="password" placeholder="Code partagé - min 6" minlength="6"><button type="button" class="eye" onclick="oeil('codePartage',this)">👁️</button></div><button class="b" onclick="sauverCodePartage()">💾 Sauver le code partagé</button><p class="ok" id="msgPartage"></p></div>
-<h3>☁️ Stockage illimité - Cloudinary gratuit 25 Go</h3><div class="box"><p class="ok">Une seule fois. Après, tu peux publier 10 000 épreuves, 100 Mo max par fichier. data.json reste tout petit. Crée ton compte sur cloudinary.com, copie Cloud name, crée un preset Unsigned nommé jd-sem.</p><input id="cloudName" placeholder="Cloud name - Ex : dxxxxx"><input id="cloudPreset" placeholder="Upload preset - Ex : jd-sem"><button class="b" onclick="sauverCloud()">💾 Sauver mon stockage</button><p class="ok" id="msgCloud"></p></div>
-<h3>📄 Publier une Épreuve / Exercice - Volume illimité</h3><div class="box"><input id="epTitre" placeholder="Titre - Ex : Épreuve 3ème - Pythagore"><select id="epClasse"><option>CI</option><option>CE - CM</option><option>Collège</option><option>Lycée</option><option>Université</option><option>Toutes classes</option></select><textarea id="epTexte" placeholder="Texte de l'épreuve..."></textarea><input id="epFichier" type="file" accept=".pdf,.txt,.md,.doc,.docx,.mp4,.mp3,.zip"><p class="ok">Volume illimité : PDF, vidéo, audio, zip, 100 Mo max par fichier, ça part dans Cloudinary, pas dans data.json.</p><p class="err" id="msgEp"></p><button class="b" onclick="publierEpreuve()">📄 Publier l'épreuve - Illimité</button><div id="listeEpFond"></div></div>
-<h3>📚 Faire lire des milliers de documents</h3><div class="box"><input id="titreDoc" placeholder="Titre"><textarea id="texteDoc" placeholder="Colle ici un cours..."></textarea><button class="b" onclick="ajouterTexte()">+ Ajouter ce texte</button><input id="fichiers" type="file" accept=".pdf,.txt,.md" multiple><button class="b" onclick="lireFichiers()">📚 Faire Lire</button><p class="ok" id="msgLec"></p><div id="listeDocsFond"></div></div>
-<h3>📖 Ajouter un Concept</h3><div class="box"><input id="nvNom" placeholder="Nom - Ex : Thalès"><input id="nvMots" placeholder="Mots pour reconnaître"><textarea id="nvRep" placeholder="Explication, méthode, exemple du Bénin..."></textarea><button class="b" onclick="ajouterConcept()">🚀 Ajouter</button></div>
-<h3>🌍 Publier pour tous</h3><div class="box"><input id="gO" placeholder="Nom GitHub"><input id="gR" placeholder="Nom du dépôt"><input id="gT" type="password" placeholder="Token GitHub"><button class="b" onclick="publierData()">Publier - data.json (léger, illimité)</button><p class="ok" id="msgG"></p></div>
-<button class="b s" onclick="fermerFond()" style="width:100%">🔒 Fermer</button></div></section>
+<section id="fond">
+ <h2 style="color:var(--v)">👑 Espace Fondateur</h2>
+ <div id="fondLogin" class="box">
+  <div id="blocC" style="display:none">
+   <p class="ok">Premier accès : crée ton code secret.</p>
+   <div class="pw"><input id="c1" type="password" placeholder="Créer ton code (6 car. min.)"><button type="button" class="eye" aria-label="Afficher" onclick="oeil('c1',this)">👁️</button></div>
+   <div class="pw"><input id="c2" type="password" placeholder="Confirmer ton code"><button type="button" class="eye" aria-label="Afficher" onclick="oeil('c2',this)">👁️</button></div>
+   <button class="b" onclick="creerCode()">Créer mon code</button><p class="err" id="msgC"></p>
+  </div>
+  <div id="blocE" style="display:none">
+   <div class="pw"><input id="passF" type="password" placeholder="Code secret"><button type="button" class="eye" aria-label="Afficher" onclick="oeil('passF',this)">👁️</button></div>
+   <button class="b" onclick="entrerFond()">Entrer</button><p class="err" id="msgF"></p>
+  </div>
+  <button class="b s" onclick="fermerFond()">Fermer</button>
+ </div>
+ <div id="fondPanel" style="display:none">
+  <h3>📸 Photo / logo</h3>
+  <div class="box"><div class="avatar" id="phPrev" style="width:90px;height:90px"></div><input id="photoFond" type="file" accept="image/*"><p class="ok" id="phMsg"></p><button class="b" onclick="preparerPhoto()">Mettre ma photo comme logo</button></div>
+  <h3>🔑 Code partagé</h3>
+  <div class="box"><p class="ok">Son empreinte est publiée dans data.json pour fonctionner sur tes autres appareils. Choisis un code long et unique.</p>
+   <div class="pw"><input id="codePartage" type="password" placeholder="Code partagé (10 car. min.)"><button type="button" class="eye" aria-label="Afficher" onclick="oeil('codePartage',this)">👁️</button></div>
+   <button class="b" onclick="sauverCodePartage()">Sauver le code partagé</button><p class="ok" id="msgPartage"></p></div>
+  <h3>☁️ Stockage Cloudinary</h3>
+  <div class="box"><input id="cloudName" placeholder="Cloud name"><input id="cloudPreset" placeholder="Upload preset (unsigned)"><button class="b" onclick="sauverCloud()">Sauver le stockage</button><p class="ok" id="msgCloud"></p></div>
+  <h3>📄 Publier une épreuve</h3>
+  <div class="box">
+   <input id="epTitre" placeholder="Titre de l'épreuve">
+   <select id="epClasse" aria-label="Classe"><option>CI</option><option>CE - CM</option><option>Collège</option><option>Lycée</option><option>Université</option><option>Toutes classes</option></select>
+   <textarea id="epTexte" placeholder="Texte de l'épreuve..."></textarea>
+   <input id="epFichier" type="file" accept=".pdf,.txt,.md,.doc,.docx,.mp4,.mp3,.zip">
+   <p class="ok">Un fichier de plus de 300 Ko nécessite Cloudinary.</p><p class="err" id="msgEp"></p>
+   <button class="b" onclick="publierEpreuve()">Ajouter l'épreuve</button><div id="listeEpFond"></div>
+  </div>
+  <h3>📚 Faire lire des documents</h3>
+  <div class="box">
+   <input id="titreDoc" placeholder="Titre du document"><textarea id="texteDoc" placeholder="Colle ici un cours..."></textarea>
+   <button class="b" onclick="ajouterTexte()">Ajouter ce texte</button>
+   <input id="fichiers" type="file" accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp" multiple style="margin-top:10px">
+   <button class="b" onclick="lireFichiers()">📚 Faire lire les fichiers</button>
+   <p class="ok" id="msgLec"></p><div id="listeDocsFond"></div>
+  </div>
+  <h3>📖 Ajouter un concept</h3>
+  <div class="box"><input id="nvNom" placeholder="Nom du concept"><input id="nvMots" placeholder="Mots pour le reconnaître"><textarea id="nvRep" placeholder="Explication, méthode, exemple..."></textarea><button class="b" onclick="ajouterConcept()">Ajouter</button></div>
+  <h3>🌍 Publier pour tous</h3>
+  <div class="box">
+   <input id="gO" placeholder="Nom GitHub"><input id="gR" placeholder="Nom du dépôt"><input id="gT" type="password" placeholder="Token GitHub" autocomplete="off">
+   <p class="ok">Utilise un token à portée limitée (un seul dépôt, permission « Contents : écriture »). Il n'est jamais enregistré.</p>
+   <button class="b" onclick="publierData()">Publier data.json</button><p class="ok" id="msgG"></p>
+  </div>
+  <button class="b s" onclick="fermerFond()" style="width:100%">🔒 Fermer</button>
+ </div>
+</section>
 
 <script>
-try{if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}catch(e){}
-const AI="https://text.pollinations.ai/openai"; const VER="v5-verifie";
+"use strict";
+const $=i=>document.getElementById(i),AI="https://text.pollinations.ai/openai",VER="v7";
+const LIB={math:"https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.0/math.min.js",pdf:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",pdfw:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",tess:"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",mam:"https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js",kt:"https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js",kta:"https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"};
 const LV={ci:{n:"CI",p:"CI"},prim:{n:"CE-CM",p:"CE-CM"},col:{n:"Collège",p:"Collège"},lyc:{n:"Lycée",p:"Lycée"},uni:{n:"Université",p:"Université"}};
-let level="col", unlocked=false, tent=0, data={docs:[],epreuves:[],extra:"",photo:"",fondPartage:""};
-let user=null; try{user=JSON.parse(localStorage.getItem("jd_user")||"null")}catch(e){}
-let inscrits=[]; try{inscrits=JSON.parse(localStorage.getItem("jd_ins")||"[]")}catch(e){}
-function esc(t){let d=document.createElement("div");d.textContent=t;return d.innerHTML}
-function net(t){return String(t||"").replace(/<[^>]*>/g,"").trim()}
-function oeil(id,b){let i=document.getElementById(id);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"👁️":"🙈"}
-const enc=new TextEncoder(), hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
-async function sha(t){return hex(await crypto.subtle.digest("SHA-256",enc.encode(t)))}
-async function hashF(c){return await sha("jd-sem-"+c)}
-function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
-function go(id){let libres=["p-acc","p-log"];if(!libres.includes(id)&&!user){let e=document.getElementById("errIns");if(e)e.textContent="Inscription obligatoire, 1 seule fois.";id="p-acc"}document.querySelectorAll(".page").forEach(p=>p.classList.remove("on"));let pg=document.getElementById(id);if(pg)pg.classList.add("on");let dr=document.getElementById("drawer");if(dr)dr.classList.remove("open");if(id==="p-hist")showHist();if(id==="p-docs")showDocs();if(id==="p-concepts")showConcepts();if(id==="p-epreuves")showEpreuves();if(id==="p-ia")showChat()}
-function renderLv(){try{let b=document.getElementById("lv");if(!b)return;b.innerHTML="";for(let k in LV){let x=document.createElement("button");x.textContent=LV[k].n;if(k===level)x.className="on";x.onclick=()=>{level=k;renderLv()};b.appendChild(x)}}catch(e){}}renderLv();
-function afficherPhoto(url){let els=["logo","logoAcc","splashLogo","avatarEspace","phPrev"];els.forEach(id=>{let e=document.getElementById(id);if(!e)return;if(url){e.style.backgroundImage="url("+url+")";e.textContent=""}else{e.style.backgroundImage="";if(id==="logo"||id==="logoAcc"||id==="splashLogo")e.textContent="√"}})}
-function preparerPhoto(){let f=document.getElementById("photoFond").files[0];if(!f){document.getElementById("phMsg").textContent="Choisis ta photo.";return}let img=new Image();img.onload=()=>{let s=240,c=document.createElement("canvas");c.width=c.height=s;let m=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);data.photo=c.toDataURL("image/jpeg",.75);try{localStorage.setItem("jd_photo",data.photo)}catch(e){}afficherPhoto(data.photo);document.getElementById("phMsg").textContent="✅ Logo mis à jour. C'est ta photo partout. Publie pour tous.";URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f)}
-async function sauverCodePartage(){let c=document.getElementById("codePartage").value;if(!c||c.length<6){document.getElementById("msgPartage").textContent="Code partagé : 6 caractères minimum.";return}data.fondPartage=await hashF(c);try{localStorage.setItem("jd_fond",data.fondPartage)}catch(e){}document.getElementById("msgPartage").textContent="✅ Code partagé sauvé. Publie data.json pour qu'il marche sur tous tes téléphones.";document.getElementById("codePartage").value=""}
-function sauverCloud(){let c=net(document.getElementById("cloudName").value),p=net(document.getElementById("cloudPreset").value);if(!c||!p){document.getElementById("msgCloud").textContent="Mets Cloud name + preset.";return}try{localStorage.setItem("jd_cloud",JSON.stringify({c,p}))}catch(e){}document.getElementById("msgCloud").textContent="✅ Stockage sauvé. Maintenant tu peux publier illimité.";let cc=document.getElementById("cloudName");if(cc)cc.value=c;let cp=document.getElementById("cloudPreset");if(cp)cp.value=p}
-function getCloud(){try{return JSON.parse(localStorage.getItem("jd_cloud")||"null")}catch(e){return null}}
-async function uploadCloud(f){let cl=getCloud();if(!cl)throw new Error("Cloudinary non configuré");let fd=new FormData();fd.append("file",f);fd.append("upload_preset",cl.p);let r=await fetch("https://api.cloudinary.com/v1_1/"+cl.c+"/auto/upload",{method:"POST",body:fd});if(!r.ok)throw new Error("Cloudinary a refusé");let j=await r.json();return j.secure_url}
-let CONCEPTS=[
-{id:"pythagore",mots:"pythagore priorite propriete theoreme hypotenuse triangle rectangle 3 4 5",titre:"Pythagore",rep:"THÉORÈME DE PYTHAGORE.\nDans un triangle rectangle, l'hypoténuse est le plus long, en face de l'angle droit.\nFormule : c² = a² + b².\nMéthode : 1. Vérifie rectangle. 2. Repère hypoténuse. 3. Écris c²=a²+b². 4. Calcule.\nExemple Bénin, Abomey-Calavi : maçon 3m et 4m -> diagonale 5m. 3²+4²=9+16=25, donc c=5.\nExercice : 5 et 12 -> c²=25+144=169, c=13.\nTu as compris, mon cœur ?"},
-{id:"thales",mots:"thales proportion parallele triangle droite",titre:"Thalès",rep:"THÉORÈME DE THALÈS.\nSi deux droites parallèles coupent deux droites sécantes, les segments sont proportionnels.\nFormule : AB / A'B' = AC / A'C'.\nExemple Bénin : ombre d'un manguier pour trouver sa hauteur sans monter.\nTu as compris, mon cœur ?"},
-{id:"fraction",mots:"fraction fractions part numerateur denominateur moitie quart",titre:"Fractions",rep:"FRACTIONS.\n1/2 = moitié, 1/4 = quart. Haut = numérateur, bas = dénominateur.\nPour additionner, même dénominateur. Ex : 1/4 + 2/4 = 3/4.\nExemple Bénin : 1 orange coupée en 4, tu manges 1 part, tu as mangé 1/4.\nTu as compris, mon cœur ?"},
-{id:"equation",mots:"equation equations x resoudre 3x inconnue egal",titre:"Équations",rep:"ÉQUATIONS.\n3x + 5 = 20 : 1. 3x = 15. 2. x = 5. Vérifie : 3*5+5=20.\nExemple Bénin : 3 mangues + 500 FCFA = 2000 FCFA. 1 mangue = 500 FCFA.\nTu as compris, mon cœur ?"},
-{id:"fonction",mots:"fonction fonctions derivee derive f x courbe",titre:"Fonctions / Dérivée",rep:"FONCTIONS.\nMachine : tu mets x, elle donne f(x). Ex : f(x)=x². Si x=3, f=9.\nDérivée : pente. Pour x², dérivée = 2x. Pour x³, dérivée = 3x².\nTu as compris, mon cœur ?"},
-{id:"aire",mots:"aire surface rectangle carre triangle cercle perimetre",titre:"Aires",rep:"AIRES.\nRectangle : Longueur x Largeur. Carré : Côté x Côté. Triangle : (Base x Hauteur) / 2. Cercle : Pi x Rayon².\nExemple Bénin : champ rectangulaire 10m x 5m -> Aire = 50 m².\nTu as compris, mon cœur ?"},
-{id:"pourcentage",mots:"pourcentage pourcent reduction augmentation prix",titre:"Pourcentages",rep:"POURCENTAGES.\n10% de 5000 FCFA = 500 FCFA. Pour calculer : (Pourcentage x Prix) / 100.\nExemple Bénin : pantalon 10000 FCFA, réduction 20% -> tu paies 8000 FCFA.\nTu as compris, mon cœur ?"}
-];
-try{let c=JSON.parse(localStorage.getItem("jd_concepts")||"null");if(c)CONCEPTS=c}catch(e){}
-function chunk(t){let o=[],cur="";for(let p of String(t).split(/\n\s*\n/)){if((cur+p).length>1200&&cur){o.push(cur.trim());cur=""}cur+=p+"\n\n";while(cur.length>1600){o.push(cur.slice(0,1500));cur=cur.slice(1500)}}if(cur.trim())o.push(cur.trim());return o}
-// CORRECTION 3 : DOCUMENTS ILLIMITÉS - ON NE PUBLIE QUE 3 EXTRAITS PAR COURS
-function ajouterDoc(titre,texte){let c=chunk(texte);if(!c.length)return 0;let cPublic=c.slice(0,3);data.docs.push({title:titre,chunks:c,chunksPublic:cPublic});try{localStorage.setItem("jd_docs",JSON.stringify(data.docs))}catch(e){}majDocs();return c.length}
-function majDocs(){try{let n=data.docs.length, ex=data.docs.reduce((a,d)=>a+d.chunks.length,0);let nb=document.getElementById("nbDocs");if(nb)nb.textContent=n;let s=document.getElementById("statDocs");if(s)s.textContent=n+" document(s), "+ex+" extrait(s).";let l=document.getElementById("listeDocs");if(l)l.innerHTML=data.docs.length?data.docs.map(d=>"<div class='tag'><b>"+esc(d.title)+"</b> ("+d.chunks.length+" extraits)</div>").join(""):"<div class='empty'><b>Aucun document pour le moment</b>Ton Fondateur va publier des cours.</div>";let lf=document.getElementById("listeDocsFond");if(lf)lf.innerHTML=data.docs.map(d=>"<div class='tag'><b>"+esc(d.title)+"</b> ("+d.chunks.length+")</div>").join("")||"Aucun document."}catch(e){}}
-function majEpreuves(){try{let nb=document.getElementById("nbEp");if(nb)nb.textContent=data.epreuves.length;let lf=document.getElementById("listeEpFond");if(lf)lf.innerHTML=data.epreuves.map((e,i)=>"<div class='tag'><b>"+esc(e.titre)+"</b> - "+esc(e.classe)+" "+(e.fileUrl?"☁️ Illimité":"")+" <button class='b s' onclick='suppEp("+i+")'>Retirer</button></div>").join("")||"Aucune épreuve."}catch(e){}}
-function showEpreuves(){try{let q=norm(document.getElementById("rechEp")?.value||""), f=document.getElementById("filtreClasse")?.value||"Toutes";let list=data.epreuves.filter(e=>{let okC=f==="Toutes"||e.classe===f||e.classe==="Toutes classes";let okQ=!q||norm(e.titre+" "+e.classe+" "+(e.texte||"")).includes(q);return okC&&okQ});let l=document.getElementById("listeEpreuves");if(!l)return;if(!list.length){l.innerHTML="<div class='empty'><b>Aucune épreuve pour le moment</b>Ton Fondateur va publier. Reviens bientôt.</div>";return}l.innerHTML=list.map(e=>{let idx=data.epreuves.indexOf(e);return "<div class='tag'><b>"+esc(e.titre)+"</b><br>Classe : "+esc(e.classe)+" • "+esc(e.date)+"<br>"+esc((e.texte||"").slice(0,120))+"<br><button class='b' onclick='telechargerEp("+idx+")'>⬇️ Télécharger le vrai fichier</button></div>"}).join("")}catch(e){}}
-function suppEp(i){data.epreuves.splice(i,1);try{localStorage.setItem("jd_ep",JSON.stringify(data.epreuves))}catch(e){}majEpreuves();showEpreuves()}
-function telechargerEp(i){let e=data.epreuves[i];if(!e)return;if(e.fileUrl){window.open(e.fileUrl,"_blank");return}if(e.dataUrl){let a=document.createElement("a");a.href=e.dataUrl;a.download=e.fichier||(e.titre.replace(/[^a-z0-9]/gi,"_")+".pdf");a.click();return}let blob=new Blob(["JD SEM MATHS IA - "+e.titre+"\nClasse : "+e.classe+"\nDate : "+e.date+"\n\n"+(e.texte||"")],{type:"text/plain"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=e.titre.replace(/[^a-z0-9]/gi,"_")+".txt";a.click()}
-try{let d=JSON.parse(localStorage.getItem("jd_docs")||"null");if(d)data.docs=d}catch(e){}
-try{let e=JSON.parse(localStorage.getItem("jd_ep")||"null");if(e)data.epreuves=e}catch(e){}
-try{let ph=localStorage.getItem("jd_photo");if(ph){data.photo=ph;afficherPhoto(ph)}}catch(e){}
-try{let cl=JSON.parse(localStorage.getItem("jd_cloud")||"null");if(cl){let a=document.getElementById("cloudName");if(a)a.value=cl.c;let b=document.getElementById("cloudPreset");if(b)b.value=cl.p}}catch(e){}
-majDocs();majEpreuves();
-function comprendre(q){let nq=norm(q), mots=nq.split(" ").filter(w=>w.length>2);let best=null, bestScore=0;for(let c of CONCEPTS){let cm=norm(c.mots).split(" ");let sc=mots.filter(w=>cm.includes(w)||cm.some(k=>k.startsWith(w.slice(0,4))||w.startsWith(k.slice(0,4)))).length;if(sc>bestScore){bestScore=sc;best={rep:c.rep,titre:c.titre}}}for(let d of data.docs)for(let ch of d.chunks){let nc=norm(d.title+" "+ch);let sc=mots.filter(w=>nc.includes(w)).length;if(sc>bestScore){bestScore=sc;best={rep:"["+d.title+"] "+ch,titre:d.title}}}if(bestScore>=1)return best;return null}
-function reponseGenerique(q){let n=norm(q);if(n.includes("explique")||n.includes("c est quoi")||n.includes("propriete")||n.includes("theoreme")||n.includes("defin"))return "Bonne question, mon cœur. Voilà comment on fait, pas à pas :\n1. Lis bien l'énoncé, repère ce qu'on te demande.\n2. Écris la formule du cours.\n3. Remplace par les nombres.\n4. Calcule pas à pas, vérifie.\n5. Écris ta réponse avec l'unité.\nExemple du Bénin : si tu achètes 3 mangues à 500 FCFA, tu paies 3 x 500 = 1500 FCFA.\nDis-moi ton exercice exact, avec les nombres, je te le corrige pas à pas. Tu as compris, mon cœur ?";return "Merci mon cœur, j'ai bien noté ta question : '"+q+"'.\nVoilà ma méthode : 1. Je cherche dans mes concepts et mes documents. 2. Si je trouve, je t'explique pas à pas, avec un exemple du Bénin. 3. Si c'est un calcul, je le vérifie.\nDis-moi ton exercice exact, avec les nombres, et ta classe (CI, Collège, Lycée), je te réponds pas à pas. Tu as compris, mon cœur ?"}
-function systemP(ref){return "Tu es JD SEM MATHS IA, créée par Jean De Dieu Semassa HOUNWANOU, Abomey-Calavi, Bénin. Professeur de maths, bienveillant, qui DISCERNE. Niveau : "+LV[level].p+". Réponds à TOUTES les questions, français simple. DISCERNE : 1. Intention. 2. Vrai ou faux ? Si faux, corrige doucement. Explique pas à pas, exemple du Bénin, prix en FCFA. Maths en texte simple (x^2, sqrt(x), a/b). Ne refuse jamais. "+(data.extra?"Consigne fondateur : "+data.extra+" ":"")+(ref?"\nDocuments (priorité) :\n"+ref:"")}
-async function askIA(q,ref){for(let essai=0;essai<2;essai++){try{let r=await fetch(AI,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({model:"openai",messages:[{role:"system",content:systemP(ref)},{role:"user",content:q}]})});if(r.ok){let j=await r.json();let t=j.choices?.[0]?.message?.content;if(t&&t.length>20)return t}}catch(e){}try{let r=await fetch("https://text.pollinations.ai/"+encodeURIComponent("Tu es prof de maths au Bénin, créée par Jean De Dieu Semassa HOUNWANOU. Réponds simplement, pas à pas, exemple du Bénin, 5 à 8 phrases. Question : "+q));if(r.ok){let t=await r.text();if(t&&t.length>20)return t.trim().slice(0,3500)}}catch(e){}}return null}
-let chat=[]; try{chat=JSON.parse(localStorage.getItem("jd_chat")||"[]")}catch(e){}
-function heure(){return new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
-function showChat(){try{let b=document.getElementById("chat");if(!b)return;b.innerHTML="";if(!chat.length)b.innerHTML="<div class='m ia'>Bonjour mon cœur ! 😊 Je suis JD SEM MATHS IA, créée par Jean De Dieu Semassa HOUNWANOU.<br>Écris comme tu veux, je comprends l'idée.<br><small>"+heure()+" ✓✓</small></div>";chat.forEach(m=>{let d=document.createElement("div");d.className="m "+(m.role==="moi"?"me":"ia");d.textContent=m.texte;let s=document.createElement("small");s.textContent=m.heure+" ✓✓";d.appendChild(s);b.appendChild(d)});b.scrollTop=b.scrollHeight}catch(e){}}
-function addMsg(r,t){chat.push({role:r,texte:t,heure:heure()});if(chat.length>200)chat=chat.slice(-200);try{localStorage.setItem("jd_chat",JSON.stringify(chat))}catch(e){}showChat()}
-function showTyping(){let b=document.getElementById("chat");if(!b)return;let d=document.createElement("div");d.className="typing";d.id="typing";d.innerHTML="<i></i><i></i><i></i>";b.appendChild(d);b.scrollTop=b.scrollHeight}
-function hideTyping(){let t=document.getElementById("typing");if(t)t.remove()}
-function effChat(){chat=[];try{localStorage.removeItem("jd_chat")}catch(e){}showChat()}
-function sug(t){document.getElementById("q").value=t;demander()}
-function localCalc(t){let m=t.trim().replace(/^(calcule|calculer|combien font|combien fait)\s+/i,"").replace(/[=?]+$/,"").replace(/×/g,"*").replace(/÷/g,"/").replace(/,/g,".");if(!window.math||!/^[\d\s+\-*/().^%]+$/.test(m)||!/\d/.test(m))return null;try{return m+" = "+math.format(math.evaluate(m),{precision:12})}catch(e){return null}}
-async function demander(){
-  if(!user){let e=document.getElementById("errIns");if(e)e.textContent="Inscription obligatoire, 1 seule fois.";go('p-acc');return}
-  let inp=document.getElementById("q"), q=net(inp.value); if(!q)return;
-  addMsg("moi",q); inp.value=""; let st=document.getElementById("st"); if(st)st.textContent="✍️ Elle écrit...";
-  let ql=q.toLowerCase();
-  if(ql==="bonjour"||ql.startsWith("bonjour")||ql==="salut"){addMsg("ia","Bonjour "+(user.pre||"mon cœur")+" ! 😊 Comment tu vas ?");if(st)st.textContent="🟢 en ligne";return}
-  if(ql.includes("qui t")&&ql.includes("cre")){addMsg("ia","Je suis JD SEM MATHS IA. Créée par Jean De Dieu Semassa HOUNWANOU, à Abomey-Calavi, Bénin.");if(st)st.textContent="🟢 en ligne";return}
-  let comp=comprendre(q); if(comp){addMsg("ia",comp.rep);window.dernier=comp.rep;saveHist(q,comp.rep);if(st)st.textContent="🟢 en ligne";return}
-  let calc=localCalc(q); if(calc){addMsg("ia","🧮 "+calc);window.dernier=calc;if(st)st.textContent="🟢 en ligne";return}
-  showTyping();
-  let rep=await askIA(q, comp?comp.rep:""); hideTyping();
-  if(rep){addMsg("ia",rep);window.dernier=rep;saveHist(q,rep);if(st)st.textContent="🟢 en ligne";return}
-  let gen=reponseGenerique(q); addMsg("ia",gen); window.dernier=gen; saveHist(q,gen); if(st)st.textContent="🟢 en ligne";
+function lire(k,d){try{let x=JSON.parse(localStorage.getItem(k));return x??d}catch(e){return d}}
+let warned=false;
+function stocker(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){if(!warned){warned=true;alert("Mémoire de l'appareil pleine : certaines données ne sont pas enregistrées.")}return false}}
+let level=lire("jd_level","col"),unlocked=false,user=lire("jd_user",null),inscrits=lire("jd_ins",[]),chat=[],hist=[];
+let data={docs:lire("jd_docs",[]),epreuves:lire("jd_ep",[]),photo:localStorage.getItem("jd_photo")||"",fond:localStorage.getItem("jd_fond")||"",extra:""};
+const ck=k=>"jd_"+k+"_"+(user?user.num:"x");
+const enc=new TextEncoder(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const esc=t=>{let d=document.createElement("div");d.textContent=String(t??"");return d.innerHTML};
+const net=t=>String(t||"").trim(),setSt=t=>{$("stt").textContent=t};
+const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const normNum=s=>String(s||"").replace(/[^\d+]/g,"");
+function oeil(id,b){let i=$(id);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"👁️":"🙈"}
+async function kdf(t,salt,it){
+ if(!window.crypto||!crypto.subtle)throw new Error("Cette page doit être ouverte en HTTPS.");
+ let k=await crypto.subtle.importKey("raw",enc.encode(t),"PBKDF2",false,["deriveBits"]);
+ return hex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:enc.encode(salt),iterations:it},k,256));
 }
-try{document.getElementById("q").addEventListener("keypress",e=>{if(e.key==="Enter")demander()})}catch(e){}
-function calculer(){let c=net(document.getElementById("calc").value); if(!c){document.getElementById("errCal").textContent="Écris un calcul.";return}document.getElementById("errCal").textContent="";let r=localCalc("Calcule "+c); document.getElementById("resCal").textContent=r||"Vérifie ton calcul."}
-function ecouter(){try{let R=window.SpeechRecognition||window.webkitSpeechRecognition;let x=new R();x.lang="fr-FR";x.onresult=e=>{document.getElementById("q").value=net(e.results[0][0].transcript);demander()};x.start()}catch(e){}}
-function parler(){let v=new SpeechSynthesisUtterance(window.dernier||"Pose d'abord une question.");v.lang="fr-FR";speechSynthesis.speak(v)}
-let hist=[]; try{hist=JSON.parse(localStorage.getItem("jd_hist")||"[]")}catch(e){}
-function saveHist(t,d){hist.unshift({t,d,date:new Date().toLocaleString('fr-FR')});if(hist.length>200)hist=hist.slice(0,200);try{localStorage.setItem("jd_hist",JSON.stringify(hist))}catch(e){}}
-function showHist(){let e=document.getElementById("listeHist");if(!e)return;e.innerHTML=hist.length?hist.map(a=>"<div class='tag'><b>"+esc(a.t)+"</b><br>"+esc(a.d.slice(0,120))+"<br><small>"+esc(a.date)+"</small></div>").join(""):"<div class='empty'><b>Aucun historique pour le moment</b>Pose ta première question dans ton espace.</div>"}
-function effHist(){hist=[];try{localStorage.removeItem("jd_hist")}catch(e){}showHist()}
-function showConcepts(){let e=document.getElementById("listeConcepts");if(e)e.innerHTML=CONCEPTS.map(c=>"<div class='tag'><b>"+esc(c.titre)+"</b><br><button class='b s' onclick=\"sug('Explique "+esc(c.titre)+"');go('p-ia')\">Demander</button></div>").join("")}
-function showDocs(){majDocs()}
-function codeExiste(){try{return !!localStorage.getItem("jd_fond")||!!data.fondPartage}catch(e){return false}}
-// CORRECTION 2 : ATTENDRE data.json POUR LE CODE PARTAGÉ
-async function ouvrirFond(){document.getElementById("fond").classList.add("open");await new Promise(r=>setTimeout(r,500));if(unlocked){document.getElementById("fondLogin").style.display="none";document.getElementById("fondPanel").style.display="block";return}document.getElementById("fondLogin").style.display="block";document.getElementById("fondPanel").style.display="none";if(!codeExiste()){document.getElementById("blocC").style.display="block";document.getElementById("blocE").style.display="none"}else{document.getElementById("blocC").style.display="none";document.getElementById("blocE").style.display="block";let ip=document.getElementById("infoPartage");if(ip&&data.fondPartage)ip.textContent="Code partagé déjà publié. Utilise-le sur ce téléphone."}}
-function fermerFond(){unlocked=false;tent=0;document.getElementById("fond").classList.remove("open")}
-async function creerCode(){let a=document.getElementById("c1").value,b=document.getElementById("c2").value;if(!a||a.length<6){document.getElementById("msgC").textContent="Code : 6 caractères minimum.";return}if(a!==b){document.getElementById("msgC").textContent="Les 2 codes ne sont pas les mêmes.";return}try{localStorage.setItem("jd_fond",await hashF(a))}catch(e){}document.getElementById("c1").value="";document.getElementById("c2").value="";document.getElementById("msgC").textContent="";document.getElementById("blocC").style.display="none";document.getElementById("blocE").style.display="block";document.getElementById("msgF").textContent="Code créé. Entre ton code."}
-async function entrerFond(){let c=document.getElementById("passF").value;if(!c||c.length<6){document.getElementById("msgF").textContent="Code : 6 caractères minimum.";return}if(tent>=3){document.getElementById("msgF").textContent="Verrouillé. Recharge la page.";return}let h="";try{h=await hashF(c)}catch(e){}let local="";try{local=localStorage.getItem("jd_fond")||""}catch(e){}if(h===local||h===data.fondPartage){unlocked=true;tent=0;try{if(h===data.fondPartage&&h!==local)localStorage.setItem("jd_fond",h)}catch(e){}document.getElementById("passF").value="";document.getElementById("msgF").textContent="";document.getElementById("fondLogin").style.display="none";document.getElementById("fondPanel").style.display="block";majDocs();majEpreuves()}else{tent++;document.getElementById("msgF").textContent="Code incorrect."}}
-// CORRECTION 5 : PORTAIL SECRET - 1 SEULE OUVERTURE
-let portailOuvert=false;
-function ouvrirPortail(){if(portailOuvert)return;portailOuvert=true;ouvrirFond();setTimeout(()=>{portailOuvert=false},1000)}
-try{let lg=document.getElementById("logo");if(lg){lg.ondblclick=ouvrirPortail;let timer=null;lg.addEventListener("touchstart",function(){timer=setTimeout(ouvrirPortail,600)});lg.addEventListener("touchend",function(){if(timer)clearTimeout(timer)});lg.onclick=function(){}}}catch(e){}
-function ajouterTexte(){let t=net(document.getElementById("titreDoc").value),x=net(document.getElementById("texteDoc").value);if(!t||!x)return;document.getElementById("msgLec").textContent="Appris : "+ajouterDoc(t,x)+" extraits.";document.getElementById("titreDoc").value="";document.getElementById("texteDoc").value=""}
-async function lireUn(f){let txt="";if(f.name.toLowerCase().endsWith(".pdf")){let buf=await f.arrayBuffer();let pdf=await pdfjsLib.getDocument({data:[STRIPPED] i=1;i<=pdf.numPages;i++){let p=await pdf.getPage(i);let c=await p.getTextContent();let tp=c.items.map(it=>it.str).join(" ").trim();if(tp.length>20)txt+=tp+"\n";else{try{let vp=p.getViewport({scale:2});let cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;await p.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;let blob=await new Promise(r=>cv.toBlob(r,"image/png"));if(blob){let o=await Tesseract.recognize(blob,"fra+eng");txt+=net(o.data.text)+"\n"}}catch(e){}}}}else txt=await f.text();return txt.trim()}
-async function lireFichiers(){let fs=document.getElementById("fichiers").files;if(!fs.length)return;document.getElementById("msgLec").textContent="Je lis "+fs.length+" fichiers...";let lus=0;for(let f of fs){try{let t=await lireUn(f);if(t.length<20)continue;ajouterDoc(f.name.replace(/\.\w+$/,""),t);lus++;document.getElementById("msgLec").textContent="Lu : "+lus+"/"+fs.length}catch(e){}}document.getElementById("msgLec").textContent="✅ J'ai lu "+lus+" fichier(s)."}
-function ajouterConcept(){let n=net(document.getElementById("nvNom").value),m=net(document.getElementById("nvMots").value),r=net(document.getElementById("nvRep").value);if(!n||!m||!r)return;CONCEPTS.push({id:n.toLowerCase(),mots:m,titre:n,rep:r});try{localStorage.setItem("jd_concepts",JSON.stringify(CONCEPTS))}catch(e){}document.getElementById("nvNom").value="";document.getElementById("nvMots").value="";document.getElementById("nvRep").value=""}
-function fileToDataUrl(f){return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}
-async function publierEpreuve(){
-  let titre=net(document.getElementById("epTitre").value), classe=document.getElementById("epClasse").value, texte=net(document.getElementById("epTexte").value), f=document.getElementById("epFichier").files[0];
-  if(!titre){document.getElementById("msgEp").textContent="Mets un titre.";return}document.getElementById("msgEp").textContent="";
-  // CORRECTION 4 : VÉRITÉ VOLUME - 100 Mo MAX
-  if(f && f.size > 100*1024*1024){document.getElementById("msgEp").textContent="Fichier >100 Mo. Cloudinary gratuit refuse. Compresse ou coupe en 2 parties.";return}
-  let contenuFichier="", fileUrl="", dataUrl="";
-  if(f){
+const hashF=c=>kdf(c,"jd-sem-fondateur-v7",150000);
+async function shaOld(t){return hex(await crypto.subtle.digest("SHA-256",enc.encode(t)))}
+const libs={};let IDX=null;
+function loadScript(u){return libs[u]||(libs[u]=new Promise((ok,ko)=>{let s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=()=>{delete libs[u];ko(new Error("Bibliothèque indisponible (connexion ?)"))};document.head.appendChild(s)}))}
+function ft(u,o,ms){let c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
+
+function go(id){
+ if(!["p-acc","p-log"].includes(id)&&!user){id="p-acc";$("errIns").textContent="Inscription obligatoire."}
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("on"));
+ $(id)?.classList.add("on");$("drawer").classList.remove("open");
+ if(id==="p-hist")showHist();if(id==="p-docs")majDocs();if(id==="p-concepts")showConcepts();if(id==="p-epreuves")showEpreuves();if(id==="p-ia")showChat();
+}
+function renderLv(){let b=$("lv");b.innerHTML="";for(let k in LV){let x=document.createElement("button");x.textContent=LV[k].n;if(k===level)x.className="on";x.onclick=()=>{level=k;localStorage.setItem("jd_level",JSON.stringify(k));renderLv()};b.appendChild(x)}}
+renderLv();
+function afficherPhoto(u){
+ let ok=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u||"");
+ ["logo","splashLogo","avatarEspace","phPrev"].forEach(id=>{let e=$(id);if(!e)return;
+  if(ok){e.style.backgroundImage='url("'+u+'")';e.textContent=""}else{e.style.backgroundImage="";if(id==="logo"||id==="splashLogo")e.textContent="√"}});
+}
+afficherPhoto(data.photo);
+let dirty=localStorage.getItem("jd_dirty")==="1";
+function setDirty(v){dirty=v;localStorage.setItem("jd_dirty",v?"1":"0")}
+
+function majDocs(){IDX=null;
+ let n=data.docs.length,ex=data.docs.reduce((a,d)=>a+(d.chunks?.length||0),0);
+ $("nbDocs").textContent=n;$("statDocs").textContent=n+" document(s), "+ex+" extrait(s).";
+ let h=n?data.docs.map(d=>"<div class='tag'><b>"+esc(d.title)+"</b> ("+(d.chunks?.length||0)+" extraits)</div>").join(""):"<div class='empty'><b>Aucun document</b>Le Fondateur pourra ajouter des cours.</div>";
+ $("listeDocs").innerHTML=h;$("listeDocsFond").innerHTML=n?h:"Aucun document.";
+}
+function majEpreuves(){
+ $("nbEp").textContent=data.epreuves.length;
+ $("listeEpFond").innerHTML=data.epreuves.map((e,i)=>"<div class='tag'><b>"+esc(e.titre)+"</b> - "+esc(e.classe)+" <button class='b s' onclick='suppEp("+i+")'>Retirer</button></div>").join("")||"Aucune épreuve.";
+}
+function chunk(t){
+ let o=[],cur="";
+ for(let p of String(t).split(/\n\s*\n/)){if((cur+p).length>1200&&cur){o.push(cur.trim());cur=""}cur+=p+"\n\n";while(cur.length>1600){o.push(cur.slice(0,1500));cur=cur.slice(1500)}}
+ if(cur.trim())o.push(cur.trim());return o;
+}
+function ajouterDoc(titre,texte){
+ let c=chunk(texte);if(!c.length)return 0;
+ let old=data.docs.slice(),i=data.docs.findIndex(d=>d.title===titre);
+ if(i>=0)data.docs[i]={title:titre,chunks:c};else data.docs.push({title:titre,chunks:c});
+ if(!stocker("jd_docs",data.docs)){data.docs=old;return 0}
+ setDirty(true);majDocs();return c.length;
+}
+
+let CONCEPTS=[
+{id:"pythagore",mots:"pythagore propriété théorème hypoténuse triangle rectangle",titre:"Pythagore",rep:"THÉORÈME DE PYTHAGORE\nDans un triangle rectangle, le carré de l'hypoténuse est égal à la somme des carrés des deux autres côtés.\nFormule : c² = a² + b².\nExemple : si les côtés de l'angle droit mesurent 3 m et 4 m, alors c² = 9 + 16 = 25. Donc c = 5 m.\nMéthode : vérifier que le triangle est rectangle, repérer l'hypoténuse, écrire la formule, remplacer les valeurs et calculer."},
+{id:"thales",mots:"thales proportion parallèles triangle droite",titre:"Thalès",rep:"THÉORÈME DE THALÈS\nLorsque deux droites parallèles coupent deux droites sécantes, les longueurs des segments correspondants sont proportionnelles.\nOn utilise les rapports de longueurs pour calculer une longueur inconnue. Il faut identifier les droites parallèles et respecter l'ordre des points."},
+{id:"fraction",mots:"fraction fractions numérateur dénominateur moitié quart",titre:"Fractions",rep:"FRACTIONS\nUne fraction représente une ou plusieurs parts d'un tout.\nLe numérateur est en haut et le dénominateur en bas.\nPour additionner des fractions de même dénominateur, on additionne les numérateurs et on conserve le dénominateur.\nExemple : 1/4 + 2/4 = 3/4."},
+{id:"equation",mots:"équation équations x résoudre inconnue",titre:"Équations",rep:"ÉQUATIONS\nExemple : 3x + 5 = 20.\nOn soustrait 5 des deux côtés : 3x = 15.\nOn divise par 3 : x = 5.\nVérification : 3 × 5 + 5 = 20."},
+{id:"fonction",mots:"fonction fonctions dérivée courbe image",titre:"Fonctions et dérivées",rep:"FONCTIONS\nUne fonction associe à un nombre x un autre nombre noté f(x).\nExemple : f(x)=x². Pour x=3, f(3)=9.\nDÉRIVÉE\nLa dérivée permet d'étudier le taux de variation instantané et la pente de la tangente à une courbe."},
+{id:"aire",mots:"aire surface rectangle carré triangle cercle périmètre",titre:"Aires",rep:"AIRES\nRectangle : longueur × largeur.\nCarré : côté × côté.\nTriangle : (base × hauteur) / 2.\nDisque : π × rayon².\nToujours préciser l'unité d'aire, par exemple m² ou cm²."},
+{id:"pourcentage",mots:"pourcentage pourcent réduction augmentation prix",titre:"Pourcentages",rep:"POURCENTAGES\nPour calculer p % d'une quantité Q, on utilise p × Q / 100.\nExemple : 10 % de 5 000 FCFA = 500 FCFA."}
+];
+let anc=lire("jd_concepts",null);if(Array.isArray(anc)&&anc.length)CONCEPTS=anc;
+
+const STOP=new Set("le la les un une des de du et en est que qui quoi dans pour par sur avec ce cet cette ces au aux ou mais donc comment quel quelle quels quelles je tu il elle nous vous ils me te se mon ma mes ton ta tes son sa ses pas ne explique expliquer moi peux peut dis donne montre cest sont etre fait faire svp stp veux voudrais besoin aide aider".split(" "));
+const SYN={racine:"sqrt radical",carre:"puissance",cube:"puissance",produit:"multiplication",somme:"addition",difference:"soustraction",quotient:"division",probleme:"exercice",resoudre:"equation",derivee:"derive fonction",hypotenuse:"pythagore",parallele:"thales",pourcent:"pourcentage",reduction:"pourcentage",perimetre:"aire",surface:"aire",demi:"fraction",moitie:"fraction"};
+const stem=w=>w.length>4?w.replace(/(ements?|ations?|ables?|iques?|euses?|eurs?|ions?|ant|ent|es|s|x|e)$/,""):w;
+const mots=q=>norm(q).split(" ").filter(w=>w.length>1&&!STOP.has(w));
+function lev(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+function build(){
+ let it=[],df={},tot=0;
+ CONCEPTS.forEach(c=>it.push({t:c.titre,x:c.rep,c:1,k:c.mots}));
+ data.docs.forEach(d=>(d.chunks||[]).forEach(x=>it.push({t:d.title,x})));
+ it.forEach(i=>{let tf={},n=0;mots(i.t+" "+(i.k||"")+" "+i.x).map(stem).forEach(w=>{tf[w]=(tf[w]||0)+1;n++});i.tf=tf;i.len=n;tot+=n;for(let w in tf)df[w]=(df[w]||0)+1});
+ IDX={it,df,avg:tot/(it.length||1)};
+}
+function cherche(q){
+ if(!IDX)build();
+ let qt=[...new Set(mots(q).flatMap(w=>[w,...(SYN[w]||"").split(" ").filter(Boolean)]).map(stem).map(w=>{if(IDX.df[w]||w.length<5)return w;for(let k in IDX.df)if(Math.abs(k.length-w.length)<=1&&lev(k,w)<=1)return k;return w}))];
+ let N=IDX.it.length;
+ return IDX.it.map(i=>{let s=0;for(let w of qt){let f=i.tf[w]||0;if(!f)continue;let d=IDX.df[w];s+=Math.log(1+(N-d+.5)/(d+.5))*f*2.2/(f+1.2*(.25+.75*i.len/IDX.avg))}return{i,s}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,6);
+}
+function contexte(q,ctx){
+ let pq=ctx.filter(m=>m.role==="user").slice(-1)[0],qq=q.split(/\s+/).length<6&&pq?pq.content+" "+q:q;
+ let r=cherche(qq),top=r[0]?r[0].s:0,k=r.filter(x=>x.s>=top*.5&&x.s>=1.2).slice(0,3),c=k.find(x=>x.i.c);
+ return{ref:k.map(x=>"[Source : "+x.i.t+"]\n"+x.i.x.slice(0,1400)).join("\n---\n"),c:c?{rep:c.i.x}:null,src:[...new Set(k.filter(x=>!x.i.c).map(x=>x.i.t))]};
+}
+function frCalc(m){
+ return m.replace(/racine carr[ée]e? de\s*(\d+(?:[.,]\d+)?)/gi,"sqrt($1)").replace(/\bau carr[ée]\b/gi,"^2").replace(/\bau cube\b/gi,"^3").replace(/\bà la puissance\b|\bpuissance\b/gi,"^").replace(/multipli[ée]e? par|\bfois\b/gi,"*").replace(/divis[ée]e? par/gi,"/").replace(/\bplus\b/gi,"+").replace(/\bmoins\b/gi,"-").replace(/(\d)\s*x\s*(\d)/gi,"$1*$2");
+}
+async function renderMaths(b){
+ if(!/\$|\\\(|\\\[/.test(b.textContent))return;
+ try{await loadScript(LIB.kt);await loadScript(LIB.kta);b.querySelectorAll(".ia").forEach(e=>renderMathInElement(e,{delimiters:[{left:"$$",right:"$$",display:true},{left:"\\[",right:"\\]",display:true},{left:"\\(",right:"\\)",display:false},{left:"$",right:"$",display:false}],throwOnError:false}))}catch(e){}
+}
+function systemP(ref){
+ return "Tu es JD SEM MATHS IA, un assistant pédagogique créé par Jean De Dieu Semassa HOUNWANOU au Bénin. Niveau demandé : "+LV[level].p+". Écris dans un français correct (orthographe, accents, accords) et simple. Comprends les fautes de frappe, le langage SMS, les abréviations et les expressions courantes au Bénin ; reformule mentalement la question avant de répondre et, si elle est vraiment ambiguë, pose une seule question de clarification. Réponds en français clair et adapté à l'élève. Explique les notions étape par étape, définis les symboles, donne des exemples, vérifie les calculs et signale honnêtement les incertitudes. Quand des extraits de documents sont fournis, appuie-toi dessus en priorité, cite le titre du document utilisé, et si les extraits ne répondent pas à la question, dis-le avant de répondre avec tes connaissances. Ne prétends pas avoir lu un document qui n'est pas fourni. Écris les formules en LaTeX entre $...$. Pour un exercice, présente les données, la méthode, les calculs et la conclusion. "+(data.extra?"Consigne complémentaire : "+data.extra:"")+(ref?"\nDOCUMENTS ET CONCEPTS DE RÉFÉRENCE :\n"+ref:"");
+}
+async function askIA(q,ref,ctx){
+ try{
+  let msgs=[{role:"system",content:systemP(ref)},...ctx,{role:"user",content:q}];
+  let r=await ft(AI,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({model:"openai",messages:msgs})},25000);
+  if(r.ok){let j=await r.json(),t=j.choices?.[0]?.message?.content;if(t&&t.length>5)return t}
+ }catch(e){console.warn(e)}
+ try{
+  let r=await ft("https://text.pollinations.ai/"+encodeURIComponent((systemP(ref)+"\nQuestion de l'élève : "+q).slice(0,3000)),{},25000);
+  if(r.ok){let t=(await r.text()).trim();if(t.length>5)return t}
+ }catch(e){console.warn(e)}
+ return null;
+}
+async function localCalc(t){
+ let m=t.trim().replace(/^(calcule|calculer|combien font|combien fait)\s+/i,"").replace(/[=?]+$/,"").replace(/×/g,"*").replace(/÷/g,"/");
+ m=frCalc(m);let rest=m.replace(/\b(sqrt|abs|sin|cos|tan|log|exp|pi|round|floor|ceil)\b/gi,"");
+ if(!m||!/^[\d\s+\-*\/().^%,]+$/.test(rest)||!/\d|pi/i.test(m))return null;
+ if(!/[+\-*\/^%]|[a-z]/i.test(m.replace(/^\s*-/,"")))return null;
+ if(!/[a-z]/i.test(m))m=m.replace(/,/g,".");
+ try{await loadScript(LIB.math);let r=math.evaluate(m);if(typeof r==="function"||r===undefined)return null;return m+" = "+math.format(r,{precision:12})}catch(e){return null}
+}
+const heure=()=>new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+function showChat(){
+ let b=$("chat");b.innerHTML="";
+ if(!chat.length)b.innerHTML="<div class='m ia'>Bonjour ! Je suis JD SEM MATHS IA, créée par Jean De Dieu Semassa HOUNWANOU. Pose-moi une question de mathématiques.</div>";
+ chat.forEach(m=>{let d=document.createElement("div");d.className="m "+(m.role==="moi"?"me":"ia");d.textContent=m.texte;let s=document.createElement("small");s.textContent=m.heure||"";d.appendChild(s);b.appendChild(d)});renderMaths(b);
+ b.scrollTop=b.scrollHeight;
+}
+function addMsg(role,texte){chat.push({role,texte,heure:heure()});if(chat.length>200)chat=chat.slice(-200);stocker(ck("chat"),chat);showChat()}
+function showTyping(){let b=$("chat"),d=document.createElement("div");d.className="typing";d.id="typing";d.innerHTML="<i></i><i></i><i></i>";b.appendChild(d);b.scrollTop=b.scrollHeight}
+const hideTyping=()=>$("typing")?.remove();
+function effChat(){chat=[];localStorage.removeItem(ck("chat"));showChat()}
+function sug(t){$("q").value=t;demander()}
+let busy=false;
+async function demander(){
+ if(!user){go("p-acc");return}
+ if(busy)return;
+ let inp=$("q"),q=net(inp.value);if(!q)return;
+ busy=true;inp.value="";
+ let ctx=chat.slice(-6).map(m=>({role:m.role==="moi"?"user":"assistant",content:m.texte.slice(0,1200)}));
+ addMsg("moi",q);setSt("✍️ Réflexion...");
+ try{
+  let ql=norm(q);
+  if(["bonjour","salut","bonsoir"].includes(ql)){addMsg("ia","Bonjour "+(user.pre||"")+" ! Que souhaites-tu apprendre aujourd'hui ?");return}
+  if(ql.includes("qui t")&&ql.includes("cre")){addMsg("ia","Je suis JD SEM MATHS IA, créée par Jean De Dieu Semassa HOUNWANOU au Bénin.");return}
+  let calc=await localCalc(q);
+  if(calc){addMsg("ia","🧮 "+calc);window.dernier=calc;saveHist(q,calc);return}
+  let cp=contexte(q,ctx),ref=cp.ref;
+  showTyping();
+  let rep=await askIA(q,ref,ctx);
+  hideTyping();
+  if(!rep&&cp.c)rep=cp.c.rep+"\n\n(Réponse hors ligne : le service d'IA est indisponible.)";
+  if(!rep)rep="Je n'ai pas réussi à joindre le service d'intelligence artificielle. Vérifie ta connexion Internet et réessaie.";
+  if(cp.src.length)rep+="\n\n📚 Sources : "+cp.src.join(", ");addMsg("ia",rep);window.dernier=rep;saveHist(q,rep);
+ }finally{hideTyping();busy=false;setSt("🟢 en ligne")}
+}
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter")demander()});
+async function calculer(){
+ let c=net($("calc").value);
+ if(!c){$("errCal").textContent="Écris un calcul.";return}
+ $("errCal").textContent="";$("resCal").textContent="…";
+ let r=await localCalc("Calcule "+c);
+ $("resCal").textContent=r||"Expression non reconnue. Vérifie ton calcul.";
+}
+function ecouter(){
+ try{
+  let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R){alert("La reconnaissance vocale n'est pas disponible dans ce navigateur.");return}
+  let x=new R();x.lang="fr-FR";x.onresult=e=>{$("q").value=e.results[0][0].transcript;demander()};x.onerror=()=>setSt("Micro indisponible");x.start();
+ }catch(e){alert("Impossible de démarrer le microphone.")}
+}
+function parler(){
+ if(!("speechSynthesis" in window)){alert("Lecture vocale indisponible.");return}
+ speechSynthesis.cancel();let v=new SpeechSynthesisUtterance(window.dernier||"Pose d'abord une question.");v.lang="fr-FR";speechSynthesis.speak(v);
+}
+function saveHist(t,d){hist.unshift({t,d,date:new Date().toLocaleString("fr-FR")});if(hist.length>200)hist=hist.slice(0,200);stocker(ck("hist"),hist)}
+function showHist(){$("listeHist").innerHTML=hist.length?hist.map(a=>"<div class='tag'><b>"+esc(a.t)+"</b><br>"+esc(a.d.slice(0,180))+"<br><small>"+esc(a.date)+"</small></div>").join(""):"<div class='empty'>Aucun historique.</div>"}
+function effHist(){hist=[];localStorage.removeItem(ck("hist"));showHist()}
+function showConcepts(){IDX=null;$("listeConcepts").innerHTML=CONCEPTS.map((c,i)=>"<div class='tag'><b>"+esc(c.titre)+"</b><br><button class='b s' onclick='demanderConcept("+i+")'>Demander une explication</button></div>").join("")}
+function demanderConcept(i){let c=CONCEPTS[i];if(!c)return;go("p-ia");$("q").value="Explique le concept : "+c.titre;demander()}
+function showEpreuves(){
+ let q=norm($("rechEp").value),f=$("filtreClasse").value;
+ let list=data.epreuves.filter(e=>(f==="Toutes"||e.classe===f||e.classe==="Toutes classes")&&(!q||norm(e.titre+" "+e.classe+" "+(e.texte||"")).includes(q)));
+ let l=$("listeEpreuves");
+ if(!list.length){l.innerHTML="<div class='empty'><b>Aucune épreuve</b>Reviens plus tard.</div>";return}
+ l.innerHTML=list.map(e=>{let i=data.epreuves.indexOf(e);return "<div class='tag'><b>"+esc(e.titre)+"</b><br>Classe : "+esc(e.classe)+" • "+esc(e.date||"")+(e.texte?"<br>"+esc(e.texte.slice(0,150)):"")+"<br><button class='b' onclick='telechargerEp("+i+")'>⬇️ Télécharger / ouvrir</button></div>"}).join("");
+}
+function suppEp(i){if(!confirm("Retirer cette épreuve ?"))return;data.epreuves.splice(i,1);stocker("jd_ep",data.epreuves);setDirty(true);majEpreuves();showEpreuves()}
+function telechargerEp(i){
+ let e=data.epreuves[i];if(!e)return;
+ if(e.fileUrl&&/^https:\/\//i.test(e.fileUrl)){window.open(e.fileUrl,"_blank","noopener");return}
+ if(e.dataUrl&&/^data:/.test(e.dataUrl)){let a=document.createElement("a");a.href=e.dataUrl;a.download=e.fichier||"epreuve";a.click();return}
+ let u=URL.createObjectURL(new Blob(["JD SEM MATHS IA\n"+e.titre+"\n"+e.classe+"\n\n"+(e.texte||"")],{type:"text/plain"})),a=document.createElement("a");
+ a.href=u;a.download=(e.titre||"epreuve").replace(/[^a-z0-9]/gi,"_")+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+
+/* Espace Fondateur */
+function verrou(){return lire("jd_lock",{n:0,until:0})}
+function ouvrirFond(){
+ $("fond").classList.add("open");
+ if(unlocked){$("fondLogin").style.display="none";$("fondPanel").style.display="block";return}
+ $("fondLogin").style.display="block";$("fondPanel").style.display="none";
+ let ex=!!(localStorage.getItem("jd_fond")||data.fond);
+ $("blocC").style.display=ex?"none":"block";$("blocE").style.display=ex?"block":"none";
+}
+function fermerFond(){unlocked=false;$("fond").classList.remove("open")}
+async function creerCode(){
+ let a=$("c1").value,b=$("c2").value;
+ if(a.length<6||a!==b){$("msgC").textContent="Codes identiques, 6 caractères minimum.";return}
+ try{let h=await hashF(a);localStorage.setItem("jd_fond",h);data.fond=h}catch(e){$("msgC").textContent=e.message;return}
+ $("c1").value=$("c2").value="";$("blocC").style.display="none";$("blocE").style.display="block";$("msgF").textContent="Code créé. Entre-le pour continuer.";
+}
+async function entrerFond(){
+ let c=$("passF").value,v=verrou();
+ if(Date.now()<v.until){$("msgF").textContent="Trop de tentatives. Réessaie dans "+Math.ceil((v.until-Date.now())/60000)+" min.";return}
+ if(c.length<6){$("msgF").textContent="Code incorrect.";return}
+ let h;try{h=await hashF(c)}catch(e){$("msgF").textContent=e.message;return}
+ if(h===localStorage.getItem("jd_fond")||(data.fond&&h===data.fond)){
+  unlocked=true;localStorage.removeItem("jd_lock");$("passF").value="";
+  $("fondLogin").style.display="none";$("fondPanel").style.display="block";majDocs();majEpreuves();
+ }else{
+  v.n++;if(v.n>=5){v.until=Date.now()+300000;v.n=0}
+  localStorage.setItem("jd_lock",JSON.stringify(v));$("msgF").textContent="Code incorrect.";
+ }
+}
+let lg=$("logo"),tm=null;
+lg.ondblclick=ouvrirFond;
+lg.addEventListener("touchstart",()=>{tm=setTimeout(ouvrirFond,650)},{passive:true});
+["touchend","touchmove"].forEach(n=>lg.addEventListener(n,()=>{if(tm)clearTimeout(tm)},{passive:true}));
+function preparerPhoto(){
+ let f=$("photoFond").files[0];if(!f){$("phMsg").textContent="Choisis une photo.";return}
+ if(f.size>5*1024*1024){$("phMsg").textContent="Photo trop volumineuse (5 Mo max).";return}
+ let img=new Image(),url=URL.createObjectURL(f);
+ img.onload=()=>{
+  let s=240,c=document.createElement("canvas");c.width=c.height=s;let m=Math.min(img.width,img.height);
+  c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);
+  data.photo=c.toDataURL("image/jpeg",.75);
+  try{localStorage.setItem("jd_photo",data.photo)}catch(e){}
+  setDirty(true);afficherPhoto(data.photo);$("phMsg").textContent="Photo mise à jour. Publie les données pour la partager.";URL.revokeObjectURL(url);
+ };
+ img.onerror=()=>{URL.revokeObjectURL(url);$("phMsg").textContent="Image impossible à lire."};img.src=url;
+}
+async function sauverCodePartage(){
+ let c=$("codePartage").value;
+ if(c.length<10){$("msgPartage").textContent="10 caractères minimum.";return}
+ try{data.fond=await hashF(c)}catch(e){$("msgPartage").textContent=e.message;return}
+ localStorage.setItem("jd_fond",data.fond);setDirty(true);
+ $("msgPartage").textContent="Code enregistré. Publie data.json pour l'utiliser sur d'autres appareils.";$("codePartage").value="";
+}
+function sauverCloud(){
+ let c=net($("cloudName").value),p=net($("cloudPreset").value);
+ if(!c||!p){$("msgCloud").textContent="Remplis les deux champs.";return}
+ localStorage.setItem("jd_cloud",JSON.stringify({c,p}));$("msgCloud").textContent="Configuration enregistrée sur cet appareil.";
+}
+async function uploadCloud(f){
+ let cl=lire("jd_cloud",null);if(!cl)throw new Error("Cloudinary non configuré");
+ let fd=new FormData();fd.append("file",f);fd.append("upload_preset",cl.p);
+ let r=await ft("https://api.cloudinary.com/v1_1/"+encodeURIComponent(cl.c)+"/auto/upload",{method:"POST",body:fd},120000);
+ let j=await r.json().catch(()=>({}));
+ if(!r.ok||!j.secure_url)throw new Error(j.error?.message||"Envoi Cloudinary refusé");
+ return j.secure_url;
+}
+async function ajouterTexte(){
+ let t=net($("titreDoc").value),x=net($("texteDoc").value);
+ if(!t||!x){$("msgLec").textContent="Ajoute un titre et un texte.";return}
+ let n=ajouterDoc(t,x);$("msgLec").textContent=n?"Document enregistré : "+n+" extraits.":"Document non enregistré.";
+ if(n){$("titreDoc").value="";$("texteDoc").value=""}
+}
+async function lireUn(f){
+ let txt="",nom=f.name.toLowerCase();
+ if(nom.endsWith(".pdf")){
+  await loadScript(LIB.pdf);pdfjsLib.GlobalWorkerOptions.workerSrc=LIB.pdfw;
+  let pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,wk=null,max=Math.min(pdf.numPages,40);
+  try{
+   for(let i=1;i<=max;i++){
+    let page=await pdf.getPage(i),tp=(await page.getTextContent()).items.map(x=>x.str).join(" ").trim();
+    if(tp.length>20){txt+=tp+"\n\n";continue}
     try{
-      if(f.name.toLowerCase().endsWith(".pdf")||f.name.toLowerCase().endsWith(".txt")||f.name.toLowerCase().endsWith(".md")){ try{contenuFichier=await lireUn(f)}catch(e){} }
-      document.getElementById("msgEp").textContent="☁️ Envoi en cours, volume illimité... Ne ferme pas.";
-      try{ fileUrl = await uploadCloud(f); }
-      catch(e){
-        if(f.size<=1500000){ try{dataUrl=await fileToDataUrl(f)}catch(e2){} document.getElementById("msgEp").textContent="Cloudinary non configuré. Petit fichier gardé en local. Configure Cloudinary pour illimité."; }
-        else{ document.getElementById("msgEp").textContent="Fichier gros. Configure Cloudinary en haut pour illimité, ou compresse ton PDF."; }
-      }
-    }catch(e){}
+     if(!wk){await loadScript(LIB.tess);wk=await Tesseract.createWorker("fra+eng")}
+     let vp=page.getViewport({scale:2}),cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;
+     await page.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+     txt+=(await wk.recognize(cv)).data.text+"\n\n";
+    }catch(e){console.warn("OCR page "+i,e)}
+   }
+  }finally{if(wk)await wk.terminate()}
+ }else if(nom.endsWith(".txt")||nom.endsWith(".md")){txt=await f.text()}
+ else if(nom.endsWith(".docx")){await loadScript(LIB.mam);txt=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
+ else if(/\.(png|jpe?g|webp)$/.test(nom)){await loadScript(LIB.tess);let w=await Tesseract.createWorker("fra+eng");try{txt=(await w.recognize(f)).data.text}finally{await w.terminate()}}
+ else throw new Error("Format non pris en charge. Utilise PDF, DOCX, TXT, MD ou une image.");
+ return txt.trim();
+}
+async function lireFichiers(){
+ let fs=$("fichiers").files;if(!fs.length){$("msgLec").textContent="Choisis au moins un fichier.";return}
+ let lus=0,er=[];
+ for(let i=0;i<fs.length;i++){
+  let f=fs[i];$("msgLec").textContent="Lecture de "+f.name+" ("+(i+1)+"/"+fs.length+")...";
+  try{
+   if(f.size>30*1024*1024)throw new Error("Fichier supérieur à 30 Mo.");
+   let t=await lireUn(f);if(t.length<20)throw new Error("Aucun texte exploitable détecté.");
+   if(ajouterDoc(f.name.replace(/\.\w+$/,""),t))lus++;else er.push(f.name+" : stockage insuffisant");
+  }catch(e){er.push(f.name+" : "+e.message)}
+ }
+ $("msgLec").textContent="Lecture terminée : "+lus+" document(s). "+(er.length?"Erreurs : "+er.join(" | "):"");$("fichiers").value="";
+}
+function ajouterConcept(){
+ let n=net($("nvNom").value),m=net($("nvMots").value),r=net($("nvRep").value);if(!n||!m||!r)return;
+ let id=norm(n).replace(/ /g,"-"),o={id,mots:m,titre:n,rep:r},i=CONCEPTS.findIndex(c=>c.id===id);
+ if(i>=0)CONCEPTS[i]=o;else CONCEPTS.push(o);
+ stocker("jd_concepts",CONCEPTS);setDirty(true);$("nvNom").value=$("nvMots").value=$("nvRep").value="";showConcepts();
+}
+const fileToDataUrl=f=>new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+async function publierEpreuve(){
+ let titre=net($("epTitre").value),classe=$("epClasse").value,texte=net($("epTexte").value),f=$("epFichier").files[0],msg=$("msgEp");
+ if(!titre){msg.textContent="Mets un titre.";return}
+ if(!texte&&!f){msg.textContent="Ajoute un texte ou un fichier.";return}
+ if(f&&f.size>100*1024*1024){msg.textContent="Fichier supérieur à 100 Mo.";return}
+ let fileUrl="",dataUrl="",contenu="";
+ if(f){
+  if(/\.(pdf|txt|md|docx|png|jpe?g|webp)$/i.test(f.name)){msg.textContent="Lecture du fichier...";try{contenu=await lireUn(f)}catch(e){console.warn(e)}}
+  msg.textContent="Envoi du fichier...";
+  try{fileUrl=await uploadCloud(f)}catch(e){
+   if(f.size<=300000){try{dataUrl=await fileToDataUrl(f)}catch(e2){}if(!dataUrl){msg.textContent="Impossible d'enregistrer le fichier.";return}}
+   else{msg.textContent="Échec de l'envoi ("+e.message+"). Configure Cloudinary ou choisis un fichier de moins de 300 Ko.";return}
   }
-  let ep={titre,classe,texte:texte+"\n\n"+contenuFichier,fichier:f?f.name:"",fileUrl:fileUrl||"",dataUrl:dataUrl||"",date:new Date().toLocaleDateString('fr-FR')};
-  data.epreuves.unshift(ep); try{localStorage.setItem("jd_ep",JSON.stringify(data.epreuves))}catch(e){}
-  ajouterDoc("Épreuve - "+titre, texte+" "+contenuFichier);
-  document.getElementById("epTitre").value=""; document.getElementById("epTexte").value=""; document.getElementById("epFichier").value="";
-  document.getElementById("msgEp").textContent="✅ Épreuve publiée, volume illimité. Les élèves peuvent télécharger le vrai fichier."; majEpreuves(); showEpreuves();
+ }
+ let ep={titre,classe,texte:(texte+"\n\n"+contenu).trim(),fichier:f?f.name:"",fileUrl,dataUrl,date:new Date().toLocaleDateString("fr-FR")};
+ let i=data.epreuves.findIndex(x=>x.titre===titre&&x.classe===classe);
+ if(i>=0)data.epreuves[i]=ep;else data.epreuves.unshift(ep);
+ if(!stocker("jd_ep",data.epreuves)){msg.textContent="Mémoire insuffisante : ajout annulé.";return}
+ setDirty(true);
+ if(texte||contenu)ajouterDoc("Épreuve - "+titre,texte+"\n"+contenu);
+ $("epTitre").value=$("epTexte").value=$("epFichier").value="";
+ msg.textContent=fileUrl?"Épreuve enregistrée (fichier sur Cloudinary). Publie data.json pour la partager.":"Épreuve enregistrée sur cet appareil. Publie data.json pour la partager.";
+ majEpreuves();showEpreuves();
 }
 function b64(s){let b=enc.encode(s),r="";for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(r)}
 async function publierData(){
-  let o=net(document.getElementById("gO").value),r=net(document.getElementById("gR").value),t=document.getElementById("gT").value.trim();if(!o||!r||!t){document.getElementById("msgG").textContent="Remplis les 3 champs.";return}
-  let dataLeger={docs:data.docs.map(d=>({title:d.title,chunks:d.chunksPublic||d.chunks.slice(0,3)})),extra:data.extra,photo:data.photo,fondPartage:data.fondPartage,epreuves:data.epreuves.map(e=>({titre:e.titre,classe:e.classe,texte:e.texte,fichier:e.fichier,date:e.date,fileUrl:e.fileUrl||"",dataUrl:""}))};
-  let txt=JSON.stringify(dataLeger); if(txt.length>900000){document.getElementById("msgG").textContent="Trop gros pour GitHub. Retire quelques épreuves, puis republie. Les fichiers restent dans Cloudinary.";return}
-  let url="https://api.github.com/repos/"+o+"/"+r+"/contents/data.json",h={Authorization:"Bearer "+t,Accept:"application/vnd.github+json"};try{let cur=await fetch(url,{headers:h});let sh=cur.ok?(await cur.json()).sha:undefined;let res=await fetch(url,{method:"PUT",headers:{...h,"content-type":"application/json"},body:JSON.stringify({message:"Mise à jour "+VER,content:b64(txt),sha:sh})});document.getElementById("msgG").textContent=res.ok?"✅ Publié. Volume illimité, data.json léger.":"GitHub a refusé."}catch(e){document.getElementById("msgG").textContent="Échec."}
+ let o=net($("gO").value),r=net($("gR").value),t=$("gT").value.trim(),msg=$("msgG");
+ if(!o||!r||!t){msg.textContent="Remplis les trois champs.";return}
+ let txt=JSON.stringify({docs:data.docs,concepts:CONCEPTS,extra:data.extra||"",photo:data.photo||"",fondPartage:data.fond||"",epreuves:data.epreuves});
+ if(txt.length>700000){msg.textContent="Données trop volumineuses (700 Ko max). Réduis les documents ou les petits fichiers intégrés.";return}
+ let url="https://api.github.com/repos/"+encodeURIComponent(o)+"/"+encodeURIComponent(r)+"/contents/data.json",h={Authorization:"Bearer "+t,Accept:"application/vnd.github+json"};
+ msg.textContent="Publication en cours...";
+ try{
+  let cur=await ft(url,{headers:h},20000),sh;
+  if(cur.ok)sh=(await cur.json()).sha;else if(cur.status!==404)throw new Error("Impossible de vérifier le fichier GitHub ("+cur.status+").");
+  let corps={message:"Mise à jour JD SEM MATHS IA "+VER,content:b64(txt)};if(sh)corps.sha=sh;
+  let res=await ft(url,{method:"PUT",headers:{...h,"content-type":"application/json"},body:JSON.stringify(corps)},30000);
+  if(!res.ok){let j=await res.json().catch(()=>({}));throw new Error(j.message||"GitHub a refusé la publication.")}
+  setDirty(false);msg.textContent="Publication réussie. Les élèves verront la mise à jour après quelques minutes.";$("gT").value="";
+ }catch(e){msg.textContent="Publication échouée : "+e.message}
 }
-function entrer(u){user=u;try{localStorage.setItem("jd_user",JSON.stringify(u))}catch(e){}let tu=document.getElementById("tu");if(tu)tu.textContent="👤 "+esc(u.pre);let ne=document.getElementById("nomEspace");if(ne)ne.textContent="👤 "+esc(u.pre)+" "+esc(u.nom)+" • "+esc(u.classe||"")+" • Bénin 🇧🇯";if(u.classe){let mp={CI:"ci","CE - CM":"prim","Collège":"col","Lycée":"lyc","Université":"uni"}; if(mp[u.classe]){level=mp[u.classe];renderLv()}} go('p-ia')}
-try{
-  if(user){let tu=document.getElementById("tu");if(tu)tu.textContent="👤 "+esc(user.pre);let ne=document.getElementById("nomEspace");if(ne)ne.textContent="👤 "+esc(user.pre)+" "+esc(user.nom)+" • "+esc(user.classe||"");entrer(user)}
-  else{document.querySelectorAll(".page").forEach(p=>p.classList.remove("on"));let a=document.getElementById("p-acc");if(a)a.classList.add("on")}
-}catch(e){}
-// CORRECTION 1 : INSCRIPTION VÉRIFIE LE MOT DE PASSE, TOUJOURS
-async function insc(){let n=net(document.getElementById("nom").value),p=net(document.getElementById("pre").value),nu=net(document.getElementById("num").value),cl=document.getElementById("classe").value,a=document.getElementById("m1").value,b=document.getElementById("m2").value;if(!n||!p||!nu){document.getElementById("errIns").textContent="Remplis Nom, Prénoms, Numéro.";return false}if(a.length<8||!/[A-Z]/.test(a)||!/[a-z]/.test(a)||!/[0-9]/.test(a)||!/[!@#$%^&*]/.test(a)){document.getElementById("errIns").textContent="Mot de passe : 8+, Majuscule, minuscule, chiffre, signe.";return false}if(a!==b){document.getElementById("errIns").textContent="Mots de passe différents.";return false}let deja=inscrits.find(x=>x.num===nu);if(deja){if(deja.mdp!==await sha(a)){document.getElementById("errIns").textContent="Ce numéro existe déjà. Utilise Se connecter, avec ton mot de passe.";return false}entrer(deja);return false}let u={nom:n,pre:p,num:nu,classe:cl,mdp:await sha(a),date:new Date().toLocaleString()};inscrits.push(u);try{localStorage.setItem("jd_ins",JSON.stringify(inscrits))}catch(e){}document.getElementById("errIns").textContent="";entrer(u);return false}
-async function conn(){let nu=net(document.getElementById("numL").value),m=document.getElementById("motL").value;let t=null;for(let x of inscrits){if(x.num===nu&&x.mdp===await sha(m))t=x}if(!t){document.getElementById("msgL").textContent="Numéro ou mot de passe incorrect.";return}document.getElementById("msgL").textContent="";entrer(t)}
-function logout(){user=null;try{localStorage.removeItem("jd_user")}catch(e){}let tu=document.getElementById("tu");if(tu)tu.textContent="Invité";let ne=document.getElementById("nomEspace");if(ne)ne.textContent="Jean De Dieu Semassa HOUNWANOU • Bénin 🇧🇯";go('p-acc')}
-try{if(window.math){let off=()=>{throw new Error("off")};math.import({import:off,createUnit:off,parse:off,compile:off,simplify:off,derivative:off},{override:true})}}catch(e){}
-(async()=>{try{let r=await fetch("data.json?t="+Date.now()+"&v="+VER);if(r.ok){let j=await r.json();data={...data,...j};if(j.docs){data.docs=j.docs.map(d=>({title:d.title,chunks:d.chunks,chunksPublic:d.chunks}))}if(data.photo){try{localStorage.setItem("jd_photo",data.photo)}catch(e){}afficherPhoto(data.photo)}if(data.epreuves)try{localStorage.setItem("jd_ep",JSON.stringify(data.epreuves))}catch(e){}if(data.docs)majDocs();majEpreuves()}}catch(e){}})();
-</script></body></html>
+
+/* Comptes */
+function entrer(u){
+ user=u;stocker("jd_user",u);chat=lire(ck("chat"),[]);hist=lire(ck("hist"),[]);
+ $("tu").textContent="👤 "+u.pre;$("nomEspace").textContent=u.pre+" "+u.nom+" • "+(u.classe||"")+" • Bénin 🇧🇯";
+ let mp={"CI":"ci","CE - CM":"prim","Collège":"col","Lycée":"lyc","Université":"uni"};
+ if(mp[u.classe]){level=mp[u.classe];renderLv()}
+ go("p-ia");
+}
+async function insc(e){
+ e.preventDefault();
+ let n=net($("nom").value),p=net($("pre").value),nu=normNum($("num").value),cl=$("classe").value,a=$("m1").value,b=$("m2").value,err=$("errIns");
+ if(!n||!p||nu.length<6){err.textContent="Remplis les champs (numéro valide d'au moins 6 chiffres).";return}
+ if(a.length<8||!/[A-Z]/.test(a)||!/[a-z]/.test(a)||!/[0-9]/.test(a)||!/[^A-Za-z0-9]/.test(a)){err.textContent="Mot de passe : 8 caractères, majuscule, minuscule, chiffre et un signe.";return}
+ if(a!==b){err.textContent="Les deux mots de passe sont différents.";return}
+ if(inscrits.find(x=>x.num===nu)){err.textContent="Ce numéro existe déjà. Utilise la connexion.";return}
+ try{
+  let salt=hex(crypto.getRandomValues(new Uint8Array(16))),u={nom:n,pre:p,num:nu,classe:cl,salt,mdp:await kdf(a,salt,100000),date:new Date().toLocaleString("fr-FR")};
+  inscrits.push(u);
+  if(!stocker("jd_ins",inscrits)){inscrits.pop();err.textContent="Impossible d'enregistrer le compte sur cet appareil.";return}
+  err.textContent="";entrer(u);
+ }catch(x){err.textContent=x.message}
+}
+async function conn(){
+ let nu=normNum($("numL").value),m=$("motL").value,msg=$("msgL"),t=inscrits.find(x=>x.num===nu||x.num===net($("numL").value));
+ try{
+  let ok=false;
+  if(t){
+   if(t.salt)ok=(await kdf(m,t.salt,100000))===t.mdp;
+   else if((await shaOld(m))===t.mdp){ok=true;t.salt=hex(crypto.getRandomValues(new Uint8Array(16)));t.mdp=await kdf(m,t.salt,100000);t.num=normNum(t.num)||t.num;stocker("jd_ins",inscrits)}
+  }
+  if(!ok){msg.textContent="Numéro ou mot de passe incorrect.";return}
+  msg.textContent="";$("motL").value="";entrer(t);
+ }catch(x){msg.textContent=x.message}
+}
+function logout(){
+ user=null;chat=[];hist=[];localStorage.removeItem("jd_user");if("speechSynthesis" in window)speechSynthesis.cancel();
+ $("tu").textContent="Invité";$("nomEspace").textContent="Jean De Dieu Semassa HOUNWANOU • Bénin 🇧🇯";go("p-acc");
+}
+
+/* Données publiées */
+(async()=>{
+ try{
+  let r=await ft("data.json",{cache:"no-cache"},15000);if(!r.ok)return;
+  let j=await r.json(),un=(a,b,k)=>{let s=new Set(a.map(x=>x[k]));return a.concat(b.filter(x=>!s.has(x[k])))};
+  if(Array.isArray(j.docs)){let d=j.docs.map(x=>({title:x.title,chunks:x.chunks||[]}));data.docs=dirty?un(data.docs,d,"title"):d}
+  if(Array.isArray(j.epreuves)){data.epreuves=dirty?un(data.epreuves,j.epreuves,"titre"):j.epreuves}
+  if(Array.isArray(j.concepts)&&j.concepts.length)CONCEPTS=dirty?un(CONCEPTS,j.concepts,"id"):j.concepts;
+  if(j.fondPartage&&!dirty)data.fond=j.fondPartage;else if(j.fondPartage&&!data.fond)data.fond=j.fondPartage;
+  if(j.extra)data.extra=String(j.extra);
+  if(j.photo&&!dirty){data.photo=j.photo;try{localStorage.setItem("jd_photo",j.photo)}catch(e){}afficherPhoto(j.photo)}
+  stocker("jd_docs",data.docs);stocker("jd_ep",data.epreuves);stocker("jd_concepts",CONCEPTS);
+  majDocs();majEpreuves();showConcepts();showEpreuves();
+ }catch(e){console.warn("Données distantes non chargées",e)}
+})();
+majDocs();majEpreuves();showConcepts();
+if(user&&user.num)entrer(user);else go("p-acc");
+</script>
+</body>
+</html>
