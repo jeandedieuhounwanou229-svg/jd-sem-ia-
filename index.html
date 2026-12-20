@@ -1166,5 +1166,741 @@ if(inscrits.length){go("p-log")}else{go("p-acc")}
 })();
 
 </script>
+<script>
+/* ===== JD SEM MATHS IA : rubriques de cours (ajout, ne modifie aucune autre fonction) ===== */
+(function(){
+ "use strict";
+ const RUBS=[
+  {k:"formules",ico:"🧮",nom:"Formules mathématiques",sous:"Choisis ta classe"},
+  {k:"mesures",ico:"📏",nom:"Mesures",sous:"Longueur, capacité, masse et autres",cats:["Longueur","Capacité","Masse","Aire","Volume","Temps","Monnaie","Autres"]},
+  {k:"regles",ico:"➕",nom:"Règles de calcul",sous:"Propriétés et méthodes"},
+  {k:"figures",ico:"📐",nom:"Figures géométriques",sous:"Formes, propriétés, constructions"}
+ ];
+ const CL=["CI","CE - CM","6e","5e","4e","3e","2nde","1ère","Tle","Université"];
+ const R=k=>RUBS.find(r=>r.k===k);
+ let cur="formules",fCl="Toutes",fCat="Toutes",cTok=0,cBlob=null,cName="",cUrls=[];
+
+ const items=()=>data.epreuves.map((e,i)=>({e,i})).filter(x=>x.e&&x.e.rub&&R(x.e.rub));
+ const okCl=(c,f)=>f==="Toutes"||c==="Toutes classes"||c===f;
+ const ext=n=>(String(n||"").split(".").pop()||"").toLowerCase();
+ const MIME={pdf:"application/pdf",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",webp:"image/webp",gif:"image/gif",mp4:"video/mp4",mp3:"audio/mpeg",txt:"text/plain",md:"text/plain",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"};
+ const icoFile=x=>({pdf:"📕",docx:"📘",png:"🖼️",jpg:"🖼️",jpeg:"🖼️",webp:"🖼️",gif:"🖼️",mp4:"🎬",mp3:"🎧",txt:"📝",md:"📝"}[x]||"📄");
+
+ /* ---------- Styles ---------- */
+ const st=document.createElement("style");
+ st.textContent=`
+ .jd-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+ .jd-chip{border:1px solid var(--bord);background:#fff;color:#111b21;font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;cursor:pointer}
+ .jd-chip.on{background:var(--v2);border-color:var(--v2);color:#fff;font-weight:700}
+ .jd-chip-t{width:100%;font-size:12px;color:var(--gris);margin-top:4px}
+ .jd-rub-item small{color:var(--gris)}
+ #jdCahier{display:none;position:fixed;inset:0;z-index:9999;flex-direction:column;background:#cfc6b8}
+ #jdCahier.on{display:flex}
+ .jdc-bar{background:var(--v);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+ .jdc-bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+ .jdc-bar button{border:0;background:rgba(255,255,255,.18);color:#fff;font:inherit;padding:7px 12px;border-radius:999px;cursor:pointer}
+ #jdcPg{font-size:12px;color:#d9fdd3;white-space:nowrap}
+ .jdc-body{flex:1;overflow:auto;padding:12px 8px calc(28px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
+ .jdc-sheet{position:relative;max-width:820px;margin:0 auto 14px;background-color:#fffdf7;border-radius:4px 10px 10px 4px;box-shadow:0 2px 8px rgba(0,0,0,.28);overflow:hidden;overflow-wrap:anywhere}
+ .jdc-sheet.paper,.jdc-sheet.ruled{padding:20px 16px 24px 58px;font-size:16px;line-height:28px}
+ .jdc-sheet.ruled{background-image:linear-gradient(90deg,transparent 46px,#e8a5a5 46px,#e8a5a5 48px,transparent 48px),repeating-linear-gradient(to bottom,transparent 0,transparent 27px,#cddff0 27px,#cddff0 28px);background-position:0 0,0 20px;white-space:pre-wrap}
+ .jdc-sheet.paper{background-image:linear-gradient(90deg,transparent 46px,#e8a5a5 46px,#e8a5a5 48px,transparent 48px)}
+ .jdc-sheet.paper::before,.jdc-sheet.ruled::before{content:"";position:absolute;left:0;top:0;bottom:0;width:22px;background:radial-gradient(circle at 11px 14px,#7d848a 0 4px,#c9ccd0 4px 6px,transparent 6.5px) 0 0/22px 28px repeat-y;pointer-events:none}
+ .jdc-sheet img,.jdc-sheet video{max-width:100%;height:auto}
+ .jdc-sheet table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}
+ .jdc-sheet td,.jdc-sheet th{border:1px solid #bbb;padding:4px 8px;line-height:1.4}
+ .jdc-sheet h1,.jdc-sheet h2,.jdc-sheet h3{line-height:1.3;color:var(--v)}
+ .jdc-pdf{margin:0 auto 12px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);min-height:200px;display:flex;align-items:center;justify-content:center;color:var(--gris);font-size:13px}
+ .jdc-pdf canvas{display:block}
+ `;
+ document.head.appendChild(st);
+
+ /* ---------- Page des rubriques + visionneuse « cahier » ---------- */
+ function build(){
+  if($("p-rub"))return;
+  const p=document.createElement("div");p.id="p-rub";p.className="page";
+  p.innerHTML='<div class="ct"><div class="card"><h2 id="rubTitre"></h2><p class="ok" id="rubSous"></p><div id="rubChips"></div><input id="rubRech" placeholder="🔍 Rechercher..." oninput="jdRubRender()"><div id="rubListe"></div><button class="btn btn3" onclick="go(\'p-ia\')">← Mon espace</button></div></div>';
+  const f=document.querySelector("footer");f.parentNode.insertBefore(p,f);
+  const c=document.createElement("div");c.id="jdCahier";
+  c.innerHTML='<div class="jdc-bar"><button onclick="jdCloseCahier()">← Retour</button><b id="jdcTitre"></b><span id="jdcPg"></span><button onclick="jdCahierDl()" title="Télécharger">⬇️</button></div><div class="jdc-body" id="jdcBody"></div>';
+  document.body.appendChild(c);
+  window.addEventListener("popstate",()=>{if(c.classList.contains("on"))window.jdCloseCahier(true)});
+ }
+
+ function chipRow(label,list,sel,onPick,countFn){
+  const box=$("rubChips");
+  const t=document.createElement("div");t.className="jd-chip-t";t.textContent=label;box.appendChild(t);
+  const row=document.createElement("div");row.className="jd-chips";
+  ["Toutes"].concat(list).forEach(v=>{
+   const b=document.createElement("button");b.type="button";b.className="jd-chip"+(v===sel?" on":"");
+   const n=countFn(v);b.textContent=(v==="Toutes"?"Toutes":v)+(n?" ("+n+")":"");
+   b.onclick=()=>onPick(v);row.appendChild(b);
+  });
+  box.appendChild(row);
+ }
+
+ window.jdRubRender=function(){
+  const r=R(cur);if(!r||!$("rubChips"))return;
+  $("rubTitre").textContent=r.ico+" "+r.nom;$("rubSous").textContent=r.sous;
+  const all=items().filter(x=>x.e.rub===cur);
+  const box=$("rubChips");box.textContent="";
+  chipRow("Classe",CL,fCl,v=>{fCl=v;jdRubRender()},v=>all.filter(x=>okCl(x.e.classe,v)&&(fCat==="Toutes"||!r.cats||x.e.cat===fCat)).length);
+  if(r.cats)chipRow("Type de mesure",r.cats,fCat,v=>{fCat=v;jdRubRender()},v=>all.filter(x=>(v==="Toutes"||x.e.cat===v)&&okCl(x.e.classe,fCl)).length);
+  const q=norm($("rubRech").value);
+  const list=all.filter(x=>okCl(x.e.classe,fCl)&&(!r.cats||fCat==="Toutes"||x.e.cat===fCat)&&(!q||norm(x.e.titre+" "+(x.e.texte||"")+" "+x.e.classe+" "+(x.e.cat||"")).includes(q)));
+  const L=$("rubListe");
+  if(!list.length){L.innerHTML="<div class='empty'><b>Rien ici pour l'instant</b>Le Fondateur publiera bientôt des documents dans cette rubrique"+(fCl!=="Toutes"?". Essaie une autre classe.":".")+"</div>";return}
+  L.innerHTML=list.map(x=>{const e=x.e,fx=ext(e.fichier);
+   return "<div class='tag jd-rub-item'><b>"+icoFile(fx)+" "+esc(e.titre)+"</b><br><small>"+esc([e.classe,e.cat,e.date].filter(Boolean).join(" • "))+"</small>"+(e.texte?"<br>"+esc(e.texte.slice(0,110))+(e.texte.length>110?"…":""):"")+"<br><button class='b' onclick='jdOpenCahier("+x.i+")'>📖 Ouvrir le cahier</button></div>"}).join("");
+ };
+
+ window.jdRubOpen=function(k){
+  cur=k;fCat="Toutes";
+  const u=(typeof user!=="undefined")?user:null;
+  fCl=(k==="formules"&&u&&CL.includes(u.classe))?u.classe:"Toutes";
+  if($("rubRech"))$("rubRech").value="";
+  go("p-rub");jdRubRender();
+ };
+
+ /* ---------- Lecture du fichier ---------- */
+ function dataUrlToBlob(u,t){const p=u.split(","),bin=atob(p[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:t||"application/octet-stream"})}
+ async function getBlob(e){
+  const t=MIME[ext(e.fichier)]||"application/octet-stream";
+  if(Array.isArray(e.parts)&&e.parts.length&&e.parts.every(x=>/^coffre\/[\w.\-]+$/.test(x))){
+   const bs=[];for(const u of e.parts){const r=await ft(u,{},180000);if(!r.ok)throw new Error("fichier introuvable (mise en ligne en cours ? réessaie dans quelques minutes)");bs.push(await r.arrayBuffer())}
+   return new Blob(bs,{type:t});
+  }
+  if(e.dataUrl&&/^data:/.test(e.dataUrl))return dataUrlToBlob(e.dataUrl,t);
+  if(e.fileUrl&&/^(https:\/\/|epreuves\/)/i.test(e.fileUrl)){const r=await ft(e.fileUrl,{},180000);if(!r.ok)throw new Error("fichier inaccessible");return new Blob([await r.arrayBuffer()],{type:t})}
+  return null;
+ }
+ async function maths(el){
+  try{await loadScript(LIB.kt);await loadScript(LIB.kta);
+   renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"\\[",right:"\\]",display:true},{left:"\\(",right:"\\)",display:false},{left:"$",right:"$",display:false}],throwOnError:false})}catch(_){}
+ }
+ function sheet(cls){const s=document.createElement("div");s.className="jdc-sheet "+cls;$("jdcBody").appendChild(s);return s}
+
+ async function renderPdf(blob,tok){
+  await loadScript(LIB.pdf);pdfjsLib.GlobalWorkerOptions.workerSrc=LIB.pdfw;
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
+  if(tok!==cTok)return;
+  const body=$("jdcBody"),n=pdf.numPages,W=Math.max(240,Math.min(body.clientWidth-16,900));
+  $("jdcPg").textContent="Page 1/"+n;
+  const p1=await pdf.getPage(1),v1=p1.getViewport({scale:1}),H=Math.round(W*v1.height/v1.width);
+  const holders=[];
+  const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){io.unobserve(en.target);draw(en.target)}}),{root:body,rootMargin:"900px 0px"});
+  async function draw(h){
+   const p=+h.dataset.p;
+   try{
+    const pg=await pdf.getPage(p),vp=pg.getViewport({scale:W/pg.getViewport({scale:1}).width}),dpr=Math.min(window.devicePixelRatio||1,2.5);
+    const c=document.createElement("canvas");c.width=Math.floor(vp.width*dpr);c.height=Math.floor(vp.height*dpr);
+    c.style.width=Math.floor(vp.width)+"px";c.style.height=Math.floor(vp.height)+"px";
+    h.textContent="";h.style.minHeight="";h.style.width=Math.floor(vp.width)+"px";h.appendChild(c);
+    await pg.render({canvasContext:c.getContext("2d"),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;
+   }catch(_){h.textContent="Page "+p+" illisible."}
+  }
+  for(let p=1;p<=n;p++){const h=document.createElement("div");h.className="jdc-pdf";h.dataset.p=p;h.style.width=W+"px";h.style.minHeight=H+"px";h.textContent="Page "+p+"…";body.appendChild(h);holders.push(h);io.observe(h)}
+  body.onscroll=()=>{const lim=body.scrollTop+body.clientHeight/3;let k=0;for(let i=0;i<holders.length;i++){if(holders[i].offsetTop+holders[i].offsetHeight>lim){k=i;break}k=i}$("jdcPg").textContent="Page "+(k+1)+"/"+n};
+ }
+
+ window.jdOpenCahier=async function(i){
+  const e=data.epreuves[i];if(!e)return;
+  const ov=$("jdCahier"),body=$("jdcBody"),tok=++cTok;
+  cUrls.forEach(u=>URL.revokeObjectURL(u));cUrls=[];cBlob=null;cName=e.fichier||(e.titre+".txt");
+  $("jdcTitre").textContent=e.titre;$("jdcPg").textContent="";body.onscroll=null;body.scrollTop=0;
+  body.innerHTML="<div class='jdc-sheet paper'>⏳ Ouverture du cahier…</div>";
+  if(!ov.classList.contains("on")){ov.classList.add("on");document.body.style.overflow="hidden";try{history.pushState({jdc:1},"")}catch(_){}}
+  try{
+   const hasFile=!!(e.fichier||e.dataUrl||e.fileUrl||(e.parts&&e.parts.length));
+   const blob=hasFile?await getBlob(e):null;
+   if(tok!==cTok)return;
+   cBlob=blob;body.innerHTML="";
+   if(e.texte){const s=sheet("ruled");s.textContent=e.texte;await maths(s)}
+   if(!blob){if(!e.texte){const s=sheet("paper");s.textContent="Ce document est vide."}return}
+   const x=ext(e.fichier);
+   if(x==="pdf"){await renderPdf(blob,tok)}
+   else if(x==="docx"){
+    await loadScript(LIB.mam);const r=await mammoth.convertToHtml({arrayBuffer:await blob.arrayBuffer()});
+    if(tok!==cTok)return;
+    const d=new DOMParser().parseFromString(r.value,"text/html");
+    d.querySelectorAll("script,iframe,object,embed,link,style,form").forEach(n=>n.remove());
+    d.querySelectorAll("*").forEach(n=>[...n.attributes].forEach(a=>{if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value))n.removeAttribute(a.name)}));
+    const s=sheet("paper");s.innerHTML=d.body.innerHTML;await maths(s);
+   }
+   else if(["png","jpg","jpeg","webp","gif"].includes(x)){const u=URL.createObjectURL(blob);cUrls.push(u);const s=sheet("paper");const im=document.createElement("img");im.src=u;im.alt=e.titre;s.appendChild(im)}
+   else if(x==="mp4"){const u=URL.createObjectURL(blob);cUrls.push(u);const s=sheet("paper");const v=document.createElement("video");v.src=u;v.controls=true;v.playsInline=true;s.appendChild(v)}
+   else if(x==="mp3"){const u=URL.createObjectURL(blob);cUrls.push(u);const s=sheet("paper");const a=document.createElement("audio");a.src=u;a.controls=true;a.style.width="100%";s.appendChild(a)}
+   else if(x==="txt"||x==="md"){const s=sheet("ruled");s.textContent=await blob.text();await maths(s)}
+   else{const s=sheet("paper");s.textContent="Ce type de fichier ne peut pas s'ouvrir dans le cahier. Utilise le bouton ⬇️ pour le télécharger."}
+  }catch(err){
+   if(tok!==cTok)return;
+   if(e.fileUrl&&/^https:\/\//i.test(e.fileUrl)&&ext(e.fichier)==="pdf"){
+    body.innerHTML="";const s=sheet("paper");s.style.padding="0";const f=document.createElement("iframe");f.src=e.fileUrl;f.style.cssText="width:100%;height:80vh;border:0";s.appendChild(f);return;
+   }
+   body.innerHTML="";const s=sheet("paper");s.textContent="Impossible d'ouvrir ce document : "+err.message;
+  }
+ };
+
+ window.jdCloseCahier=function(fromPop){
+  const ov=$("jdCahier");if(!ov||!ov.classList.contains("on"))return;
+  cTok++;ov.classList.remove("on");document.body.style.overflow="";
+  const b=$("jdcBody");b.onscroll=null;b.innerHTML="";cUrls.forEach(u=>URL.revokeObjectURL(u));cUrls=[];
+  if(!fromPop&&history.state&&history.state.jdc){try{history.back()}catch(_){}}
+ };
+ window.jdCahierDl=function(){
+  if(cBlob){sauverBlob(cBlob,cName);return}
+  const t=$("jdcBody").innerText||"";if(t)sauverBlob(new Blob([t],{type:"text/plain"}),cName.replace(/\.[^.]+$/,"")+".txt");
+ };
+
+ /* ---------- Menu ---------- */
+ window.jdRubCounts=function(){
+  document.querySelectorAll(".jd-rub-entry").forEach(m=>{
+   const n=items().filter(x=>x.e.rub===m.dataset.k).length,s=m.querySelector(".jd-n");
+   if(s)s.textContent=n+" document"+(n>1?"s":"");
+  });
+ };
+ function menu(){
+  const dr=document.querySelector("#drawer .dr");if(!dr||dr.querySelector(".jd-rub-entry"))return;
+  let last=[...dr.querySelectorAll(".mi")].find(m=>/Épreuves/.test(m.textContent));
+  RUBS.forEach(r=>{
+   const d=document.createElement("div");d.className="mi jd-rub-entry";d.dataset.k=r.k;
+   d.innerHTML=r.ico+" "+r.nom+"<small>"+r.sous+" • <span class='jd-n'>0 document</span></small>";
+   d.onclick=()=>jdRubOpen(r.k);
+   if(last){last.after(d);last=d}else dr.appendChild(d);
+  });
+  new MutationObserver(()=>{if($("drawer").classList.contains("open"))jdRubCounts()}).observe($("drawer"),{attributes:true,attributeFilter:["class"]});
+ }
+
+ /* ---------- Espace Fondateur : publier dans une rubrique ---------- */
+ function fileKind(e){return icoFile(ext(e.fichier))}
+ window.jdRbChange=function(){const r=R($("rbRub").value);$("rbCat").style.display=r&&r.cats?"":"none"};
+ window.jdRbList=function(){
+  const L=$("rbListe");if(!L)return;
+  const l=items();
+  L.innerHTML=l.length?l.map(x=>"<div class='tag'><b>"+fileKind(x.e)+" "+esc(x.e.titre)+"</b><br><small>"+esc(R(x.e.rub).nom+" • "+x.e.classe+(x.e.cat?" • "+x.e.cat:""))+"</small><br><button class='b s' onclick='jdOpenCahier("+x.i+")'>📖 Voir</button> <button class='b s' onclick='jdRbDel("+x.i+")'>Retirer</button></div>").join(""):"Aucun document dans les rubriques.";
+ };
+ window.jdRbDel=function(i){
+  const e=data.epreuves[i];if(!e||!e.rub)return;
+  if(!confirm("Retirer ce document de la rubrique ?"))return;
+  data.epreuves.splice(i,1);stocker("jd_ep",data.epreuves);setDirty(true);
+  majEpreuves();jdRbList();jdRubCounts();
+  if($("p-rub").classList.contains("on"))jdRubRender();
+ };
+ window.jdRbAdd=async function(){
+  const msg=$("rbMsg"),k=$("rbRub").value,r=R(k),classe=$("rbClasse").value,cat=r.cats?$("rbCat").value:"",
+   titre=net($("rbTitre").value),texte=net($("rbTexte").value),f=$("rbFichier").files[0];
+  msg.className="err";
+  if(!titre){msg.textContent="Mets un titre.";return}
+  if(!texte&&!f){msg.textContent="Ajoute un fichier ou un texte.";return}
+  let fileUrl="",dataUrl="",parts=null;
+  if(f){
+   msg.textContent="Envoi du fichier...";
+   try{fileUrl=await uploadCloud(f)}catch(e){
+    if(f.size<=300000){try{dataUrl=await fileToDataUrl(f)}catch(e2){}if(!dataUrl){msg.textContent="Impossible d'enregistrer le fichier.";return}}
+    else{try{parts=await uploadGH(f,msg)}catch(e2){msg.textContent="Envoi impossible : "+e2.message;return}}
+   }
+  }
+  const same=x=>x.rub===k&&x.classe===classe&&(x.cat||"")===cat;
+  let t=titre;
+  if(data.epreuves.some(x=>x.titre===t&&!same(x)))t=titre+" – "+r.nom+(classe!=="Toutes classes"?" "+classe:"")+(cat?" "+cat:"");
+  const ep={parts,type:"Rubrique",serie:"",annee:String(new Date().getFullYear()),titre:t,classe,texte,fichier:f?f.name:"",fileUrl,dataUrl,date:new Date().toLocaleDateString("fr-FR"),rub:k,cat};
+  const i=data.epreuves.findIndex(x=>x.titre===t&&same(x));
+  if(i>=0)data.epreuves[i]=ep;else data.epreuves.unshift(ep);
+  if(!stocker("jd_ep",data.epreuves)){msg.textContent="Mémoire insuffisante : ajout annulé.";return}
+  setDirty(true);
+  $("rbTitre").value=$("rbTexte").value=$("rbFichier").value="";
+  msg.className="ok";msg.textContent="Ajouté à « "+r.nom+" ». Publie data.json (onglet Quotidien → Publier pour tous) pour que les élèves le voient.";
+  majEpreuves();jdRbList();jdRubCounts();
+ };
+ function buildFond(){
+  const P=$("fondPanel");if(!P||$("rbBox"))return;
+  const ref=[...P.children].find(el=>el.tagName==="H3"&&/Publier une épreuve/.test(el.textContent));
+  const h=document.createElement("h3");h.textContent="📂 Publier des documents dans une rubrique";
+  const p=document.createElement("p");p.className="ok";p.textContent="Formules, mesures, règles de calcul, figures : les élèves ouvrent le document comme un cahier, sans quitter la plateforme.";
+  const b=document.createElement("div");b.className="box";b.id="rbBox";
+  b.innerHTML='<select id="rbRub" aria-label="Rubrique" onchange="jdRbChange()">'+RUBS.map(r=>'<option value="'+r.k+'">'+r.ico+' '+r.nom+'</option>').join("")+'</select>'
+   +'<select id="rbClasse" aria-label="Classe">'+CL.map(c=>'<option>'+c+'</option>').join("")+'<option>Toutes classes</option></select>'
+   +'<select id="rbCat" aria-label="Type de mesure" style="display:none">'+R("mesures").cats.map(c=>'<option>'+c+'</option>').join("")+'</select>'
+   +'<input id="rbTitre" placeholder="Titre (ex : Formules d\'aires – 6e)">'
+   +'<textarea id="rbTexte" placeholder="Texte ou description (facultatif si tu ajoutes un fichier)"></textarea>'
+   +'<input id="rbFichier" type="file" accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp,.gif,.mp4,.mp3" aria-label="Fichier">'
+   +'<p class="ok">PDF, Word, image, texte, audio ou vidéo. Les gros fichiers partent sur ton GitHub (remplis d\'abord « Publier pour tous »).</p>'
+   +'<p class="err" id="rbMsg"></p><button class="b" onclick="jdRbAdd()">Ajouter à la rubrique</button><div id="rbListe"></div>';
+  [h,p,b].forEach(el=>{el.dataset.cat="q";if(ref)P.insertBefore(el,ref);else P.appendChild(el)});
+  jdRbList();
+ }
+
+ /* ---------- Les documents de rubrique n'apparaissent pas dans « Épreuves & Exercices » ---------- */
+ const rubIdx=(el,re)=>{const b=el.querySelector("button"),m=b&&re.exec(b.getAttribute("onclick")||"");return m?data.epreuves[+m[1]]:null};
+ const _se=window.showEpreuves;
+ window.showEpreuves=function(){
+  _se.apply(this,arguments);
+  const l=$("listeEpreuves");if(!l)return;
+  l.querySelectorAll(".tag").forEach(t=>{const e=rubIdx(t,/telechargerEp\((\d+)\)/);if(e&&e.rub)t.remove()});
+  if(!l.querySelector(".tag")&&!l.querySelector(".empty"))l.innerHTML="<div class='empty'><b>Aucune épreuve</b>Reviens plus tard.</div>";
+ };
+ const _me=window.majEpreuves;
+ window.majEpreuves=function(){
+  _me.apply(this,arguments);
+  const n=$("nbEp");if(n)n.textContent=data.epreuves.filter(e=>!e.rub).length;
+  const l=$("listeEpFond");
+  if(l){l.querySelectorAll(".tag").forEach(t=>{const e=rubIdx(t,/suppEp\((\d+)\)/);if(e&&e.rub)t.remove()});if(!l.querySelector(".tag"))l.textContent="Aucune épreuve."}
+  if(typeof jdRubCounts==="function")jdRubCounts();
+  if($("rbListe"))jdRbList();
+  if($("p-rub")&&$("p-rub").classList.contains("on"))jdRubRender();
+ };
+
+ build();menu();buildFond();majEpreuves();showEpreuves();
+})();
+
+</script>
+<script>
+/* ===== JD SEM MATHS IA : V2 carte, profil verrouillé, comptes multiples, base des inscrits (ajout) ===== */
+(function(){
+ "use strict";
+ const MAXN=3,MAXPH=3,DAY=86400000;
+ const CL=["CI","CE - CM","6e","5e","4e","3e","2nde","1ère","Tle","Université"];
+ const pwOk=p=>p.length>=8&&/[A-Z]/.test(p)&&/[a-z]/.test(p)&&/[0-9]/.test(p)&&/[^A-Za-z0-9]/.test(p);
+ /* Gmail valide : 6 à 30 caractères (lettres, chiffres, points), pas de points doubles ni en bord. Renvoie la forme canonique (Gmail ignore les points). */
+ const gm=e=>{e=String(e||"").trim().toLowerCase();const m=/^([a-z0-9][a-z0-9.]{4,28}[a-z0-9])@gmail\.com$/.exec(e);return m&&!/\.\./.test(m[1])?m[1].replace(/\./g,""):""};
+ const canon=e=>gm(e)||String(e||"").trim().toLowerCase();
+ const me=()=>{if(!user)return null;return inscrits.find(x=>x.id&&x.id===user.id)||inscrits.find(x=>x.num===user.num)||null};
+ const fd=d=>new Date(d).toLocaleDateString("fr-FR");
+ const hdr=u=>{const av=$("avatarEspace");if(av&&u.photo)av.style.backgroundImage='url("'+u.photo+'")'};
+ const save=()=>stocker("jd_ins",inscrits);
+ const nextId=()=>"JD-"+String(Math.max(0,...inscrits.map(x=>Number(String(x.id||"").replace(/\D/g,""))||0))+1).padStart(6,"0");
+ const addYear=d=>{const x=new Date(d||Date.now());x.setFullYear(x.getFullYear()+1);return x.toISOString()};
+ const guard=k=>({chk(){const g=lire("jd_g_"+k,{n:0,t:0});return g.t>Date.now()?Math.ceil((g.t-Date.now())/60000):0},fail(){const g=lire("jd_g_"+k,{n:0,t:0});g.n++;if(g.n>=5){g.t=Date.now()+15*60000;g.n=0}stocker("jd_g_"+k,g)},ok(){stocker("jd_g_"+k,{n:0,t:0})}});
+ const gLogin=guard("login"),gReset=guard("reset");
+ function img(file){
+  if(!file)return Promise.resolve("");
+  if(!/^image\//.test(file.type))return Promise.reject(new Error("Choisis un fichier image."));
+  if(file.size>5*1024*1024)return Promise.reject(new Error("La photo doit faire 5 Mo maximum."));
+  const url=URL.createObjectURL(file);
+  return new Promise((ok,ko)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=240;const m=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,240,240);ok(c.toDataURL("image/jpeg",.78))};im.onerror=()=>ko(new Error("Photo illisible."));im.src=url}).finally(()=>URL.revokeObjectURL(url));
+ }
+
+ /* Plusieurs comptes peuvent partager un numéro : les fonctions existantes retrouvent toujours le compte connecté (par son identifiant). */
+ const _find=Array.prototype.find;
+ inscrits.find=function(fn,t){
+  const r=_find.call(this,fn,t);
+  if(r&&user&&user.id&&r.id!==user.id){const own=_find.call(this,x=>x.id===user.id&&fn.call(t,x));if(own&&own.num===r.num)return own}
+  return r;
+ };
+
+ /* ---------- Inscription : 3 comptes maximum par numéro, un Gmail valide et différent pour chacun ---------- */
+ window.insc=async function(e){
+  e.preventDefault();
+  const n=net($("nom").value),p=net($("pre").value),nu=normNum($("num").value),cl=$("classe").value,a=$("m1").value,b=$("m2").value,email=net($("emailJD").value).toLowerCase(),err=$("errIns");
+  if(!n||!p||nu.replace(/\D/g,"").length<6){err.textContent="Renseigne le nom, les prénoms et un numéro valide.";return}
+  if(!gm(email)){err.textContent="Saisis une adresse Gmail valide (ex : prenom.nom@gmail.com).";return}
+  if(inscrits.filter(x=>x.num===nu).length>=MAXN){err.textContent="Ce numéro a déjà "+MAXN+" comptes : c'est le maximum. Connecte-toi avec l'un d'eux.";return}
+  if(inscrits.some(x=>canon(x.email)===canon(email))){err.textContent="Cette adresse Gmail est déjà associée à un compte.";return}
+  if(!pwOk(a)){err.textContent="Mot de passe : 8 caractères minimum, avec majuscule, minuscule, chiffre et signe.";return}
+  if(a!==b){err.textContent="Les deux mots de passe sont différents.";return}
+  try{
+   const photo=await img($("photoJD")?.files?.[0]),salt=hex(crypto.getRandomValues(new Uint8Array(16))),now=new Date().toISOString();
+   const u={id:nextId(),nom:n,pre:p,num:nu,email,emailVerified:false,photo,photoChanges:[],public:!!$("publicJD")?.checked,classe:cl,salt,mdp:await kdf(a,salt,150000),date:new Date().toLocaleString("fr-FR"),createdAt:now,cardIssuedAt:now,cardExpiresAt:addYear(now)};
+   inscrits.push(u);
+   if(!save()){inscrits.pop();err.textContent="Espace de stockage insuffisant. Aucun compte créé.";return}
+   $("m1").value=$("m2").value="";$("numL").value=inscrits.filter(x=>x.num===nu).length>1?email:nu;$("motL").value="";$("msgL").textContent="";
+   $("jdRegistrationMessage").textContent="Compte créé avec succès. Ton identifiant de membre est "+u.id+".";err.textContent="";$("photoJD").value="";go("p-registered");
+  }catch(x){err.textContent=x.message||"Inscription impossible."}
+ };
+
+ /* ---------- Connexion : numéro ou Gmail ---------- */
+ window.conn=async function(){
+  const raw=net($("numL").value),m=$("motL").value,msg=$("msgL"),lock=gLogin.chk();
+  if(lock){msg.textContent="Trop de tentatives. Réessaie dans "+lock+" min.";return}
+  try{
+   const byMail=raw.includes("@"),ce=canon(raw),nu=normNum(raw);
+   const cands=inscrits.filter(x=>byMail?canon(x.email)===ce:(x.num===nu||x.num===raw)),ok=[];
+   for(const t of cands){
+    let g=false;
+    if(t.salt)g=(await kdf(m,t.salt,150000))===t.mdp;
+    else if((await shaOld(m))===t.mdp){g=true;t.salt=hex(crypto.getRandomValues(new Uint8Array(16)));t.mdp=await kdf(m,t.salt,150000);save()}
+    if(g)ok.push(t);
+   }
+   if(!ok.length){gLogin.fail();msg.textContent="Identifiant ou mot de passe incorrect.";return}
+   if(ok.length>1){msg.textContent="Plusieurs comptes utilisent ce numéro avec ce mot de passe. Saisis ton adresse Gmail à la place du numéro.";return}
+   gLogin.ok();msg.textContent="";$("motL").value="";user=ok[0];entrer(ok[0]);
+  }catch(x){msg.textContent=x.message}
+ };
+
+ /* ---------- Mot de passe oublié : vérification, blocage anti-devinette, confirmation claire ---------- */
+ window.jdResetForgottenPassword=async function(){
+  const msg=$("forgotMsg"),ce=canon($("forgotEmail").value),num=normNum($("forgotNum").value),nw=$("forgotNew").value,cf=$("forgotConfirm").value,lock=gReset.chk();
+  msg.className="err";
+  if(lock){msg.textContent="Trop de tentatives. Réessaie dans "+lock+" min.";return}
+  if(!ce||!num){msg.textContent="Renseigne ton adresse Gmail et ton numéro.";return}
+  if(!pwOk(nw)){msg.textContent="Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un signe.";return}
+  if(nw!==cf){msg.textContent="Les deux mots de passe sont différents.";return}
+  const u=inscrits.find(x=>canon(x.email)===ce&&x.num===num);
+  if(!u){gReset.fail();msg.textContent="Aucun compte de cet appareil ne correspond à ce Gmail et à ce numéro.";return}
+  try{
+   const oldS=u.salt,oldM=u.mdp;u.salt=hex(crypto.getRandomValues(new Uint8Array(16)));u.mdp=await kdf(nw,u.salt,150000);
+   if(!save()){u.salt=oldS;u.mdp=oldM;throw new Error("Enregistrement impossible sur cet appareil.")}
+   gReset.ok();$("forgotNew").value=$("forgotConfirm").value="";
+   msg.className="ok";msg.textContent="✓ Mot de passe modifié. Redirection vers la connexion…";
+   $("numL").value=inscrits.filter(x=>x.num===u.num).length>1?u.email:u.num;$("motL").value="";$("msgL").textContent="Mot de passe modifié : connecte-toi avec le nouveau.";
+   setTimeout(()=>go("p-log"),1200);
+  }catch(x){msg.className="err";msg.textContent=x.message||"Réinitialisation impossible."}
+ };
+
+ /* ---------- Profil : consultation seule ; mot de passe et informations gérés par le Fondateur ---------- */
+ const refuse=()=>{const m=$("prMsg");if(m)m.textContent="Cette information est modifiée uniquement par le Fondateur."};
+ window.jdSaveProfile=window.jdChangePassword=window.jdRemovePhoto=async function(){refuse()};
+ function lockProfile(){
+  const P=$("p-profile");if(!P)return;
+  ["prNom","prPre","prEmail","prNum","prClasse","prPublic"].forEach(i=>{if($(i))$(i).disabled=true});
+  P.querySelectorAll('[onclick="jdSaveProfile()"],[onclick="jdRemovePhoto()"],[onclick="jdChangePassword()"]').forEach(b=>b.style.display="none");
+  ["prPhoto","prOld","prNew"].forEach(i=>{if($(i))$(i).style.display="none"});
+  P.querySelectorAll("label,h3").forEach(l=>{if(/photo personnelle|mot de passe/i.test(l.textContent)&&!l.querySelector("#prPublic"))l.style.display="none"});
+  const h=P.querySelector("h2"),n=document.createElement("p");n.className="ok";
+  n.textContent="Tes informations sont gérées par le Fondateur : pour modifier ton nom, ton numéro, ton Gmail, ta classe ou ton mot de passe, contacte-le. Ta photo se met à jour depuis « 🪪 MA CARTE » (3 fois par an au maximum).";
+  h.after(n);
+  const mi=[...document.querySelectorAll("#drawer .mi")].find(m=>/Mon profil/.test(m.textContent));
+  if(mi)mi.innerHTML="👤 Mon profil<small>Mes informations (consultation)</small>";
+ }
+
+ /* ---------- Page « Ma carte » : la carte seule + photo (3 mises à jour par an) ---------- */
+ const recent=u=>(u.photoChanges||[]).filter(d=>Date.now()-new Date(d).getTime()<365*DAY).sort();
+ function quota(u){
+  const r=recent(u),left=Math.max(0,MAXPH-r.length);
+  $("mcQuota").textContent=left>0?"Mises à jour de photo restantes : "+left+" sur "+MAXPH+" (12 mois glissants).":"Tu as utilisé tes "+MAXPH+" mises à jour de photo. Prochaine possible le "+fd(new Date(r[0]).getTime()+365*DAY)+".";
+  $("mcBtn").disabled=left===0;
+ }
+ async function render(){
+  const u=me();if(!u)return;
+  $("mcMsg").textContent="";quota(u);
+  try{await jdRenderCardArtwork(u,$("mcImg"))}catch(e){$("mcMsg").textContent="Impossible d'afficher la carte : "+(e.message||e)}
+ }
+ window.mcOpen=function(){if(!user){go("p-acc");return}go("p-carte");render()};
+ window.mcDl=async function(){const u=me();if(!u)return;try{const c=await jdRenderCardArtwork(u,$("mcImg")),a=document.createElement("a");a.download="Carte_JD_SEM_"+String(u.id||"Membre").replace(/[^a-z0-9_-]/gi,"_")+".png";a.href=c.toDataURL("image/png");document.body.appendChild(a);a.click();a.remove()}catch(e){$("mcMsg").textContent="Téléchargement impossible : "+e.message}};
+ window.mcPrint=async function(){const u=me();if(!u)return;try{const c=await jdRenderCardArtwork(u,$("mcImg")),w=window.open("","_blank");if(!w){$("mcMsg").textContent="Autorise les fenêtres contextuelles pour imprimer.";return}w.document.write('<!doctype html><html lang="fr"><meta charset="utf-8"><title>Carte JD SEM</title><style>@page{size:A4 landscape;margin:8mm}body{margin:0;display:grid;place-items:center;min-height:100vh}img{width:100%;height:auto;max-height:95vh;object-fit:contain}</style><img src="'+c.toDataURL("image/png")+'" onload="setTimeout(()=>window.print(),300)"></html>');w.document.close()}catch(e){$("mcMsg").textContent="Impression impossible : "+e.message}};
+ window.mcPhoto=async function(){
+  const u=me(),msg=$("mcMsg"),f=$("mcFile").files[0];if(!u)return;
+  msg.className="err";
+  if(!f){msg.textContent="Choisis d'abord une photo.";return}
+  if(recent(u).length>=MAXPH){quota(u);msg.textContent="Limite atteinte : "+MAXPH+" mises à jour par an.";return}
+  const prevP=u.photo,prevC=u.photoChanges;
+  try{
+   u.photo=await img(f);u.photoChanges=recent(u).concat(new Date().toISOString());
+   if(!save()){u.photo=prevP;u.photoChanges=prevC;msg.textContent="Stockage insuffisant : photo conservée.";return}
+   user=u;stocker("jd_user",u);hdr(u);$("mcFile").value="";msg.className="ok";msg.textContent="✓ Photo mise à jour.";quota(u);
+   await jdRenderCardArtwork(u,$("mcImg"));
+  }catch(e){u.photo=prevP;u.photoChanges=prevC;msg.textContent=e.message||"Mise à jour impossible."}
+ };
+ function buildCard(){
+  const p=document.createElement("div");p.id="p-carte";p.className="page";
+  p.innerHTML='<div class="ct"><div class="card" style="text-align:center"><h2 style="color:var(--v)">🪪 Ma carte de membre</h2><img id="mcImg" class="jd-card-art" alt="Carte de membre JD SEM MATHS IA" style="width:100%;height:auto"><div class="jd-card-actions"><button type="button" class="btn btn2" onclick="mcDl()">⬇ Télécharger (PNG)</button><button type="button" class="btn btn3" onclick="mcPrint()">🖨️ Imprimer / PDF</button></div><h3 style="text-align:left;color:var(--v)">📷 Mettre à jour ma photo</h3><p class="ok" id="mcQuota" style="text-align:left"></p><input id="mcFile" type="file" accept="image/*"><button type="button" class="btn" id="mcBtn" onclick="mcPhoto()">Mettre à jour ma photo</button><p class="err" id="mcMsg"></p><button type="button" class="btn btn3" onclick="go(\'p-ia\')">← Retour à mon espace</button></div></div>';
+  const f=document.querySelector("footer");f.parentNode.insertBefore(p,f);
+  $("openMemberCard").onclick=window.mcOpen;
+ }
+
+ /* ---------- Formulaires : libellés Gmail, accès au mot de passe oublié ---------- */
+ function tweakForms(){
+  const e=$("emailJD");if(e){e.placeholder="Adresse Gmail * (ex : nom@gmail.com)";const p=document.createElement("p");p.className="ok";p.textContent="Un même numéro peut créer jusqu'à "+MAXN+" comptes, chacun avec un Gmail valide et différent.";e.after(p)}
+  const l=$("numL");if(l){l.placeholder="Numéro ou adresse Gmail *";l.autocomplete="username";l.type="text"}
+  const fe=$("forgotEmail");if(fe)fe.placeholder="Adresse Gmail du compte";
+  ["forgotNew","forgotConfirm"].forEach(id=>{const i=$(id);if(!i)return;const w=document.createElement("div");w.className="pw";i.before(w);w.appendChild(i);const b=document.createElement("button");b.type="button";b.className="eye";b.setAttribute("aria-label","Afficher");b.textContent="👁️";b.onclick=()=>oeil(id,b);w.appendChild(b)});
+  const fp=document.querySelector("#p-forgot p.ok");if(fp)fp.textContent="Saisis le Gmail et le numéro de ton compte, puis choisis un nouveau mot de passe. Après 5 essais incorrects, la réinitialisation est bloquée 15 minutes. Si le compte a été créé sur un autre appareil, contacte le Fondateur.";
+  ["forgotConfirm"].forEach(id=>$(id).addEventListener("keydown",ev=>{if(ev.key==="Enter")jdResetForgottenPassword()}));
+  $("motL").addEventListener("keydown",ev=>{if(ev.key==="Enter")conn()});
+ }
+
+ /* ---------- Espace Fondateur : base des inscrits et profils ---------- */
+ let editId=null;
+ const sel=id=>inscrits.find(x=>x.id===id);
+ window.ipList=function(){
+  const q=norm($("ipSearch").value),box=$("ipList");
+  const by={};inscrits.forEach(u=>by[u.classe]=(by[u.classe]||0)+1);
+  $("ipStats").textContent=inscrits.length+" inscrit(s) • "+inscrits.filter(x=>x.public).length+" public(s) • "+Object.keys(by).map(k=>k+" : "+by[k]).join(" • ");
+  const l=inscrits.filter(u=>norm([u.id,u.nom,u.pre,u.num,u.email,u.classe].join(" ")).includes(q));
+  box.innerHTML=l.length?l.map(u=>'<div class="jd-member" style="cursor:pointer" onclick="ipOpen(\''+esc(u.id)+'\')">'+(u.photo?'<img src="'+u.photo+'" alt="">':'<div style="width:52px;height:52px;border-radius:50%;background:#e4f2ee;display:grid;place-items:center">√</div>')+'<div class="jd-mbody"><b>'+esc(u.pre+" "+u.nom)+'</b><br><small>'+esc(u.id)+" • "+esc(u.classe||"")+" • "+esc(u.num)+"<br>"+esc(u.email||"Gmail non renseigné")+" • "+fd(u.createdAt||Date.now())+'</small></div></div>').join(""):"Aucun inscrit.";
+ };
+ window.ipOpen=function(id){
+  const u=sel(id);if(!u)return;editId=id;
+  $("ipNom").value=u.nom||"";$("ipPre").value=u.pre||"";$("ipNum").value=u.num||"";$("ipMail").value=u.email||"";$("ipClasse").value=u.classe||"6e";$("ipPub").checked=!!u.public;
+  $("ipExp").value=(u.cardExpiresAt||addYear(u.createdAt)).slice(0,10);$("ipPw").value="";$("ipMsg").textContent="";
+  $("ipTitre").textContent="Profil de "+u.pre+" "+u.nom+" ("+u.id+")";$("ipPhotoInfo").textContent="Changements de photo sur 12 mois : "+recent(u).length+"/"+MAXPH;
+  $("ipEdit").style.display="";$("ipEdit").scrollIntoView({behavior:"smooth",block:"nearest"});
+ };
+ window.ipClose=function(){editId=null;$("ipEdit").style.display="none"};
+ window.ipSave=async function(){
+  const u=sel(editId),msg=$("ipMsg");if(!u)return;msg.className="err";
+  const nom=net($("ipNom").value),pre=net($("ipPre").value),num=normNum($("ipNum").value),mail=net($("ipMail").value).toLowerCase(),pw=$("ipPw").value,f=$("ipPhoto").files[0];
+  if(!nom||!pre||num.replace(/\D/g,"").length<6){msg.textContent="Nom, prénoms et numéro valide obligatoires.";return}
+  if(mail!==(u.email||"").toLowerCase()&&!gm(mail)){msg.textContent="Le Gmail est invalide.";return}
+  if(inscrits.some(x=>x!==u&&canon(x.email)===canon(mail))){msg.textContent="Ce Gmail est déjà utilisé par un autre compte.";return}
+  if(inscrits.filter(x=>x!==u&&x.num===num).length>=MAXN){msg.textContent="Ce numéro a déjà "+MAXN+" comptes.";return}
+  if(pw&&!pwOk(pw)){msg.textContent="Mot de passe provisoire : 8 caractères, majuscule, minuscule, chiffre et signe.";return}
+  const bak=JSON.stringify(u);
+  try{
+   Object.assign(u,{nom,pre,num,email:mail,classe:$("ipClasse").value,public:$("ipPub").checked});
+   const ex=$("ipExp").value;if(ex)u.cardExpiresAt=new Date(ex+"T23:59:00").toISOString();
+   if(f)u.photo=await img(f);
+   if(pw){u.salt=hex(crypto.getRandomValues(new Uint8Array(16)));u.mdp=await kdf(pw,u.salt,150000)}
+   if(!save())throw new Error("Stockage saturé.");
+   if(user&&user.id===u.id){user=u;stocker("jd_user",u)}
+   $("ipPhoto").value="";$("ipPw").value="";msg.className="ok";msg.textContent="✓ Profil enregistré."+(pw?" Transmets le mot de passe provisoire au membre.":"");
+   ipList();
+  }catch(e){const o=JSON.parse(bak);Object.keys(u).forEach(k=>delete u[k]);Object.assign(u,o);msg.textContent=e.message||"Enregistrement impossible."}
+ };
+ window.ipPhotoDel=function(){const u=sel(editId);if(!u||!confirm("Retirer la photo de ce membre ?"))return;u.photo="";save();ipList();$("ipMsg").className="ok";$("ipMsg").textContent="Photo retirée."};
+ window.ipQuota=function(){const u=sel(editId);if(!u)return;u.photoChanges=[];save();$("ipPhotoInfo").textContent="Changements de photo sur 12 mois : 0/"+MAXPH;$("ipMsg").className="ok";$("ipMsg").textContent="Quota de photo remis à zéro."};
+ window.ipDel=function(){const u=sel(editId);if(!u||!confirm("Supprimer définitivement le compte de "+u.pre+" "+u.nom+" ?"))return;inscrits.splice(inscrits.indexOf(u),1);save();ipClose();ipList()};
+ window.ipExport=function(kind){
+  if(!inscrits.length)return;
+  if(kind==="csv"){
+   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"',rows=[["ID","Nom","Prénoms","Numéro","Gmail","Classe","Public","Inscrit le","Carte valable jusqu'au"]].concat(inscrits.map(u=>[u.id,u.nom,u.pre,u.num,u.email,u.classe,u.public?"oui":"non",fd(u.createdAt||Date.now()),fd(u.cardExpiresAt||addYear(u.createdAt))]));
+   sauverBlob(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv"}),"inscrits_JD_SEM.csv");
+  }else sauverBlob(new Blob([JSON.stringify(inscrits)],{type:"application/json"}),"sauvegarde_inscrits_JD_SEM.json");
+ };
+ window.ipImport=async function(){
+  const f=$("ipImp").files[0],msg=$("ipMsg2");if(!f)return;msg.className="err";
+  try{
+   const a=JSON.parse(await f.text());if(!Array.isArray(a))throw new Error("Fichier non valide.");
+   let n=0;
+   a.forEach(u=>{if(!u||!u.id||!u.num||!u.salt||!u.mdp||inscrits.some(x=>x.id===u.id||canon(x.email)===canon(u.email))||inscrits.filter(x=>x.num===u.num).length>=MAXN)return;inscrits.push(u);n++});
+   if(!save())throw new Error("Stockage saturé.");
+   $("ipImp").value="";msg.className="ok";msg.textContent=n+" compte(s) ajouté(s).";ipList();
+  }catch(e){msg.textContent=e.message||"Import impossible."}
+ };
+ function buildFond(){
+  const P=$("fondPanel");if(!P||$("ipBox"))return;
+  const ref=[...P.children].find(el=>el.tagName==="H3"&&/Tableau de bord des membres/.test(el.textContent));
+  const h=document.createElement("h3");h.textContent="👥 Inscrits et profils";
+  const b=document.createElement("div");b.className="box";b.id="ipBox";
+  b.innerHTML='<p class="ok"><b>Base des inscrits de cet appareil.</b> Une inscription faite sur le téléphone d\'un élève n\'apparaît ici que lorsque la base en ligne sera connectée. Exporte ou importe la liste pour la sauvegarder.</p>'
+   +'<div id="ipStats" style="font-weight:800;color:var(--v);margin:6px 0"></div>'
+   +'<input id="ipSearch" placeholder="Rechercher (nom, ID, numéro, Gmail, classe)" oninput="ipList()"><div id="ipList"></div>'
+   +'<div id="ipEdit" style="display:none;border-top:2px solid var(--v2);margin-top:10px;padding-top:10px"><b id="ipTitre"></b>'
+   +'<input id="ipNom" placeholder="Nom"><input id="ipPre" placeholder="Prénoms"><input id="ipNum" placeholder="Numéro" inputmode="tel"><input id="ipMail" type="email" placeholder="Gmail">'
+   +'<select id="ipClasse" aria-label="Classe">'+CL.map(c=>"<option>"+c+"</option>").join("")+'</select>'
+   +'<label style="display:flex;gap:8px;align-items:center;font-size:13px"><input id="ipPub" type="checkbox" style="width:auto"> Visible dans l\'annuaire public</label>'
+   +'<label style="font-size:13px;font-weight:700">Carte valable jusqu\'au</label><input id="ipExp" type="date">'
+   +'<label style="font-size:13px;font-weight:700">Photo</label><input id="ipPhoto" type="file" accept="image/*"><p class="ok" id="ipPhotoInfo"></p>'
+   +'<button type="button" class="b s" onclick="ipPhotoDel()">Retirer la photo</button> <button type="button" class="b s" onclick="ipQuota()">Remettre le quota photo à zéro</button>'
+   +'<input id="ipPw" type="text" autocomplete="off" placeholder="Nouveau mot de passe provisoire (facultatif)">'
+   +'<p class="err" id="ipMsg"></p><button type="button" class="b" onclick="ipSave()">Enregistrer le profil</button> <button type="button" class="b s" onclick="ipClose()">Fermer</button> <button type="button" class="b s" onclick="ipDel()">Supprimer le compte</button></div>'
+   +'<div style="margin-top:10px"><button type="button" class="b s" onclick="ipExport(\'csv\')">⬇ Liste (CSV)</button> <button type="button" class="b s" onclick="ipExport(\'json\')">⬇ Sauvegarde (JSON)</button></div>'
+   +'<input id="ipImp" type="file" accept=".json,application/json"><button type="button" class="b s" onclick="ipImport()">Importer une sauvegarde</button><p class="ok" id="ipMsg2"></p>';
+  [h,b].forEach(el=>{el.dataset.cat="q";el.dataset.jdq="1";if(ref)P.insertBefore(el,ref);else P.appendChild(el)});
+  const _i=window.initFondMenu;
+  if(typeof _i==="function")window.initFondMenu=function(){_i.apply(this,arguments);document.querySelectorAll("#fondPanel [data-jdq]").forEach(e=>e.dataset.cat="q");fondTab("q")};
+  ipList();
+ }
+
+ window.jdH={gm,canon,pwOk,img,addYear,recent,fd,hdr,save};
+ tweakForms();lockProfile();buildCard();buildFond();
+})();
+
+</script>
+<script>
+/* ===== JD SEM MATHS IA : base en ligne Firebase (ajout). Sans configuration, rien ne change. ===== */
+(function(){
+ "use strict";
+ const FB_CONFIG={apiKey:"AIzaSyCUzGuiZTAfxdfFr27LoYT-8hdjMM1erc4",authDomain:"jd-sem-maths.firebaseapp.com",projectId:"jd-sem-maths",storageBucket:"jd-sem-maths.firebasestorage.app",messagingSenderId:"1075246620176",appId:"1:1075246620176:web:0129cd6cadcc3320f4b495"};
+ const MAXN=3,SDK="https://www.gstatic.com/firebasejs/10.12.5/firebase-";
+ const H=window.jdH;
+ let auth=null,db=null,ONLINE=false,ADM=false,OM=[],ek=null,lastReset=0;
+ const ERR={"auth/email-already-in-use":"Cette adresse Gmail est déjà associée à un compte.","auth/weak-password":"Mot de passe trop faible.","auth/invalid-email":"Adresse Gmail invalide.","auth/network-request-failed":"Connexion internet indisponible. Réessaie.","auth/too-many-requests":"Trop de tentatives. Réessaie dans quelques minutes.","auth/invalid-credential":"Identifiant ou mot de passe incorrect.","auth/wrong-password":"Identifiant ou mot de passe incorrect.","auth/user-not-found":"Identifiant ou mot de passe incorrect.","permission-denied":"Action refusée par la base de données.","phone-full":"Ce numéro a déjà "+MAXN+" comptes : c'est le maximum."};
+ const em=e=>ERR[e&&e.code]||(e&&e.message)||"Erreur inattendue.";
+ const gl={chk(){const g=lire("jd_g_fb",{n:0,t:0});return g.t>Date.now()?Math.ceil((g.t-Date.now())/60000):0},fail(){const g=lire("jd_g_fb",{n:0,t:0});g.n++;if(g.n>=6){g.t=Date.now()+10*60000;g.n=0}stocker("jd_g_fb",g)},ok(){stocker("jd_g_fb",{n:0,t:0})}};
+ const mirror=(uid,d)=>{const r=Object.assign({},d,{uid,salt:"",mdp:"",online:true}),i=inscrits.findIndex(x=>x.id===d.id);if(i>=0)inscrits[i]=r;else inscrits.push(r);stocker("jd_ins",inscrits);return r};
+ const pubSync=async(uid,u)=>{const r=db.doc("publicProfiles/"+uid);if(u.public&&!u.disabled)await r.set({id:u.id,nom:u.nom,pre:u.pre,classe:u.classe,photo:u.photo||""});else{try{await r.delete()}catch(_){}}};
+
+ /* ---------- Inscription en ligne ---------- */
+ async function signup(e){
+  e.preventDefault();
+  const err=$("errIns"),n=net($("nom").value),p=net($("pre").value),nu=normNum($("num").value),cl=$("classe").value,a=$("m1").value,b=$("m2").value,email=net($("emailJD").value).toLowerCase();
+  if(!n||!p||nu.replace(/\D/g,"").length<6){err.textContent="Renseigne le nom, les prénoms et un numéro valide.";return}
+  if(!H.gm(email)){err.textContent="Saisis une adresse Gmail valide (ex : prenom.nom@gmail.com).";return}
+  if(!H.pwOk(a)){err.textContent="Mot de passe : 8 caractères minimum, avec majuscule, minuscule, chiffre et signe.";return}
+  if(a!==b){err.textContent="Les deux mots de passe sont différents.";return}
+  const btn=e.target&&e.target.querySelector?e.target.querySelector("button.btn"):null;if(btn)btn.disabled=true;
+  err.textContent="Création du compte…";let cred=null,stage=0,rec=null;
+  try{
+   const photo=await H.img($("photoJD")?.files?.[0]);
+   cred=await auth.createUserWithEmailAndPassword(email,a);const uid=cred.user.uid,now=new Date().toISOString();
+   await db.runTransaction(async tx=>{
+    const pr=db.doc("phones/"+nu),cr=db.doc("meta/counter"),ps=await tx.get(pr),cs=await tx.get(cr);
+    const uids=ps.exists?(ps.data().uids||[]):[];
+    if(uids.length>=MAXN){const x=new Error("full");x.code="phone-full";throw x}
+    const n1=(cs.exists?cs.data().n:0)+1;
+    rec={id:"JD-"+String(n1).padStart(6,"0"),nom:n,pre:p,num:nu,email,classe:cl,public:!!$("publicJD")?.checked,photo,photoChanges:[],disabled:false,createdAt:now,cardIssuedAt:now,cardExpiresAt:H.addYear(now)};
+    tx.set(pr,{uids:uids.concat(uid)});tx.set(cr,{n:n1});tx.set(db.doc("members/"+uid),rec);
+   });
+   stage=1;
+   if(rec.public){try{await pubSync(uid,rec)}catch(_){}}
+   await cred.user.sendEmailVerification();
+   await auth.signOut();
+   $("m1").value=$("m2").value="";$("photoJD").value="";err.textContent="";$("numL").value=email;$("motL").value="";$("msgL").textContent="";
+   $("jdRegistrationMessage").textContent="Compte créé. Ton identifiant de membre est "+rec.id+". Un e-mail de vérification vient d'être envoyé à "+email+" : clique sur le lien (vérifie aussi les spams) avant de te connecter.";
+   go("p-registered");
+  }catch(x){
+   if(cred&&cred.user&&stage<1){try{await cred.user.delete()}catch(_){}}
+   err.textContent=em(x);
+  }finally{if(btn)btn.disabled=false}
+ }
+
+ /* ---------- Connexion en ligne (Gmail, ou numéro déjà connu de cet appareil) ---------- */
+ function resendBtn(on){
+  let b=$("fbResend");
+  if(!on){if(b)b.remove();return}
+  if(!b){b=document.createElement("button");b.id="fbResend";b.type="button";b.className="btn btn3";b.textContent="Renvoyer l'e-mail de vérification";$("msgL").after(b);
+   b.onclick=async()=>{try{await auth.currentUser.sendEmailVerification();$("msgL").textContent="E-mail renvoyé. Vérifie ta boîte de réception et les spams."}catch(x){$("msgL").textContent=em(x)}}}
+ }
+ async function login(){
+  const raw=net($("numL").value),m=$("motL").value,msg=$("msgL");resendBtn(false);
+  const lock=gl.chk();if(lock){msg.textContent="Trop de tentatives. Réessaie dans "+lock+" min.";return}
+  let email=raw.toLowerCase();
+  if(!raw.includes("@")){
+   const nu=normNum(raw),l=inscrits.filter(x=>x.num===nu&&x.email);
+   if(l.length!==1){msg.textContent=l.length?"Plusieurs comptes utilisent ce numéro : saisis ton adresse Gmail.":"Saisis ton adresse Gmail pour te connecter.";return}
+   email=l[0].email;
+  }
+  if(!email||!m){msg.textContent="Renseigne ton identifiant et ton mot de passe.";return}
+  msg.textContent="Connexion…";
+  try{
+   await auth.signInWithEmailAndPassword(email,m);
+   await auth.currentUser.reload();const fu=auth.currentUser;
+   if(!fu.emailVerified){msg.textContent="Ton Gmail n'est pas encore vérifié. Ouvre l'e-mail reçu (vérifie aussi les spams) et clique sur le lien.";resendBtn(true);return}
+   const s=await db.doc("members/"+fu.uid).get();
+   if(!s.exists){await auth.signOut();msg.textContent="Compte incomplet : contacte le Fondateur.";return}
+   const d=s.data();
+   if(d.disabled){await auth.signOut();msg.textContent="Compte suspendu : contacte le Fondateur.";return}
+   gl.ok();const rec=mirror(fu.uid,d);msg.textContent="";$("motL").value="";user=rec;entrer(rec);
+  }catch(x){if(/invalid-credential|wrong-password|user-not-found/.test(x.code||""))gl.fail();msg.textContent=em(x)}
+ }
+
+ /* ---------- Mot de passe oublié : lien officiel envoyé par e-mail ---------- */
+ async function reset(){
+  const msg=$("forgotMsg"),email=net($("forgotEmail").value).toLowerCase();msg.className="err";
+  if(!/^\S+@\S+\.\S+$/.test(email)){msg.textContent="Saisis l'adresse Gmail de ton compte.";return}
+  if(Date.now()-lastReset<60000){msg.textContent="Patiente une minute avant de redemander un lien.";return}
+  try{await auth.sendPasswordResetEmail(email);lastReset=Date.now();msg.className="ok";msg.textContent="✓ Si un compte existe avec ce Gmail, un lien de réinitialisation vient d'être envoyé. Ouvre-le, choisis ton nouveau mot de passe, puis reviens te connecter. Pense à vérifier les spams."}
+  catch(x){msg.textContent=em(x)}
+ }
+ function forgotUi(){
+  ["forgotNum"].forEach(i=>{if($(i))$(i).style.display="none"});
+  ["forgotNew","forgotConfirm"].forEach(i=>{const w=$(i)&&$(i).parentNode;if(w)w.style.display="none"});
+  const p=document.querySelector("#p-forgot p.ok");if(p)p.textContent="Saisis le Gmail de ton compte : tu reçois un lien sécurisé pour choisir un nouveau mot de passe.";
+  const b=document.querySelector('#p-forgot [onclick="jdResetForgottenPassword()"]');if(b)b.textContent="ENVOYER LE LIEN";
+ }
+
+ /* ---------- Photo, annuaire, déconnexion ---------- */
+ function wrapUser(){
+  const _mp=window.mcPhoto;
+  window.mcPhoto=async function(){
+   await _mp.apply(this,arguments);
+   const fu=auth.currentUser,u=user&&inscrits.find(x=>x.id===user.id);
+   if(!fu||!u||u.uid!==fu.uid)return;
+   try{await db.doc("members/"+fu.uid).update({photo:u.photo||"",photoChanges:u.photoChanges||[]});await pubSync(fu.uid,u)}
+   catch(x){$("mcMsg").className="err";$("mcMsg").textContent="Photo changée sur cet appareil mais non enregistrée en ligne : "+em(x)}
+  };
+  const _lo=window.logout;window.logout=function(){try{auth.signOut()}catch(_){}return _lo.apply(this,arguments)};
+  window.jdShowDirectory=async function(){
+   const box=$("jdPublicList");if(!box)return;go("p-directory");box.textContent="Chargement…";
+   try{const s=await db.collection("publicProfiles").get(),l=s.docs.map(d=>d.data());
+    box.innerHTML=l.length?l.map(u=>'<div class="jd-member">'+(u.photo?'<img src="'+u.photo+'" alt="">':'<div style="width:52px;height:52px;border-radius:50%;background:#e4f2ee;display:grid;place-items:center">√</div>')+'<div class="jd-mbody"><b>'+esc((u.pre||"")+" "+(u.nom||""))+'</b><br><small>'+esc(u.id||"")+" • "+esc(u.classe||"")+'</small></div></div>').join(""):"Aucun profil public pour le moment."}
+   catch(x){box.textContent="Annuaire indisponible : "+em(x)}
+  };
+ }
+
+ /* ---------- Espace Fondateur : base en ligne ---------- */
+ async function admLoad(){const s=await db.collection("members").orderBy("createdAt","desc").get();OM=s.docs.map(d=>Object.assign({},d.data(),{uid:d.id}))}
+ const mem=k=>OM.find(x=>x.uid===k);
+ function admUi(){
+  $("fbLog").style.display=ADM?"none":"";$("fbOn").style.display=ADM?"":"none";
+  $("fbSt").textContent=!FB_CONFIG?"Non connectée : la configuration Firebase n'est pas encore installée.":!ONLINE?"Hors ligne : Firebase est injoignable, l'appli fonctionne en mode appareil.":ADM?"✓ Connectée : tu vois tous les inscrits en ligne ("+OM.length+").":"Connectée. Connecte-toi avec ton Gmail administrateur pour voir tous les inscrits.";
+  if(!ONLINE)$("fbLog").style.display="none";
+  if($("ipList"))ipList();
+ }
+ window.fbAdmin=async function(){
+  const m=net($("fbMail").value).toLowerCase(),p=$("fbPw").value,msg=$("fbMsg");msg.className="err";
+  if(!m||!p){msg.textContent="Saisis ton Gmail et ton mot de passe.";return}
+  try{await auth.signInWithEmailAndPassword(m,p);await admLoad();ADM=true;$("fbPw").value="";msg.textContent="";admUi()}
+  catch(x){try{await auth.signOut()}catch(_){}msg.textContent=x.code==="permission-denied"?"Ce compte n'est pas administrateur (vérifie son Gmail dans les règles, et qu'il est vérifié).":em(x)}
+ };
+ window.fbRefresh=async function(){try{await admLoad();admUi()}catch(x){$("fbMsg").textContent=em(x)}};
+ window.fbBye=async function(){ADM=false;OM=[];try{await auth.signOut()}catch(_){}admUi()};
+ function admOverrides(){
+  const L={list:window.ipList,open:window.ipOpen,save:window.ipSave,del:window.ipDel,photo:window.ipPhotoDel,quota:window.ipQuota,exp:window.ipExport};
+  window.ipList=function(){
+   if(!ADM)return L.list();
+   const q=norm($("ipSearch").value),by={};OM.forEach(u=>by[u.classe]=(by[u.classe]||0)+1);
+   $("ipStats").textContent=OM.length+" inscrit(s) en ligne • "+OM.filter(x=>x.disabled).length+" suspendu(s) • "+Object.keys(by).map(k=>k+" : "+by[k]).join(" • ");
+   const l=OM.filter(u=>norm([u.id,u.nom,u.pre,u.num,u.email,u.classe].join(" ")).includes(q));
+   $("ipList").innerHTML=l.length?l.map(u=>'<div class="jd-member" style="cursor:pointer" onclick="ipOpen(\''+esc(u.uid)+'\')">'+(u.photo?'<img src="'+u.photo+'" alt="">':'<div style="width:52px;height:52px;border-radius:50%;background:#e4f2ee;display:grid;place-items:center">√</div>')+'<div class="jd-mbody"><b>'+esc(u.pre+" "+u.nom)+(u.disabled?" ⛔":"")+'</b><br><small>'+esc(u.id)+" • "+esc(u.classe||"")+" • "+esc(u.num)+"<br>"+esc(u.email||"")+" • "+H.fd(u.createdAt||Date.now())+'</small></div></div>').join(""):"Aucun inscrit.";
+  };
+  window.ipOpen=function(k){
+   if(!ADM)return L.open(k);
+   const u=mem(k);if(!u)return;ek=k;
+   $("ipNom").value=u.nom||"";$("ipPre").value=u.pre||"";$("ipNum").value=u.num||"";$("ipMail").value=u.email||"";$("ipMail").disabled=true;$("ipClasse").value=u.classe||"6e";$("ipPub").checked=!!u.public;
+   $("ipExp").value=(u.cardExpiresAt||"").slice(0,10);$("ipPw").style.display="none";$("ipMsg").textContent="";
+   $("ipTitre").textContent="Profil de "+u.pre+" "+u.nom+" ("+u.id+")";$("ipPhotoInfo").textContent="Changements de photo sur 12 mois : "+H.recent(u).length+"/3";
+   const d=document.querySelector('#ipEdit [onclick="ipDel()"]');if(d)d.textContent=u.disabled?"Réactiver le compte":"Suspendre le compte";
+   let r=$("ipReset");if(!r){r=document.createElement("button");r.id="ipReset";r.type="button";r.className="b s";r.textContent="Envoyer un lien de nouveau mot de passe";r.onclick=async()=>{try{await auth.sendPasswordResetEmail(mem(ek).email);$("ipMsg").className="ok";$("ipMsg").textContent="Lien envoyé à "+mem(ek).email}catch(x){$("ipMsg").className="err";$("ipMsg").textContent=em(x)}};$("ipPw").after(r)}
+   r.style.display="";$("ipEdit").style.display="";$("ipEdit").scrollIntoView({behavior:"smooth",block:"nearest"});
+  };
+  const patch=async(patch,ok)=>{const u=mem(ek),msg=$("ipMsg");msg.className="err";try{await db.doc("members/"+u.uid).update(patch);Object.assign(u,patch);await pubSync(u.uid,u);msg.className="ok";msg.textContent=ok;admUi()}catch(x){msg.textContent=em(x)}};
+  window.ipSave=async function(){
+   if(!ADM)return L.save();
+   const u=mem(ek),msg=$("ipMsg");if(!u)return;msg.className="err";
+   const nom=net($("ipNom").value),pre=net($("ipPre").value),num=normNum($("ipNum").value),f=$("ipPhoto").files[0],ex=$("ipExp").value;
+   if(!nom||!pre||num.replace(/\D/g,"").length<6){msg.textContent="Nom, prénoms et numéro valide obligatoires.";return}
+   try{
+    const p={nom,pre,num,classe:$("ipClasse").value,public:$("ipPub").checked};
+    if(ex)p.cardExpiresAt=new Date(ex+"T23:59:00").toISOString();
+    if(f)p.photo=await H.img(f);
+    if(num!==u.num){
+     await db.runTransaction(async tx=>{
+      const o=db.doc("phones/"+u.num),nn=db.doc("phones/"+num),os=await tx.get(o),ns=await tx.get(nn),nu=ns.exists?(ns.data().uids||[]):[];
+      if(nu.length>=MAXN){const x=new Error("full");x.code="phone-full";throw x}
+      tx.set(nn,{uids:nu.concat(u.uid)});if(os.exists)tx.set(o,{uids:(os.data().uids||[]).filter(x=>x!==u.uid)});tx.update(db.doc("members/"+u.uid),p);
+     });
+     Object.assign(u,p);await pubSync(u.uid,u);$("ipPhoto").value="";msg.className="ok";msg.textContent="✓ Profil enregistré en ligne.";admUi();
+    }else{await patch(p,"✓ Profil enregistré en ligne.");$("ipPhoto").value=""}
+   }catch(x){msg.textContent=em(x)}
+  };
+  window.ipPhotoDel=async function(){if(!ADM)return L.photo();if(mem(ek)&&confirm("Retirer la photo de ce membre ?"))await patch({photo:""},"Photo retirée.")};
+  window.ipQuota=async function(){if(!ADM)return L.quota();if(mem(ek)){await patch({photoChanges:[]},"Quota de photo remis à zéro.");$("ipPhotoInfo").textContent="Changements de photo sur 12 mois : 0/3"}};
+  window.ipDel=async function(){if(!ADM)return L.del();const u=mem(ek);if(u&&confirm((u.disabled?"Réactiver":"Suspendre")+" le compte de "+u.pre+" "+u.nom+" ?"))await patch({disabled:!u.disabled},u.disabled?"Compte suspendu.":"Compte réactivé.")};
+  window.ipExport=function(kind){
+   if(!ADM)return L.exp(kind);if(!OM.length)return;
+   if(kind==="csv"){const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"',rows=[["ID","Nom","Prénoms","Numéro","Gmail","Classe","Public","Suspendu","Inscrit le","Carte valable jusqu'au"]].concat(OM.map(u=>[u.id,u.nom,u.pre,u.num,u.email,u.classe,u.public?"oui":"non",u.disabled?"oui":"non",H.fd(u.createdAt||Date.now()),H.fd(u.cardExpiresAt||Date.now())]));
+    sauverBlob(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv"}),"inscrits_JD_SEM.csv")}
+   else sauverBlob(new Blob([JSON.stringify(OM)],{type:"application/json"}),"sauvegarde_inscrits_JD_SEM.json");
+  };
+ }
+ function buildAdm(){
+  const B=$("ipBox");if(!B||$("fbBox"))return;
+  const d=document.createElement("div");d.id="fbBox";d.style.cssText="border:1px dashed var(--v2);padding:8px;border-radius:8px;margin-bottom:10px";
+  d.innerHTML='<b>☁️ Base en ligne</b><p class="ok" id="fbSt"></p><div id="fbLog"><input id="fbMail" type="email" placeholder="Ton Gmail administrateur" autocomplete="username"><input id="fbPw" type="password" placeholder="Ton mot de passe" autocomplete="current-password"><button type="button" class="b" onclick="fbAdmin()">Se connecter à la base</button></div><div id="fbOn" style="display:none"><button type="button" class="b s" onclick="fbRefresh()">🔄 Actualiser</button> <button type="button" class="b s" onclick="fbBye()">Se déconnecter</button></div><p class="err" id="fbMsg"></p>';
+  B.insertBefore(d,B.firstChild);
+ }
+
+ async function init(){
+  buildAdm();
+  if(!FB_CONFIG){admUi();return}
+  try{
+   for(const m of ["app","auth","firestore"])await loadScript(SDK+m+"-compat.js");
+   firebase.initializeApp(FB_CONFIG);auth=firebase.auth();auth.languageCode="fr";db=firebase.firestore();
+   window.insc=signup;window.conn=login;window.jdResetForgottenPassword=reset;
+   wrapUser();admOverrides();forgotUi();ONLINE=true;
+   let first=true;
+   auth.onAuthStateChanged(async fu=>{
+    if(first){first=false;if(fu&&!user){try{await auth.signOut()}catch(_){}return}}
+    if(fu&&user&&user.uid===fu.uid){try{const s=await db.doc("members/"+fu.uid).get();if(s.exists){if(s.data().disabled){logout();return}user=mirror(fu.uid,s.data())}}catch(_){}}
+   });
+  }catch(e){ONLINE=false}
+  admUi();
+ }
+ init();
+})();
+
+</script>
 </body>
 </html>
