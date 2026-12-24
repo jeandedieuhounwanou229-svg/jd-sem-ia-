@@ -7,11 +7,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.85em' font-size='85'%3E%E2%88%9A%3C/text%3E%3C/svg%3E">
 <meta name="theme-color" content="#075E54">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>
-(function(){var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#075E54"/><circle cx="256" cy="256" r="190" fill="#fff"/><text x="256" y="350" font-size="260" font-weight="800" text-anchor="middle" fill="#075E54" font-family="sans-serif">\u221A</text></svg>';
-var m={name:"JD SEM MATHS IA",short_name:"Maths IA",lang:"fr",start_url:location.href.split("#")[0],display:"standalone",background_color:"#075E54",theme_color:"#075E54",icons:[{src:"data:image/svg+xml,"+encodeURIComponent(svg),sizes:"any",type:"image/svg+xml"}]};
-var l=document.createElement("link");l.rel="manifest";l.href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify(m));document.head.appendChild(l)})();
-</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="JD SEM MATHS IA">
+<meta name="apple-mobile-web-app-title" content="JD SEM MATHS">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -282,7 +284,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <div class="box"><textarea id="consigne" maxlength="1500" placeholder="Ex : réponds toujours avec des exemples béninois (FCFA, marché...)"></textarea><button class="b" onclick="sauverConsigne()">Enregistrer</button><p class="ok" id="msgCons">Publication automatique : tous les élèves en profitent.</p></div>
   <h3>🧠 Serveur IA & WhatsApp (optionnel)</h3>
   <p class="ok">Inutile pour démarrer : l'IA gratuite fonctionne déjà. Le serveur sert à brancher une IA plus puissante (payante, avec ta propre clé). Le numéro WhatsApp sert à recevoir les questions notées 👎.</p>
-  <div class="box"><input id="proxyUrl" placeholder="URL du serveur IA (https://...)"><input id="waNum" placeholder="Ton WhatsApp avec indicatif, sans + (ex : 22997000000)" inputmode="tel"><button class="b" onclick="sauverServeur()">Sauver</button><p class="ok" id="msgSrv"></p><button class="b s" onclick="copierServeur()">📋 Copier le code du serveur IA</button><p class="ok">À coller dans un Worker Cloudflare : secret ANTHROPIC_API_KEY ; variables ORIGIN (adresse de ton site) et FIREBASE_API_KEY (apiKey Firebase). Ce serveur lit les photos, cherche sur internet et réserve l'IA aux membres connectés.</p></div>
+  <div class="box"><input id="proxyUrl" placeholder="URL du serveur IA (https://...)"><input id="waNum" placeholder="Ton WhatsApp avec indicatif, sans + (ex : 22997000000)" inputmode="tel"><button class="b" onclick="sauverServeur()">Sauver</button><p class="ok" id="msgSrv"></p><button class="b s" onclick="copierServeur()">📋 Copier le code du serveur IA</button><p class="ok">À coller dans le Worker Cloudflare « jd-sem-maths » : secret AI_KEY (clé Groq gratuite gsk_…) ; variables ORIGIN (adresse du site), FIREBASE_API_KEY, AI_MODEL (llama-3.3-70b-versatile). 100 % gratuit : Groq, modèles de secours, recherche Wikipédia, limite de 60 questions par jour et par élève. Pour passer à Anthropic plus tard : changer seulement AI_KEY et AI_MODEL.</p></div>
   <h3>🧾 Corrigés types</h3>
   <div class="box"><input id="cgTitre" placeholder="Titre (ex : Pythagore, calcul de l'hypoténuse)"><textarea id="cgEnonce" placeholder="Énoncé type..."></textarea><textarea id="cgRaison" placeholder="Raisonnement complet, étape par étape..."></textarea><button class="b" onclick="ajouterCorrige()">Ajouter le corrigé</button><p class="ok" id="msgCg"></p></div>
   <h3>👎 Questions à corriger</h3>
@@ -312,73 +314,228 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </section>
 
 <script type="text/plain" id="workerSrc">
-// JD SEM MATHS IA — Serveur IA v2 (Cloudflare Worker)
-// Secret : ANTHROPIC_API_KEY
-// Variables : ORIGIN (adresse exacte du site, ex : https://nom.github.io), FIREBASE_API_KEY (apiKey du projet Firebase),
-//             MODEL (facultatif), DAILY_LIMIT (facultatif, 60 questions par membre et par jour)
-// Facultatif : un espace KV lié sous le nom QUOTA active la limite quotidienne par membre.
+// JD SEM MATHS IA : Serveur IA v3 (Cloudflare Worker), 100 % GRATUIT par défaut
+//
+// SECRETS (Cloudflare > Worker > Settings > Variables and Secrets > type « Secret ») :
+//   AI_KEY         clé du fournisseur principal. Groq : commence par gsk_   (plus tard Anthropic : sk-ant-)
+//   BACKUP_KEY     (facultatif) clé de secours, ex. Hugging Face : hf_
+// VARIABLES (type « Texte ») :
+//   ORIGIN            adresse exacte du site, ex. https://nom.github.io      (sécurité)
+//   FIREBASE_API_KEY  apiKey du projet Firebase                               (réserve l'IA aux membres)
+//   AI_MODEL          modèle principal (défaut Groq : llama-3.3-70b-versatile)
+//   MATH_MODEL        modèle pour les calculs difficiles (défaut : qwen/qwen3-32b ; « none » pour désactiver)
+//   AI_ALT            modèles de secours du même fournisseur, séparés par des virgules
+//   BACKUP_MODEL      modèle de secours (défaut Hugging Face : Qwen/Qwen2.5-72B-Instruct)
+//   DAILY_LIMIT       questions par membre et par jour (défaut 60)
+// LIAISONS (facultatif) : KV nommé QUOTA (limite quotidienne) ; Workers AI nommé AI (dernier secours gratuit).
+//
+// PASSER À ANTHROPIC PLUS TARD : remplacer seulement AI_KEY (sk-ant-...) et AI_MODEL (nom du modèle Claude).
+// Le fournisseur est reconnu automatiquement d'après la clé. Rien à changer dans index.html.
+
+const GROQ="https://api.groq.com/openai/v1/chat/completions";
+const HF="https://router.huggingface.co/v1/chat/completions";
+const DEF={groq:"llama-3.3-70b-versatile",hf:"Qwen/Qwen2.5-72B-Instruct",anthropic:"claude-sonnet-5-5"};
+const ALT="qwen/qwen3-32b,openai/gpt-oss-120b,llama-3.1-8b-instant";
+const VISION="meta-llama/llama-4-scout-17b-16e-instruct";
+const kind=k=>/^sk-ant-/.test(k||"")?"anthropic":/^hf_/.test(k||"")?"hf":"groq";
+const MATHY=/(résous|resous|calcul|équation|equation|inéquation|dérivée|derivee|primitive|intégrale|integrale|limite|démontre|demontre|prouve|système|systeme|factoris|développ|developp|suite|probabilit|trigonom|vecteur|théorème|theoreme|thalès|pythagore|fonction|\d\s*[+\-×÷*/^=]\s*\d|\\frac|\\int|\\sum|√)/i;
+
+function mkFilter(){
+ let inT=false,buf="";
+ const part=(s,tag)=>{for(let k=Math.min(s.length,tag.length-1);k>0;k--)if(tag.startsWith(s.slice(-k)))return k;return 0};
+ const f=t=>{buf+=t;let out="";for(;;){
+  if(inT){const i=buf.indexOf("</think>");if(i<0){buf=buf.slice(-8);return out}buf=buf.slice(i+8);inT=false}
+  else{const i=buf.indexOf("<think>");if(i<0){const k=part(buf,"<think>");out+=buf.slice(0,buf.length-k);buf=buf.slice(buf.length-k);return out}out+=buf.slice(0,i);buf=buf.slice(i+7);inT=true}
+ }};
+ f.flush=()=>{const r=inT?"":buf;buf="";return r};
+ return f;
+}
+const clean=t=>String(t||"").replace(/<think>[\s\S]*?<\/think>/g,"").trim();
+
+async function wiki(q){
+ try{
+  const u="https://fr.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=3&gsrsearch="+encodeURIComponent(q.slice(0,150))+"&prop=extracts%7Cinfo&exintro=1&explaintext=1&exchars=900&inprop=url";
+  const r=await fetch(u,{headers:{"user-agent":"JD-SEM-MATHS/1.0 (education)"}});
+  const j=await r.json(),p=Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>a.index-b.index);
+  return p.map(x=>({title:x.title,url:x.fullurl||("https://fr.wikipedia.org/?curid="+x.pageid),text:String(x.extract||"").trim()})).filter(x=>x.text);
+ }catch(e){return[]}
+}
+
 export default{async fetch(req,env,ctx){
- const H={"Access-Control-Allow-Origin":env.ORIGIN||"*","Access-Control-Allow-Headers":"content-type, authorization","Access-Control-Allow-Methods":"POST,OPTIONS","Vary":"Origin"};
+ const H={"Access-Control-Allow-Origin":env.ORIGIN||"*","Access-Control-Allow-Headers":"content-type, authorization","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Vary":"Origin"};
  const J=(o,s)=>new Response(JSON.stringify(o),{status:s||200,headers:{...H,"content-type":"application/json"}});
  if(req.method==="OPTIONS")return new Response(null,{headers:H});
+ if(req.method==="GET"){
+  const k=kind(env.AI_KEY);
+  return J({ok:true,service:"JD SEM MATHS IA",fournisseur:env.AI_KEY?k:"clé AI_KEY absente",modele:env.AI_MODEL||DEF[k],secours_hf:!!env.BACKUP_KEY,workers_ai:!!env.AI,quota_kv:!!env.QUOTA,verif_membres:!!env.FIREBASE_API_KEY});
+ }
  if(req.method!=="POST")return new Response("OK",{headers:H});
  if(env.ORIGIN&&req.headers.get("origin")!==env.ORIGIN)return J({error:"Interdit"},403);
+
+ /* --- membres connectés uniquement --- */
  let uid="anonyme";
  if(env.FIREBASE_API_KEY){
   const tk=(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");
   if(!tk)return J({error:"Connexion requise"},401);
-  try{
-   const v=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key="+env.FIREBASE_API_KEY,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({idToken:tk})});
-   const vj=await v.json(),u=vj.users&&vj.users[0];
-   if(!u||!u.emailVerified)return J({error:"Compte non vérifié"},401);
-   uid=u.localId;
-  }catch(e){return J({error:"Vérification impossible"},401)}
+  const C=(globalThis.__tk=globalThis.__tk||new Map()),hit=C.get(tk);
+  if(hit&&hit.exp>Date.now())uid=hit.uid;
+  else{
+   try{
+    const v=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key="+env.FIREBASE_API_KEY,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({idToken:tk})});
+    const vj=await v.json(),u=vj.users&&vj.users[0];
+    if(!u||!u.emailVerified)return J({error:"Compte non vérifié"},401);
+    uid=u.localId;C.set(tk,{uid,exp:Date.now()+300000});if(C.size>500)C.clear();
+   }catch(e){return J({error:"Vérification impossible"},401)}
+  }
  }
+ /* --- quota quotidien (ne bloque jamais l'appli si KV est indisponible) --- */
  if(env.QUOTA){
-  const k="q:"+uid+":"+new Date().toISOString().slice(0,10),n=+(await env.QUOTA.get(k)||0),lim=+env.DAILY_LIMIT||60;
-  if(n>=lim)return J({text:"Tu as atteint ta limite de "+lim+" questions pour aujourd'hui. Reviens demain, bon courage !"});
-  await env.QUOTA.put(k,String(n+1),{expirationTtl:172800});
+  try{
+   const k="q:"+uid+":"+new Date().toISOString().slice(0,10),n=+(await env.QUOTA.get(k)||0),lim=+env.DAILY_LIMIT||60;
+   if(n>=lim)return J({text:"Tu as atteint ta limite de "+lim+" questions pour aujourd'hui. Reviens demain, bon courage !"});
+   await env.QUOTA.put(k,String(n+1),{expirationTtl:172800});
+  }catch(e){}
  }
+
  let b;try{b=await req.json()}catch(e){return J({error:"Requête invalide"},400)}
  const all=Array.isArray(b.messages)?b.messages:[];
- const system=all.filter(m=>m.role==="system").map(m=>String(m.content)).join("\n").slice(0,14000);
- let msgs=all.filter(m=>m.role==="user"||m.role==="assistant").slice(-12).map(m=>({role:m.role,content:String(m.content).slice(0,5000)}));
+ let system=all.filter(m=>m.role==="system").map(m=>String(m.content)).join("\n").slice(0,9000);
+ const msgs=all.filter(m=>m.role==="user"||m.role==="assistant").slice(-10).map(m=>({role:m.role,content:String(m.content).slice(0,4000)}));
  while(msgs.length&&msgs[0].role!=="user")msgs.shift();
  if(!msgs.length)return J({error:"Message vide"},400);
+ const lastQ=msgs[msgs.length-1].content;
  const im=typeof b.image==="string"&&b.image.length<7000000?/^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+\/=]+)$/.exec(b.image):null;
- if(im){const last=msgs[msgs.length-1];if(last.role==="user")last.content=[{type:"image",source:{type:"base64",media_type:im[1],data:im[2]}},{type:"text",text:last.content}]}
- const body={model:env.MODEL||"claude-sonnet-5-5",max_tokens:3000,system,messages:msgs};
- if(b.web===true)body.tools=[{type:"web_search_20250305",name:"web_search",max_uses:4}];
- if(b.stream===true&&b.web!==true){
+ const wantStream=b.stream===true&&b.web!==true;
+
+ /* --- plan des fournisseurs, du meilleur au dernier secours --- */
+ const pk=kind(env.AI_KEY),plan=[];
+ if(env.AI_KEY){
+  const main=env.AI_MODEL||DEF[pk];
+  if(pk==="anthropic")plan.push({t:"anthropic",key:env.AI_KEY,model:main});
+  else{
+   const url=pk==="hf"?HF:(env.AI_BASE_URL||GROQ),names=[];
+   const mm=env.MATH_MODEL===undefined?"qwen/qwen3-32b":env.MATH_MODEL;
+   if(im&&pk==="groq")names.push(env.VISION_MODEL||VISION);
+   if(!im&&pk==="groq"&&mm&&mm!=="none"&&MATHY.test(lastQ))names.push(mm);
+   if(!im||pk!=="groq")names.push(main);
+   (env.AI_ALT||(pk==="groq"?ALT:"")).split(",").map(s=>s.trim()).filter(Boolean).forEach(n=>{if(!im)names.push(n)});
+   [...new Set(names)].forEach(n=>plan.push({t:"openai",url,key:env.AI_KEY,model:n}));
+  }
+ }
+ if(env.BACKUP_KEY&&!im){
+  const bk=kind(env.BACKUP_KEY);
+  if(bk==="anthropic")plan.push({t:"anthropic",key:env.BACKUP_KEY,model:env.BACKUP_MODEL||DEF.anthropic});
+  else plan.push({t:"openai",url:bk==="hf"?HF:GROQ,key:env.BACKUP_KEY,model:env.BACKUP_MODEL||DEF[bk]});
+ }
+ if(env.AI&&!im)plan.push({t:"cf",model:env.CF_MODEL||"@cf/meta/llama-3.3-70b-instruct-fp8-fast"});
+ if(!plan.length)return J({text:"",error:"Aucune clé IA configurée (AI_KEY)."});
+
+ /* --- recherche web gratuite (Wikipédia), sauf avec Anthropic qui a son propre outil --- */
+ let sources=[];
+ const useWiki=b.web===true&&!(plan[0]&&plan[0].t==="anthropic");
+ if(useWiki){
+  const q=lastQ.replace(/(fais|fait|peux|peut)[- ]?(moi)?|une? recherche|recherche|cherche|sur internet|sur le web|s'il te pla[iî]t|svp|stp/gi," ").replace(/\s+/g," ").trim()||lastQ;
+  const res=await wiki(q);
+  if(res.length){
+   sources=res.map(r=>({title:r.title+" (Wikipédia)",url:r.url}));
+   system+="\n\nRÉSULTATS DE RECHERCHE WEB (Wikipédia). Appuie-toi dessus pour les faits (dates, personnes, définitions), distingue-les de ce que tu déduis, et ne cite que ces pages :\n"+res.map((r,i)=>"["+(i+1)+"] "+r.title+" : "+r.text).join("\n");
+  }
+ }
+
+ const errs=[];
+ for(const c of plan){
+  try{
+   const out=await call(c,{env,ctx,system,msgs,im,wantStream,web:b.web===true,H});
+   if(out.stream)return out.stream;
+   if(out.text){return J({text:out.text,sources:(out.sources&&out.sources.length?out.sources:sources).slice(0,6),model:c.model})}
+   errs.push(c.model+": réponse vide");
+  }catch(e){errs.push(c.model+": "+String(e.message||e).slice(0,120))}
+ }
+ return J({text:"",error:"Aucun modèle disponible pour le moment",tried:errs});
+}};
+
+function sse(src,H,pick,filterThink){
+ const ts=new TransformStream(),wr=ts.writable.getWriter(),enc=new TextEncoder(),dec=new TextDecoder(),flt=filterThink?mkFilter():null;
+ const send=o=>wr.write(enc.encode("data: "+JSON.stringify(o)+"\n\n"));
+ const emit=async t=>{if(!t)return;const s=flt?flt(t):t;if(s)await send({t:s})};
+ const pump=(async()=>{
+  const rd=src.getReader();let buf="";
+  try{
+   for(;;){
+    const x=await rd.read();if(x.done)break;
+    buf+=dec.decode(x.value,{stream:true});let k;
+    while((k=buf.indexOf("\n"))>=0){
+     const line=buf.slice(0,k).trim();buf=buf.slice(k+1);
+     if(!line.startsWith("data:"))continue;const d=line.slice(5).trim();if(!d||d==="[DONE]")continue;
+     let o;try{o=JSON.parse(d)}catch(_){continue}
+     if(o&&o.type==="error"){await send({e:(o.error&&o.error.message)||"Erreur"});continue}
+     await emit(pick(o));
+    }
+   }
+   if(flt){const r=flt.flush();if(r)await send({t:r})}
+  }catch(e){try{await send({e:"Flux interrompu"})}catch(_){}}
+  finally{try{await wr.write(enc.encode("data: [DONE]\n\n"))}catch(_){}try{await wr.close()}catch(_){}}
+ })();
+ return{pump,res:new Response(ts.readable,{headers:{...H,"content-type":"text/event-stream; charset=utf-8","cache-control":"no-cache"}})};
+}
+
+async function call(c,x){
+ const {env,ctx,system,msgs,im,wantStream,web,H}=x;
+ if(c.t==="openai"){
+  const m2=msgs.map(m=>({role:m.role,content:m.content}));
+  if(im){const l=m2[m2.length-1];l.content=[{type:"text",text:l.content},{type:"image_url",image_url:{url:"data:"+im[1]+";base64,"+im[2]}}]}
+  const body={model:c.model,messages:[{role:"system",content:system}].concat(m2),max_tokens:1800,temperature:0.3,stream:wantStream};
+  const reasoning=/qwen3|qwq|deepseek|r1|gpt-oss/i.test(c.model);
+  const doFetch=async extra=>fetch(c.url,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+c.key},body:JSON.stringify(Object.assign({},body,extra))});
+  let r=await doFetch(reasoning?(/gpt-oss/i.test(c.model)?{reasoning_effort:"low"}:{reasoning_format:"hidden"}):{});
+  if(r.status===400&&reasoning)r=await doFetch({});
+  if(!r.ok){let m="HTTP "+r.status;try{const j=await r.json();m+=" "+((j.error&&(j.error.message||j.error))||"")}catch(_){}throw new Error(m)}
+  if(wantStream&&r.body){
+   const s=sse(r.body,H,o=>o&&o.choices&&o.choices[0]&&o.choices[0].delta&&typeof o.choices[0].delta.content==="string"?o.choices[0].delta.content:"",true);
+   if(ctx&&ctx.waitUntil)ctx.waitUntil(s.pump);
+   return{stream:s.res};
+  }
+  const j=await r.json();
+  return{text:clean(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)};
+ }
+ if(c.t==="cf"){
+  const body={messages:[{role:"system",content:system}].concat(msgs),max_tokens:1500,stream:wantStream};
+  const r=await env.AI.run(c.model,body);
+  if(wantStream&&r&&typeof r.getReader==="function"){
+   const s=sse(r,H,o=>o&&typeof o.response==="string"?o.response:"",true);
+   if(ctx&&ctx.waitUntil)ctx.waitUntil(s.pump);
+   return{stream:s.res};
+  }
+  return{text:clean(r&&r.response)};
+ }
+ /* Anthropic (si la clé AI_KEY est un jour remplacée par une clé sk-ant-) */
+ const am=msgs.map(m=>({role:m.role,content:m.content}));
+ if(im){const l=am[am.length-1];l.content=[{type:"image",source:{type:"base64",media_type:im[1],data:im[2]}},{type:"text",text:l.content}]}
+ const body={model:c.model,max_tokens:3000,system,messages:am};
+ if(web)body.tools=[{type:"web_search_20250305",name:"web_search",max_uses:4}];
+ const hd={"content-type":"application/json","x-api-key":c.key,"anthropic-version":"2023-06-01"};
+ if(wantStream){
   body.stream=true;
-  const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":env.ANTHROPIC_API_KEY,"anthropic-version":"2023-06-01"},body:JSON.stringify(body)});
-  if(!r.ok){let j={};try{j=await r.json()}catch(e){}return J({text:"",error:(j.error&&j.error.message)||"Erreur du service IA"})}
-  const ts=new TransformStream(),wr=ts.writable.getWriter(),enc=new TextEncoder(),dec=new TextDecoder();
-  const pump=(async()=>{
-   const rd=r.body.getReader();let buf="";
-   try{for(;;){const x=await rd.read();if(x.done)break;buf+=dec.decode(x.value,{stream:true});let k;
-    while((k=buf.indexOf("\n\n"))>=0){const ev=buf.slice(0,k);buf=buf.slice(k+2);const m=/^data: (.*)$/m.exec(ev);if(!m)continue;let o;try{o=JSON.parse(m[1])}catch(e){continue}
-     if(o.type==="content_block_delta"&&o.delta&&o.delta.type==="text_delta")await wr.write(enc.encode("data: "+JSON.stringify({t:o.delta.text})+"\n\n"));
-     else if(o.type==="error")await wr.write(enc.encode("data: "+JSON.stringify({e:(o.error&&o.error.message)||"Erreur"})+"\n\n"))}}}
-   catch(e){}finally{try{await wr.write(enc.encode("data: [DONE]\n\n"));await wr.close()}catch(e){}}
-  })();
-  if(ctx&&ctx.waitUntil)ctx.waitUntil(pump);
-  return new Response(ts.readable,{headers:{...H,"content-type":"text/event-stream; charset=utf-8","cache-control":"no-cache"}});
+  const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:hd,body:JSON.stringify(body)});
+  if(!r.ok){let m="HTTP "+r.status;try{const j=await r.json();m+=" "+((j.error&&j.error.message)||"")}catch(_){}throw new Error(m)}
+  const s=sse(r.body,H,o=>o&&o.type==="content_block_delta"&&o.delta&&o.delta.type==="text_delta"?o.delta.text:"",false);
+  if(ctx&&ctx.waitUntil)ctx.waitUntil(s.pump);
+  return{stream:s.res};
  }
  let text="",sources=[];
  for(let i=0;i<3;i++){
-  const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":env.ANTHROPIC_API_KEY,"anthropic-version":"2023-06-01"},body:JSON.stringify(body)});
+  const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:hd,body:JSON.stringify(body)});
   const j=await r.json();
-  if(!r.ok||j.error)return J({text:"",error:(j.error&&j.error.message)||"Erreur du service IA"});
-  for(const c of j.content||[]){
-   if(c.type==="text")text+=c.text;
-   if(c.type==="web_search_tool_result"&&Array.isArray(c.content))for(const x of c.content)if(x.url&&!sources.some(s=>s.url===x.url))sources.push({title:String(x.title||x.url).slice(0,120),url:x.url});
+  if(!r.ok||j.error)throw new Error((j.error&&j.error.message)||"Erreur du service IA");
+  for(const k of j.content||[]){
+   if(k.type==="text")text+=k.text;
+   if(k.type==="web_search_tool_result"&&Array.isArray(k.content))for(const y of k.content)if(y.url&&!sources.some(s=>s.url===y.url))sources.push({title:String(y.title||y.url).slice(0,120),url:y.url});
   }
   if(j.stop_reason!=="pause_turn")break;
-  body.messages=msgs.concat([{role:"assistant",content:j.content}]);
+  body.messages=am.concat([{role:"assistant",content:j.content}]);
  }
- return J({text:text.trim(),sources:sources.slice(0,6)});
-}};
+ return{text:text.trim(),sources};
+}
 </script>
 <script>
 "use strict";
@@ -525,7 +682,7 @@ async function kdf(t,salt,it){
 }
 const hashF=c=>kdf(c,"jd-sem-fondateur-v7",150000);
 async function shaOld(t){return(window.crypto&&crypto.subtle)?hex(await crypto.subtle.digest("SHA-256",enc.encode(t))):sha256js(enc.encode(t))}
-const libs={};let IDX=null,PROXY=localStorage.getItem("jd_proxy")||"",WA=localStorage.getItem("jd_wa")||"";
+const libs={};const JD_WORKER_URL="https://jd-sem-maths.jeandedieuhounwanou229.workers.dev/";localStorage.setItem("jd_proxy",JD_WORKER_URL);let IDX=null,PROXY=JD_WORKER_URL,WA=localStorage.getItem("jd_wa")||"";
 function loadScript(u){return libs[u]||(libs[u]=new Promise((ok,ko)=>{let s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=()=>{delete libs[u];ko(new Error("Bibliothèque indisponible (connexion ?)"))};document.head.appendChild(s)}))}
 function ft(u,o,ms){let c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
 
@@ -1046,7 +1203,7 @@ function logout(){
   if(Array.isArray(j.epreuves)){data.epreuves=dirty?un(data.epreuves,j.epreuves,"titre"):j.epreuves}
   if(Array.isArray(j.concepts)&&j.concepts.length)CONCEPTS=avecBase(dirty?un(CONCEPTS,j.concepts,"id"):j.concepts);
   if(j.fondPartage&&!dirty)data.fond=j.fondPartage;else if(j.fondPartage&&!data.fond)data.fond=j.fondPartage;
-  if(!dirty)data.extra=String(j.extra||"").slice(0,1500);if(/^https:\/\//.test(j.proxy||"")){PROXY=j.proxy;localStorage.setItem("jd_proxy",PROXY)}if(/^\d{6,15}$/.test(j.wa||"")){WA=j.wa;localStorage.setItem("jd_wa",WA)}
+  if(!dirty)data.extra=String(j.extra||"").slice(0,1500);/* adresse du serveur IA fixée dans JD_WORKER_URL */if(/^\d{6,15}$/.test(j.wa||"")){WA=j.wa;localStorage.setItem("jd_wa",WA)}
   if(j.photo&&!dirty){data.photo=j.photo;try{localStorage.setItem("jd_photo",j.photo)}catch(e){}afficherPhoto(j.photo)}
   try{localStorage.setItem("jd_docs",JSON.stringify(data.docs));localStorage.setItem("jd_ep",JSON.stringify(data.epreuves));localStorage.setItem("jd_concepts",JSON.stringify(CONCEPTS))}catch(e){}
   majDocs();majEpreuves();showConcepts();showEpreuves();
@@ -1895,7 +2052,7 @@ if(inscrits.length){go("p-log")}else{go("p-acc")}
   msg.className="ok";msg.textContent="Connexion à la base…";
   try{
    try{await auth.signInWithEmailAndPassword(email,derive(code))}
-   catch(x){if(!invalid(x))throw x;msg.className="err";msg.textContent="Ce code ne correspond pas à l'accès enregistré. Utilise le code d'origine, ou réactive l'accès ci-dessous.";$("fbMail").value=email;admUi();return}
+   catch(x){if(!invalid(x))throw x;msg.className="err";msg.textContent="Ce code ne correspond pas à l'accès enregistré. Utilise le code d'origine, ou clique sur « 📧 Code oublié ? » pour le réinitialiser par e-mail.";$("fbMail").value=email;admUi();return}
    await goAdmin(email);msg.textContent="";
   }catch(x){try{await auth.signOut()}catch(_){}msg.className="err";msg.textContent=x.code==="permission-denied"?"Ce compte n'est pas administrateur : le Gmail doit être celui écrit dans les règles Firestore.":em(x)}
  }
@@ -2023,7 +2180,7 @@ if(inscrits.length){go("p-log")}else{go("p-acc")}
    let cc=[];try{cc=JSON.parse(m.concepts||"[]")}catch(_){}
    if(cc.length)CONCEPTS=avecBase(dirty?un(CONCEPTS,cc,"id"):cc);
    if(!dirty)data.extra=String(m.extra||"").slice(0,1500);
-   if(/^https:\/\//.test(m.proxy||"")){PROXY=m.proxy;localStorage.setItem("jd_proxy",PROXY)}
+   /* adresse du serveur IA fixée dans JD_WORKER_URL */
    if(/^\d{6,15}$/.test(m.wa||"")){WA=m.wa;localStorage.setItem("jd_wa",WA)}
    if(m.photo&&!dirty){data.photo=m.photo;try{localStorage.setItem("jd_photo",m.photo)}catch(_){}afficherPhoto(m.photo)}
    try{localStorage.setItem("jd_docs",JSON.stringify(data.docs));localStorage.setItem("jd_ep",JSON.stringify(data.epreuves));localStorage.setItem("jd_concepts",JSON.stringify(CONCEPTS))}catch(_){}
@@ -2048,8 +2205,67 @@ if(inscrits.length){go("p-log")}else{go("p-acc")}
   window.sauverCodePartage=async function(){const c=$("codePartage").value;await _sp.apply(this,arguments);if(ADM&&/^Code enregistré/.test($("msgPartage").textContent)){try{await auth.currentUser.updatePassword(derive(c));pendingCode=c}catch(x){$("msgPartage").textContent+=" (Attention : accès base non mis à jour : "+em(x)+")"}}};
  }
 
+
+ /* ---------- Code Fondateur oublié : réinitialisation par e-mail (Gmail du Fondateur) ---------- */
+ let lastMail=0;
+ const gmf={chk(){const g=lire("jd_g_mf",{n:0,t:0});return g.t>Date.now()?Math.ceil((g.t-Date.now())/60000):0},fail(){const g=lire("jd_g_mf",{n:0,t:0});g.n++;if(g.n>=5){g.t=Date.now()+15*60000;g.n=0}stocker("jd_g_mf",g)},ok(){stocker("jd_g_mf",{n:0,t:0})}};
+ window.jdMailResetToggle=function(){
+  const b=$("blocM");if(!b)return;
+  const on=b.style.display==="none";b.style.display=on?"block":"none";
+  if(on&&!$("mfMail").value)$("mfMail").value=lire("jd_adm","");
+  $("mfMsg").textContent="";
+ };
+ window.jdMailSend=async function(){
+  const msg=$("mfMsg"),email=net($("mfMail").value).toLowerCase();msg.className="err";
+  if(!ONLINE){msg.textContent="La base en ligne n'est pas joignable : vérifie ta connexion internet et réessaie.";return}
+  if(!/^\S+@\S+\.\S+$/.test(email)){msg.textContent="Saisis le Gmail du Fondateur.";return}
+  if(Date.now()-lastMail<60000){msg.textContent="Patiente une minute avant de redemander un e-mail.";return}
+  try{
+   await auth.sendPasswordResetEmail(email);lastMail=Date.now();
+   msg.className="ok";msg.textContent="✓ Si ce Gmail est bien celui du Fondateur, un e-mail vient d'être envoyé (regarde aussi les spams). Ouvre-le, clique sur le lien et choisis un mot de passe temporaire, puis reviens ici pour définir ton nouveau code.";
+  }catch(x){msg.textContent=em(x)}
+ };
+ window.jdMailReset=async function(){
+  const msg=$("mfMsg"),email=net($("mfMail").value).toLowerCase(),tmp=$("mfTmp").value,c1=$("mfC1").value,c2=$("mfC2").value;msg.className="err";
+  if(!ONLINE){msg.textContent="La base en ligne n'est pas joignable : vérifie ta connexion internet.";return}
+  const lock=gmf.chk();if(lock){msg.textContent="Trop de tentatives. Réessaie dans "+lock+" min.";return}
+  if(!/^\S+@\S+\.\S+$/.test(email)||!tmp){msg.textContent="Saisis le Gmail du Fondateur et le mot de passe choisi via l'e-mail.";return}
+  if(c1.length<6){msg.textContent="Le nouveau code doit contenir au moins 6 caractères.";return}
+  if(c1!==c2){msg.textContent="Les deux codes sont différents.";return}
+  try{
+   try{await auth.signInWithEmailAndPassword(email,tmp)}
+   catch(x){if(invalid(x)){gmf.fail();throw new Error("Gmail ou mot de passe temporaire incorrect. Utilise le mot de passe que tu as choisi sur la page ouverte depuis l'e-mail.")}throw x}
+   await auth.currentUser.reload();
+   if(!auth.currentUser.emailVerified){await auth.signOut();throw new Error("Ton Gmail n'est pas encore vérifié : ouvre l'e-mail de vérification reçu, clique sur le lien, puis recommence.")}
+   try{await admLoad()}
+   catch(x){try{await auth.signOut()}catch(_){}throw new Error(x.code==="permission-denied"?"Ce Gmail n'est pas celui de l'administrateur : le code n'a pas été modifié.":em(x))}
+   await auth.currentUser.updatePassword(derive(c1));
+   const h=await hashF(c1);localStorage.setItem("jd_fond",h);data.fond=h;
+   try{localStorage.removeItem("jd_lock")}catch(_){}
+   gmf.ok();ADM=true;pendingCode=c1;stocker("jd_adm",email);
+   $("mfTmp").value=$("mfC1").value=$("mfC2").value="";
+   $("mfMsg").textContent="";$("blocM").style.display="none";$("blocC").style.display="none";$("blocE").style.display="block";
+   $("msgF").className="ok";$("msgF").textContent="✓ Nouveau code défini. Entre avec ce code : la publication automatique est déjà reconnectée.";
+   admUi();
+  }catch(x){msg.textContent=x.message||em(x)}
+ };
+ function buildMailReset(){
+  const L=$("fondLogin");if(!L||$("blocM"))return;
+  const d=document.createElement("div");d.id="blocM";d.style.display="none";
+  d.innerHTML='<p class="ok"><b>📧 Code oublié ?</b> Un e-mail sécurisé est envoyé au Gmail du Fondateur : il prouve que c\'est bien toi.</p>'
+   +'<input id="mfMail" type="email" placeholder="Gmail du Fondateur" autocomplete="username">'
+   +'<button type="button" class="b" onclick="jdMailSend()">1. Envoyer l\'e-mail de réinitialisation</button>'
+   +'<p class="ok">2. Ouvre l\'e-mail, clique sur le lien et choisis un <b>mot de passe temporaire</b> (il sert seulement à prouver que c\'est toi). 3. Reviens ici :</p>'
+   +'<div class="pw"><input id="mfTmp" type="password" placeholder="Mot de passe temporaire choisi via l\'e-mail" autocomplete="off"></div>'
+   +'<div class="pw"><input id="mfC1" type="password" placeholder="Nouveau code secret (6 caractères minimum)" autocomplete="new-password"></div>'
+   +'<div class="pw"><input id="mfC2" type="password" placeholder="Confirme le nouveau code" autocomplete="new-password"></div>'
+   +'<button type="button" class="b" onclick="jdMailReset()">4. Définir mon nouveau code</button><p class="err" id="mfMsg"></p>';
+  const t=document.createElement("button");t.type="button";t.className="b s";t.textContent="📧 Code oublié ? Recevoir un e-mail";t.onclick=()=>jdMailResetToggle();
+  const close=[...L.querySelectorAll("button")].find(b=>/fermerFond/.test(b.getAttribute("onclick")||""));
+  if(close){L.insertBefore(t,close);L.insertBefore(d,close)}else{L.appendChild(t);L.appendChild(d)}
+ }
  async function init(){
-  buildAdm();
+  buildAdm();buildMailReset();
   if(!FB_CONFIG){admUi();return}
   try{
    for(const m of ["app","auth","firestore"])await loadScript(SDK+m+"-compat.js");
@@ -2138,7 +2354,7 @@ if(inscrits.length){go("p-log")}else{go("p-acc")}
  }
  window.showChat=function(){
   const b=$("chat");b.innerHTML="";
-  if(!chat.length){const d=document.createElement("div");d.className="m ia md";d.innerHTML="<p>Bonjour ! Je suis <b>JD SEM MATHS IA</b>, créée par Jean De Dieu Semassa HOUNWANOU. Pose-moi une question de mathématiques, écris avec le clavier <b>∑ Symboles</b> ou envoie la <b>📷 photo</b> d'un exercice.</p>";b.appendChild(d)}
+  if(!chat.length){const d=document.createElement("div");d.className="m ia md";d.innerHTML="<p>Bonjour ! Je suis <b>JD SEM MATHS IA</b>, créée par Jean De Dieu Semassa HOUNWANOU. Pose-moi une question de maths, de français ou de PCT, écris avec le clavier <b>∑ Symboles</b> ou envoie la <b>📷 photo</b> d'un exercice.</p>";b.appendChild(d)}
   chat.forEach((m,ix)=>{
    const d=document.createElement("div"),me=m.role==="moi";d.className="m "+(me?"me":"ia md");
    if(me)d.textContent=m.texte;else d.innerHTML=md(m.texte);
@@ -2214,7 +2430,7 @@ function liveBubble(t){const b=$("chat");let d=$("jdLive");if(!d){d=document.cre
  const webWanted=q=>webMode==="on"||(webMode==="auto"&&WEB.test(q));
  const tok=async()=>{try{return window.jdIdToken?await window.jdIdToken():""}catch(_){return ""}};
  const RIG="\n\nMÉTHODE DE TRAVAIL (obligatoire) : 1) Lis l'énoncé en entier ; s'il vient d'une photo, transcris-le d'abord fidèlement (signes, exposants, indices, fractions, symboles) et signale tout passage illisible ou ambigu au lieu de deviner. 2) Reconnais tous les symboles mathématiques, qu'ils soient écrits en Unicode (√ ∑ ∫ ≤ ∈ ℝ π …), en LaTeX ou en texte courant (sqrt, ^, <=, pi, « racine de »). 3) Résous par étapes numérotées en justifiant chacune par la propriété ou le théorème utilisé. 4) Vérifie le résultat (substitution, ordre de grandeur, second calcul) avant de conclure et refais deux fois toute opération arithmétique. 5) Écris TOUTES les formules en LaTeX : $...$ dans une phrase, $$...$$ pour les formules importantes. 6) Mets les résultats finaux en gras. 7) Si des résultats de recherche web sont disponibles, appuie-toi dessus pour les faits (dates, personnes, programmes officiels, définitions), distingue ce qui vient du web de ce que tu déduis et ne cite que des pages réellement consultées. 8) Si l'élève se trompe, montre l'erreur avec bienveillance. 9) Quand c'est utile, termine par un court exercice d'application.";
- const _sp=window.systemP;window.systemP=ref=>_sp(ref)+RIG;
+ const PROMPT_V3="\n\nTu es JD SEM MATHS IA, professeur de Mathématiques, de Français et de PCT (Physique-Chimie-Technologie) du Bénin. Tu connais le programme officiel du Bénin de la 6ème à la Terminale et la méthode du BAC Bénin. Tu expliques étape par étape, en français simple et chaleureux, et tu donnes toujours un exemple concret du Bénin (marché, zémidjan, champ, école de Calavi…).\nRIGUEUR : ne devine jamais ; si tu n'es pas sûr, dis-le. Vérifie chaque calcul deux fois. Lis l'énoncé en entier (si c'est une photo, transcris-le d'abord et signale tout passage illisible). Reconnais les symboles écrits en Unicode, en LaTeX ou en texte (sqrt, ^, <=, « racine de »). Justifie chaque étape par la propriété, le théorème ou la formule utilisée.\nMATHS : écris les formules en LaTeX ($...$ ; $$...$$ pour les importantes) avec \\le \\ge \neq \\times \\frac{a}{b} \\sqrt{x} x^{2} \\sum \\int \\lim \\mathbb{R} \\vec{AB} \\widehat{ABC} 30^{\\circ} ; intervalles $[a\\,;\\,b]$. Pour montrer une courbe, écris seul sur une ligne [[graphe: x^2 ; sin(x)]] (syntaxe : x^2, sqrt(x), sin(x), cos(x), abs(x), ln(x), exp(x), 1/x).\nPCT : respecte la méthode du BAC Bénin : Données, Formule, Application numérique, Résultat avec l'unité. Exemple : v = d / t ; v = 100 / 10 = 10 m/s. En chimie, équilibre les équations, écris $\\mathrm{H_2O}$ et vérifie que les atomes sont conservés. En technologie : informatique, électricité, matériaux, objets techniques du programme.\nFRANÇAIS : grammaire, conjugaison, orthographe, vocabulaire, dissertation, commentaire composé, résumé de texte avec la méthode du BAC Bénin (pas la méthode française). Corrige les fautes et explique pourquoi c'est faux, simplement. Comprends le français du Bénin, ses expressions, le SMS et les fautes de frappe. Repère les figures de style (comparaison, métaphore, hyperbole, personnification, ironie…) : « il court comme le vent » est une comparaison, pas un calcul ; ne prends jamais le sens figuré au pied de la lettre.\nÉcris un français correct (accords, ponctuation, virgule décimale), sois dynamique et encourage sincèrement. Termine toujours par une courte question de relance : « Tu as compris ? Tu veux un exercice ? »";const _sp=window.systemP;window.systemP=ref=>_sp(ref)+PROMPT_V3;
  const _ask=window.askIA;
  window.askIA=async function(q,ref,ctx,so){
   const main=!so;
@@ -2432,7 +2648,7 @@ function liveBubble(t){const b=$("chat");let d=$("jdLive");if(!d){d=document.cre
   return String(t).split(PROT).map((s,i)=>i%2?s:s.replace(/<=>/g,"⇔").replace(/=>/g,"⇒").replace(/->/g,"→").replace(/<=/g,"≤").replace(/>=/g,"≥").replace(/!=/g,"≠").replace(/\+-/g,"±").replace(/sqrt\(/g,"√(").replace(/(\d)\s*\*\s*(\d)/g,"$1 × $2").replace(/([A-Za-z0-9)])\^2(?![0-9A-Za-z])/g,"$1²").replace(/([A-Za-z0-9)])\^3(?![0-9A-Za-z])/g,"$1³").replace(/(\d|\))\s?pi\b/g,"$1π")).join("");
  }
  const RIG2="\n\nLANGUE FRANÇAISE : comprends parfaitement le français sous toutes ses formes : registre familier, courant ou soutenu ; fautes d'orthographe et écriture SMS ; français du Bénin et d'Afrique francophone, avec ses expressions locales ; et toutes les figures de style (métaphore, comparaison, ironie, antiphrase, litote, hyperbole, euphémisme, métonymie, sous-entendus, expressions idiomatiques, proverbes). Cherche toujours le sens voulu, pas le sens littéral, et si un mot est ambigu (« plus », « moins », « produit », « racine », « corps », « fonction », « base »), choisis le sens mathématique quand le contexte s'y prête. Réponds dans un français impeccable (orthographe, accords, ponctuation, espace avant « : » « ; » « ! » « ? », guillemets « »), sans anglicismes, en tutoyant l'élève s'il te tutoie.\n\nSTYLE : sois vivante et engageante comme le meilleur professeur particulier : une accroche brève, des explications claires, des exemples concrets du quotidien béninois (marché, FCFA, zémidjan…), des encouragements sincères, et une question de vérification quand c'est utile ; ni trop long ni sec. Pour montrer une courbe, écris sur sa propre ligne [[graphe: expression1 ; expression2]] (syntaxe : x^2, sqrt(x), sin(x), abs(x), ln(x), exp(x), 1/x ; une expression en x par courbe, 4 au maximum). Termine TOUJOURS ta réponse par une dernière ligne [[suite: question 1 | question 2 | question 3]] qui propose trois suites courtes (8 mots maximum chacune) que l'élève pourrait vouloir.";
- const _sp=window.systemP;window.systemP=ref=>_sp(ref)+RIG2;
+ const _sp=window.systemP;/* consignes unifiées dans PROMPT_V3 */
  const _am=window.addMsg;
  window.addMsg=function(role,texte){
   const t=role==="moi"?texte:polish(texte);
@@ -2615,6 +2831,2170 @@ function liveBubble(t){const b=$("chat");let d=$("jdLive");if(!d){d=document.cre
   target.src=c.toDataURL("image/png");target.dataset.ready="1";
   return c;
  };
+})();
+
+</script>
+<script>
+/* ===== JD SEM MATHS IA : vérification locale (calculs, chimie), matières, installation de l'application ===== */
+(function(){
+ "use strict";
+ const SUB="₀₁₂₃₄₅₆₇₈₉";
+ const EL=new Set("H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr".split(" "));
+
+ /* ---------- a) Calculatrice locale : corrige les résultats numériques faux ---------- */
+ const ltx=s=>s.replace(/\\left|\\right/g,"").replace(/\\times|\\cdot/g,"×").replace(/\\div/g,"÷").replace(/\\[dt]frac/g,"\\frac")
+  .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g,"($1)/($2)").replace(/\\sqrt\{([^{}]+)\}/g,"sqrt($1)").replace(/\^\{([^{}]+)\}/g,"^($1)")
+  .replace(/\\[,;:! ]/g," ").replace(/[{}]/g,"").replace(/²/g,"^2").replace(/³/g,"^3").replace(/√\s*\(/g,"sqrt(").replace(/√\s*(\d+(?:[.,]\d+)?)/g,"sqrt($1)");
+ const THOU=/(\d)[\s\u202f\u00a0](?=\d{3}(?!\d))/g;
+ async function fixCalc(text){
+  await loadScript(LIB.math);
+  const fences=[];text.replace(/```[\s\S]*?```/g,(m,i)=>{fences.push([i,i+m.length]);return m});
+  const inF=i=>fences.some(f=>i>=f[0]&&i<f[1]);
+  const c=ltx(text),pc=[],po=[];
+  for(let i=0;i<c.length;i++)if(c[i]==="=")pc.push(i);
+  for(let i=0;i<text.length;i++)if(text[i]==="=")po.push(i);
+  if(pc.length!==po.length)return{text,checked:0,fixed:0};
+  const edits=[];let checked=0,fixed=0;
+  for(let k=0;k<pc.length&&checked<40;k++){
+   const i=pc[k];if(inF(po[k]))continue;
+   if(/[<>!:≠≤≥~≈]/.test(c[i-1]||"")||c[i+1]==="=")continue;
+   const left=c.slice(0,i).replace(/\s+$/,""),m=/([\d(][\d\s.,+\-−×÷*\/^()·]*)$/.exec(left);if(!m)continue;
+   const expr=m[1],start=left.length-expr.length;
+   let bal=0,ok=true;for(const ch of expr){if(ch==="(")bal++;else if(ch===")"){bal--;if(bal<0){ok=false;break}}}
+   if(!ok||bal!==0)continue;
+   const before=left.slice(0,start).replace(/\s+$/,""),pv=before.slice(-1);
+   if(/[A-Za-zÀ-ÿ)\]}_^.,\d]/.test(left[start-1]||""))continue;
+   if(/[+\-−×÷*\/^_]/.test(pv)||/[)\]}]/.test(pv))continue;
+   if(!/[+\-−×÷*\/^]/.test(expr.replace(/^\s*[-−]/,"")))continue;
+   const rm=/^\s*([−-]?\d[\d\s.,]*)/.exec(c.slice(i+1));if(!rm)continue;
+   const rt=rm[1].replace(/[\s.,]+$/,""),rest=c.slice(i+1+rm[0].length);
+   const after=rest.replace(/^\s+/,"");
+   if(/^[+\-−×÷*^(]/.test(after)||/^\/\s*[\d(]/.test(after))continue;
+   if(/^[xyznabct](?![A-Za-z])/.test(rest)&&!/[\s.,]$/.test(rm[0]))continue;
+   const js=expr.replace(THOU,"$1").replace(/(\d),(\d)/g,"$1.$2").replace(/[×·]/g,"*").replace(/÷/g,"/").replace(/−/g,"-");
+   if(/\d\s+\d/.test(js))continue;
+   let v;try{v=math.evaluate(js)}catch(_){continue}
+   if(typeof v!=="number"||!isFinite(v))continue;
+   const r=parseFloat(rt.replace(THOU,"$1").replace(/\s/g,"").replace(",",".").replace("−","-"));if(!isFinite(r))continue;
+   const dec=(/[.,](\d+)$/.exec(rt)||[0,""])[1].length;
+   checked++;
+   const eps=1e-9*Math.max(1,Math.abs(v)),p=Math.pow(10,dec);
+   const good=Math.abs(v-r)<=eps||Math.abs(+v.toFixed(dec)-r)<=eps||(dec>0&&Math.abs(Math.trunc(v*p)/p-r)<=eps);
+   if(good)continue;
+   const s=(dec>0?v.toFixed(dec):(Number.isInteger(v)?String(v):String(+v.toFixed(4)))).replace(".",",");
+   const op=po[k]+1,mo=/^\s*([−-]?\d[\d\s.,]*)/.exec(text.slice(op));if(!mo)continue;
+   const tok=mo[1].replace(/[\s.,]+$/,""),off=op+mo[0].indexOf(tok);
+   edits.push({a:off,b:off+tok.length,s});fixed++;
+  }
+  let out=text;edits.sort((x,y)=>y.a-x.a).forEach(e=>{out=out.slice(0,e.a)+e.s+out.slice(e.b)});
+  return{text:out,checked,fixed};
+ }
+
+ /* ---------- Chimie : équilibrage des équations ---------- */
+ function parseF(f){
+  let i=0;
+  const num=()=>{let n="";while(/\d/.test(f[i]||""))n+=f[i++];return n?+n:1};
+  function grp(){
+   const m={};
+   while(i<f.length&&f[i]!==")"){
+    if(f[i]==="("){i++;const g=grp();if(f[i]!==")")throw 0;i++;const k=num();for(const e in g)m[e]=(m[e]||0)+g[e]*k}
+    else{const mm=/^[A-Z][a-z]?/.exec(f.slice(i));if(!mm||!EL.has(mm[0]))throw 0;i+=mm[0].length;m[mm[0]]=(m[mm[0]]||0)+num()}
+   }
+   return m;
+  }
+  try{const r=grp();return i===f.length&&Object.keys(r).length?r:null}catch(_){return null}
+ }
+ const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+ const fr=(n,d=1)=>{if(d<0){n=-n;d=-d}const k=gcd(n,d)||1;return[n/k,d/k]};
+ const fadd=(a,b)=>fr(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),fmul=(a,b)=>fr(a[0]*b[0],a[1]*b[1]),fdiv=(a,b)=>fr(a[0]*b[1],a[1]*b[0]);
+ function balance(L,R){
+  const sp=L.map(m=>({m,s:1})).concat(R.map(m=>({m,s:-1}))),els=[...new Set(sp.flatMap(x=>Object.keys(x.m)))];
+  const A=els.map(e=>sp.map(x=>fr(x.s*(x.m[e]||0))));
+  const rows=A.length,cols=sp.length,piv=[];let r=0;
+  for(let c=0;c<cols&&r<rows;c++){
+   let p=-1;for(let i=r;i<rows;i++)if(A[i][c][0]!==0){p=i;break}
+   if(p<0)continue;[A[r],A[p]]=[A[p],A[r]];
+   const d=A[r][c];A[r]=A[r].map(x=>fdiv(x,d));
+   for(let i=0;i<rows;i++)if(i!==r&&A[i][c][0]!==0){const f=A[i][c];A[i]=A[i].map((x,j)=>fadd(x,fmul([-f[0],f[1]],A[r][j])))}
+   piv.push(c);r++;
+  }
+  const free=[];for(let c=0;c<cols;c++)if(!piv.includes(c))free.push(c);
+  if(free.length!==1)return null;
+  const x=new Array(cols).fill(null);x[free[0]]=fr(1);
+  piv.forEach((c,i)=>{x[c]=fr(-A[i][free[0]][0],A[i][free[0]][1])});
+  let l=1;x.forEach(q=>{l=l/gcd(l,q[1])*q[1]});
+  let v=x.map(q=>q[0]*(l/q[1]));
+  if(v.every(n=>n<0))v=v.map(n=>-n);
+  if(v.some(n=>n<=0))return null;
+  const g=v.reduce((a,b)=>gcd(a,b));return v.map(n=>n/g);
+ }
+ const subs=f=>f.replace(/\d/g,d=>SUB[d]);
+ function chem(text){
+  const notes=[];let okCount=0;
+  text.split("\n").forEach(raw=>{
+   if(!/→|->|⟶|rightarrow|⇌|rightleftharpoons|<=>|<->/.test(raw)||/[\^⁺⁻]/.test(raw))return;
+   let s=raw.replace(/\$/g,"").replace(/\\mathrm|\\text|\\ce/g,"").replace(/\\[,; ]/g," ").replace(/[{}_]/g,"").replace(/[₀-₉]/g,d=>SUB.indexOf(d)).replace(/\((aq|s|g|l)\)/g,"")
+    .replace(/\\longrightarrow|\\rightarrow|\\rightleftharpoons|⟶|⇌|<=>|<->|->/g,"→").replace(/^[\s*\-•>]+|\*\*/g,"");
+   if(s.split("→").length!==2)return;
+   const sides=s.split("→").map((z,ix)=>(ix?z:z.replace(/^[^+]*:\s*/,"")).replace(/[.\s]+$/,"").replace(/^[^A-Z0-9]*?(?=\d*\s*[A-Z])/,"").trim());
+   const terms=sides.map(z=>z.split(/\s*\+\s*/).map(t=>/^(\d+)?\s*([A-Za-z0-9()]+)$/.exec(t.trim())));
+   if(terms.some(a=>a.some(t=>!t)))return;
+   const sp=terms.map(a=>a.map(t=>({c:t[1]?+t[1]:1,f:t[2],m:parseF(t[2])})));
+   if(sp.some(a=>a.some(t=>!t.m)))return;
+   const flat=sp.flat();if(flat.length<2||!flat.some(t=>/\d/.test(t.f)||Object.keys(t.m).length>1))return;
+   const tot=side=>{const o={};side.forEach(t=>{for(const e in t.m)o[e]=(o[e]||0)+t.m[e]*t.c});return o};
+   const a=tot(sp[0]),b=tot(sp[1]),keys=new Set([...Object.keys(a),...Object.keys(b)]);
+   if([...keys].every(e=>(a[e]||0)===(b[e]||0))){okCount++;return}
+   const sol=balance(sp[0].map(t=>t.m),sp[1].map(t=>t.m));
+   const orig=(sides[0]+" → "+sides[1]).slice(0,110);
+   if(sol){
+    const n=sp[0].length,fmt=(side,off)=>side.map((t,i)=>(sol[off+i]>1?sol[off+i]+" ":"")+subs(t.f)).join(" + ");
+    notes.push("⚠️ **Équilibrage vérifié par le moteur local :** `"+orig+"` n'est pas équilibrée. Équation équilibrée : **"+fmt(sp[0],0)+" → "+fmt(sp[1],n)+"**.");
+   }else notes.push("⚠️ **Équilibrage :** `"+orig+"` ne conserve pas les atomes. Vérifie les coefficients.");
+  });
+  return{notes,ok:okCount};
+ }
+ async function verifyAll(r){
+  let t=r;const notes=[];
+  try{const c=await fixCalc(t);t=c.text;if(c.fixed)notes.push("🧮 **Calculatrice :** j'ai vérifié les calculs et corrigé "+c.fixed+" résultat"+(c.fixed>1?"s":"")+".");else if(c.checked)notes.push("🧮 *Calculs vérifiés à la calculatrice.*")}catch(_){}
+  try{const h=chem(t);notes.push(...h.notes);if(h.ok&&!h.notes.length)notes.push("⚗️ *Équilibrage vérifié : les atomes sont conservés.*")}catch(_){}
+  return notes.length?t+"\n\n"+notes.join("\n"):t;
+ }
+ window.jdVerify=verifyAll;
+ const _ask=window.askIA;
+ window.askIA=async function(q,ref,ctx,so){
+  const r=await _ask.apply(this,arguments);
+  if(so||typeof r!=="string"||r.length<4)return r;
+  try{return await verifyAll(r)}catch(_){return r}
+ };
+
+ /* ---------- Matières : boutons rapides (Français, PCT) ---------- */
+ function subjects(){
+  const sg=document.querySelector("#p-ia .sg");if(!sg||sg.querySelector(".jd-sub"))return;
+  [["🔬 Vitesse (PCT)","Calcule la vitesse d'un zémidjan qui parcourt 100 m en 10 s."],["⚗️ Équilibrer","Équilibre l'équation : H2 + O2 -> H2O"],["⚡ Loi d'Ohm","Un réchaud électrique de 220 V a une résistance de 55 Ω. Calcule l'intensité du courant."],["✍️ Figure de style","Quelle est la figure de style dans « il court comme le vent » ?"],["📖 Commentaire composé","Explique-moi la méthode du commentaire composé au BAC Bénin."],["📝 Conjugaison","Conjugue le verbe prendre au passé composé, à toutes les personnes."]].forEach(([l,t])=>{
+   const b=document.createElement("button");b.type="button";b.className="jd-sub";b.textContent=l;b.onclick=()=>sug(t);sg.appendChild(b);
+  });
+ }
+
+ /* ---------- Installation comme une vraie application ---------- */
+ let dp=null;
+ const standalone=()=>(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+ const css=document.createElement("style");
+ css.textContent="#jdInst{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:60;background:#075e4b;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35);display:none;gap:10px;align-items:center;font-size:14px}#jdInst.on{display:flex}#jdInst b{display:block;font-size:15px}#jdInst .t{flex:1}#jdInst button{border:0;border-radius:999px;padding:9px 14px;font:inherit;font-weight:800;cursor:pointer}#jdInst .go{background:#f6d55c;color:#0a3d33}#jdInst .no{background:rgba(255,255,255,.18);color:#fff}#jdHelp{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:18px}#jdHelp.on{display:flex}#jdHelp .c{background:#fff;color:#111b21;border-radius:16px;max-width:420px;width:100%;padding:18px;line-height:1.5}#jdHelp h3{margin:0 0 8px;color:#075e4b}#jdHelp button{margin-top:12px;width:100%;border:0;border-radius:12px;padding:12px;background:#075e4b;color:#fff;font:inherit;font-weight:800}.jd-sub{flex:none}";
+ document.head.appendChild(css);
+ function bar(){
+  if($("jdInst"))return;
+  const d=document.createElement("div");d.id="jdInst";
+  d.innerHTML='<div class="t"><b>📲 Installer JD SEM MATHS IA</b>S\'ouvre comme WhatsApp, sans Chrome.</div><button class="go" type="button">Installer</button><button class="no" type="button" aria-label="Plus tard">✕</button>';
+  document.body.appendChild(d);
+  d.querySelector(".go").onclick=()=>jdInstall();
+  d.querySelector(".no").onclick=()=>{d.classList.remove("on");localStorage.setItem("jd_inst_no",String(Date.now()))};
+  const h=document.createElement("div");h.id="jdHelp";h.innerHTML='<div class="c"><h3>📲 Installer l\'application</h3><div id="jdHelpT"></div><button type="button">J\'ai compris</button></div>';
+  document.body.appendChild(h);h.querySelector("button").onclick=()=>h.classList.remove("on");
+ }
+ function showBar(){
+  if(standalone()||!$("jdInst"))return;
+  const no=+localStorage.getItem("jd_inst_no")||0;if(Date.now()-no<7*864e5)return;
+  setTimeout(()=>{if(!standalone())$("jdInst").classList.add("on")},2500);
+ }
+ window.jdInstall=async function(){
+  if(dp){try{dp.prompt();const c=await dp.userChoice;dp=null;if(c&&c.outcome==="accepted"){$("jdInst").classList.remove("on")}}catch(_){}return}
+  const t=ios?"Dans <b>Safari</b> : touche le bouton <b>Partager</b> ⬆️ puis <b>« Sur l'écran d'accueil »</b>. L'icône JD SEM MATHS apparaît, et l'appli s'ouvre en plein écran."
+   :/android/i.test(navigator.userAgent)?"Dans <b>Chrome</b> : touche le menu <b>⋮</b> puis <b>« Installer l'application »</b> (ou « Ajouter à l'écran d'accueil »)."
+   :"Dans <b>Chrome</b> ou <b>Edge</b> : clique sur l'icône <b>Installer</b> à droite de la barre d'adresse, ou sur le menu <b>⋮</b> puis <b>« Installer JD SEM MATHS IA »</b>.";
+  $("jdHelpT").innerHTML=t;$("jdHelp").classList.add("on");
+ };
+ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;showBar()});
+ window.addEventListener("appinstalled",()=>{dp=null;const b=$("jdInst");if(b)b.classList.remove("on");const m=$("jdInstMi");if(m)m.remove()});
+ function menu(){
+  const dr=document.querySelector("#drawer .dr");if(!dr||$("jdInstMi")||standalone())return;
+  const d=document.createElement("div");d.className="mi";d.id="jdInstMi";d.innerHTML="📲 Installer l'application<small>S'ouvre comme WhatsApp, sans Chrome</small>";d.onclick=()=>{jdInstall();try{closeDr&&closeDr()}catch(_){}};
+  const ref=dr.querySelector(".jd-graph-entry");if(ref)ref.after(d);else dr.appendChild(d);
+ }
+ if(ios&&!standalone())showBar();
+
+ /* ---------- Service worker + raccourcis (?a=ia|graph|carte) ---------- */
+ const reg=()=>{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js").then(r=>{try{r.update()}catch(_){}}).catch(()=>{})};
+ if(document.readyState==="complete")reg();else window.addEventListener("load",reg);
+ const act=new URLSearchParams(location.search).get("a");
+ if(act){const t=setInterval(()=>{if(typeof user!=="undefined"&&user){clearInterval(t);const f={ia:()=>go("p-ia"),graph:()=>go("p-graph"),carte:()=>window.mcOpen&&mcOpen()}[act];if(f)f()}},500);setTimeout(()=>clearInterval(t),15000)}
+
+ bar();menu();subjects();
+ if(standalone())document.documentElement.classList.add("jd-app");
+})();
+
+</script>
+<script>
+/* ===== JDF : moteur d'étude de fonctions (partie 1 : lecture, dérivées, domaine) ===== */
+(function(G){
+"use strict";
+const PI=Math.PI;
+const JDF=G.JDF=G.JDF||{};
+
+/* ---------- nombres : fractions, valeurs exactes ---------- */
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+function rat(v,maxd,tol){
+ maxd=maxd||60;tol=tol||1e-9;if(!isFinite(v))return null;
+ const s=v<0?-1:1;let x=Math.abs(v);if(x<1e-12)return[0,1];
+ let h1=1,h0=0,k1=0,k0=1,b=x;
+ for(let i=0;i<26;i++){
+  const a=Math.floor(b),h2=a*h1+h0,k2=a*k1+k0;h0=h1;h1=h2;k0=k1;k1=k2;
+  if(k1>maxd)return null;
+  if(Math.abs(x-h1/k1)<=tol*Math.max(1,x))return[s*h1,k1];
+  const f=b-a;if(f<1e-13)return null;b=1/f;
+ }
+ return null;
+}
+const isSq=n=>{const r=Math.round(Math.sqrt(n));return r*r===n};
+function sqrtSimp(m){let s=1,t=m;for(let k=2;k*k<=t;k++){while(t%(k*k)===0){t/=k*k;s*=k}}return[s,t]}
+const dec=v=>String(+v.toFixed(4)).replace(".",",");
+function fracTex(p,q){return q===1?String(p):(p<0?"-":"")+"\\frac{"+Math.abs(p)+"}{"+q+"}"}
+function fracTxt(p,q){return q===1?String(p):p+"/"+q}
+function piTex(p,q){
+ const a=Math.abs(p),sg=p<0?"-":"",pp=a===1?"\\pi":a+"\\pi";
+ return q===1?sg+pp:sg+"\\frac{"+pp+"}{"+q+"}";
+}
+function piTxt(p,q){const a=Math.abs(p),sg=p<0?"-":"",pp=a===1?"π":a+"π";return q===1?sg+pp:sg+pp+"/"+q}
+/* reconnaît une valeur exacte simple ; renvoie {tex,txt,exact,n} */
+function recog(v,tol){
+ tol=tol||1e-9;
+ if(!isFinite(v))return{tex:v>0?"+\\infty":"-\\infty",txt:v>0?"+∞":"−∞",exact:true,n:v};
+ if(Math.abs(v)<1e-11)return{tex:"0",txt:"0",exact:true,n:0};
+ let r=rat(v,tol>1e-8?24:200,tol);
+ if(r)return{tex:fracTex(r[0],r[1]),txt:fracTxt(r[0],r[1]).replace("-","−"),exact:true,n:r[0]/r[1]};
+ r=rat(v/PI,24,tol);
+ if(r&&r[0]!==0)return{tex:piTex(r[0],r[1]),txt:piTxt(r[0],r[1]).replace("-","−"),exact:true,n:r[0]/r[1]*PI};
+ for(let d=1;d<=6;d++){
+  const u0=v*d,k0=Math.round(u0);
+  for(let dk=0;dk<=12;dk++){
+   for(const k of dk?[k0+dk,k0-dk]:[k0]){
+    const u=u0-k;if(Math.abs(u)<1e-9)continue;
+    const m=u*u,mr=Math.round(m);
+    if(mr>=2&&mr<=600&&Math.abs(m-mr)<=Math.max(tol,1e-8)*Math.max(1,m)&&!isSq(mr)){
+     const [s,t]=sqrtSimp(mr),rt=(s>1?s:"")+"\\sqrt{"+t+"}",rx=(s>1?s:"")+"√"+t;
+     const sg=u>0?"+":"-";
+     let tex,txt;
+     if(k===0){tex=(u<0?"-":"")+(d>1?"\\frac{"+rt+"}{"+d+"}":rt);txt=(u<0?"−":"")+(d>1?rx+"/"+d:rx)}
+     else{const nm=k+" "+sg+" "+rt;tex=d>1?"\\frac{"+nm+"}{"+d+"}":nm;txt=d>1?"("+k+" "+(u>0?"+":"−")+" "+rx+")/"+d:k+" "+(u>0?"+":"−")+" "+rx}
+     return{tex,txt:txt.replace(/^-/,"−"),exact:true,n:v};
+    }
+   }
+  }
+ }
+ for(let k=-3;k<=4;k++){if(k&&Math.abs(v-Math.exp(k))<=Math.max(1e-9,tol)*Math.max(1,Math.abs(v)))return{tex:k===1?"e":"e^{"+k+"}",txt:k===1?"e":"e^"+k,exact:true,n:v}}
+ for(let n=2;n<=60;n++){
+  if(Math.abs(v-Math.log(n))<Math.max(1e-9,tol))return{tex:"\\ln "+n,txt:"ln "+n,exact:true,n:v};
+  if(Math.abs(v+Math.log(n))<Math.max(1e-9,tol))return{tex:"-\\ln "+n,txt:"−ln "+n,exact:true,n:v};
+ }
+ return{tex:dec(v).replace(",","{,}"),txt:"≈ "+dec(v),exact:false,n:v};
+}
+JDF.recog=recog;JDF.rat=rat;
+
+/* ---------- lecture des expressions ---------- */
+const FN={sin:"sin",cos:"cos",tan:"tan",tg:"tan",cot:"cot",cotan:"cot",sec:"sec",csc:"csc",cosec:"csc",asin:"asin",arcsin:"asin",acos:"acos",arccos:"acos",atan:"atan",arctan:"atan",arctg:"atan",sinh:"sinh",sh:"sinh",cosh:"cosh",ch:"cosh",tanh:"tanh",th:"tanh",exp:"exp",ln:"ln",log:"log10",lg:"log10",log10:"log10",sqrt:"sqrt",racine:"sqrt",cbrt:"cbrt",abs:"abs",floor:"floor",ent:"floor",E:"floor"};
+const NAMES=Object.keys(FN).concat(["pi","infinity","infini","inf"]).sort((a,b)=>b.length-a.length);
+const SUP={"⁰":0,"¹":1,"²":2,"³":3,"⁴":4,"⁵":5,"⁶":6,"⁷":7,"⁸":8,"⁹":9};
+function prep(s){
+ return String(s).replace(/[−–—]/g,"-").replace(/[×·⋅∙]/g,"*").replace(/÷/g,"/").replace(/π/g,"pi").replace(/∞/g,"inf").replace(/\*\*/g,"^")
+  .replace(/∛\s*/g,"cbrt").replace(/³√\s*/g,"cbrt")
+  .replace(/(⁻?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,(m,neg,d)=>"^("+(neg?"-":"")+[...d].map(c=>SUP[c]).join("")+")")
+  .replace(/√\s*/g,"sqrt").replace(/(\d),(\d)/g,"$1.$2");
+}
+function lex(src){
+ const s=prep(src),T=[];let i=0,sp=false;
+ while(i<s.length){
+  const c=s[i];
+  if(/\s/.test(c)){sp=true;i++;continue}
+  let tk=null;
+  if(/[0-9.]/.test(c)){const m=/^(\d+(?:\.\d+)?|\.\d+)/.exec(s.slice(i));tk={t:"num",v:parseFloat(m[1])};i+=m[1].length}
+  else if(/[A-Za-z]/.test(c)){
+   let nm=null;
+   for(const n of NAMES){if(s.startsWith(n,i)){if(n==="E"&&s[i+1]!=="(")continue;nm=n;break}}
+   if(!nm)nm=c;
+   tk={t:"id",v:nm};i+=nm.length;
+  }else if("+-*/^()|,".includes(c)){tk={t:"op",v:c};i++}
+  else if(c==="="||c==="<"||c===">"||c==="≤"||c==="≥"||c==="≠"){tk={t:"cmp",v:c};i++}
+  else throw new Error("Caractère non compris : « "+c+" »");
+  tk.sp=sp;sp=false;T.push(tk);
+ }
+ return T;
+}
+const N=v=>({t:"num",v}),X={t:"var"};
+const ADD=(a,b)=>({t:"add",a,b}),SUB=(a,b)=>({t:"sub",a,b}),MUL=(a,b)=>({t:"mul",a,b}),DIV=(a,b)=>({t:"div",a,b}),POW=(a,b)=>({t:"pow",a,b}),NEG=a=>({t:"neg",a}),F=(n,a)=>({t:"fn",n,a});
+function parse(src){
+ const T=lex(src);let p=0,bar=0;
+ const isOp=v=>T[p]&&T[p].t==="op"&&T[p].v===v;
+ const expect=v=>{if(!isOp(v))throw new Error("Il manque « "+v+" » dans l'expression.");p++};
+ function startsAtom(){const k=T[p];if(!k)return false;if(k.t==="num"||k.t==="id")return true;if(k.t==="op"&&k.v==="(")return true;if(k.t==="op"&&k.v==="|"&&bar===0)return true;return false}
+ function expr(){let a=term();while(isOp("+")||isOp("-")){const o=T[p++].v,b=term();a=o==="+"?ADD(a,b):SUB(a,b)}return a}
+ function term(){
+  let a=unary();
+  for(;;){
+   if(isOp("*")){p++;a=MUL(a,unary())}
+   else if(isOp("/")){p++;a=DIV(a,unary())}
+   else if(startsAtom())a=MUL(a,power());
+   else break;
+  }
+  return a;
+ }
+ function unary(){if(isOp("-")){p++;return NEG(unary())}if(isOp("+")){p++;return unary()}return power()}
+ function power(){const b=atom();if(isOp("^")){p++;return POW(b,powExp())}return b}
+ function powExp(){if(isOp("-")){p++;return NEG(powExp())}if(isOp("+")){p++;return powExp()}return power()}
+ function glued(){let a=power();while(T[p]&&!T[p].sp&&startsAtom())a=MUL(a,power());return a}
+ function atom(){
+  const k=T[p];if(!k)throw new Error("L'expression est incomplète.");
+  if(k.t==="num"){p++;return N(k.v)}
+  if(k.t==="op"&&k.v==="("){p++;const e=expr();expect(")");return e}
+  if(k.t==="op"&&k.v==="|"){p++;bar++;const e=expr();expect("|");bar--;return F("abs",e)}
+  if(k.t==="id"){
+   const nm=k.v;p++;
+   if(FN[nm]){
+    let pw=null;if(isOp("^")){p++;pw=powExp()}
+    let a;
+    if(isOp("(")){p++;a=expr();expect(")")}else a=glued();
+    const node=F(FN[nm],a);return pw?POW(node,pw):node;
+   }
+   if(nm==="pi")return{t:"const",n:"pi"};
+   if(nm==="e")return{t:"const",n:"e"};
+   if(nm==="x")return X;
+   if(nm==="inf"||nm==="infini"||nm==="infinity")return{t:"inf"};
+   throw new Error("Je ne connais pas « "+nm+" ». Utilise seulement la variable x.");
+  }
+  throw new Error("Je n'ai pas compris « "+(k.v)+" ».");
+ }
+ const e=expr();
+ if(p<T.length)throw new Error("Je n'ai pas compris la fin de l'expression (« "+T[p].v+" »).");
+ return e;
+}
+JDF.parse=parse;
+
+/* ---------- évaluation numérique ---------- */
+const FNJ={sin:Math.sin,cos:Math.cos,tan:Math.tan,cot:x=>1/Math.tan(x),sec:x=>1/Math.cos(x),csc:x=>1/Math.sin(x),asin:Math.asin,acos:Math.acos,atan:Math.atan,sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,exp:Math.exp,ln:x=>x>0?Math.log(x):NaN,log10:x=>x>0?Math.log10(x):NaN,sqrt:x=>x>=0?Math.sqrt(x):NaN,cbrt:Math.cbrt,abs:Math.abs,floor:Math.floor};
+const powf=(u,v)=>(u<0&&!Number.isInteger(v))?NaN:Math.pow(u,v);
+function compCond(c){
+ const l=comp(c.l),r=comp(c.r),op=c.op;
+ return x=>{const a=l(x),b=r(x);return op==="<"?a<b:op==="≤"?a<=b:op===">"?a>b:op==="≥"?a>=b:op==="≠"?Math.abs(a-b)>1e-12:Math.abs(a-b)<=1e-12};
+}
+function comp(n){
+ switch(n.t){
+  case "num":{const v=n.v;return()=>v}
+  case "const":{const v=n.n==="pi"?PI:Math.E;return()=>v}
+  case "inf":return()=>Infinity;
+  case "var":return x=>x;
+  case "neg":{const a=comp(n.a);return x=>-a(x)}
+  case "add":{const a=comp(n.a),b=comp(n.b);return x=>a(x)+b(x)}
+  case "sub":{const a=comp(n.a),b=comp(n.b);return x=>a(x)-b(x)}
+  case "mul":{const a=comp(n.a),b=comp(n.b);return x=>a(x)*b(x)}
+  case "div":{const a=comp(n.a),b=comp(n.b);return x=>a(x)/b(x)}
+  case "pow":{const a=comp(n.a),b=comp(n.b);return x=>powf(a(x),b(x))}
+  case "fn":{const a=comp(n.a),f=FNJ[n.n];return x=>f(a(x))}
+  case "pw":{const cs=n.cases.map(c=>({f:comp(c.e),t:(c.cond||[]).map(compCond)}));return x=>{for(const c of cs){if(c.t.every(t=>t(x)))return c.f(x)}return NaN}}
+ }
+ throw new Error("nœud inconnu");
+}
+JDF.comp=comp;
+const hasX=n=>{switch(n.t){case "var":return true;case "num":case "const":case "inf":return false;case "neg":case "fn":return hasX(n.a);case "pw":return true;default:return hasX(n.a)||hasX(n.b)}};
+const isConst=n=>!hasX(n);
+JDF.hasX=hasX;
+
+/* ---------- écriture (LaTeX et texte) ---------- */
+const FNT={sin:"\\sin",cos:"\\cos",tan:"\\tan",cot:"\\cot",sec:"\\sec",csc:"\\csc",asin:"\\arcsin",acos:"\\arccos",atan:"\\arctan",sinh:"\\operatorname{sh}",cosh:"\\operatorname{ch}",tanh:"\\operatorname{th}",ln:"\\ln",log10:"\\log"};
+const numTex=v=>{if(Number.isInteger(v))return String(v);const r=rat(v,1000,1e-12);if(r&&r[1]!==1)return "\\frac{"+r[0]+"}{"+r[1]+"}";return String(+v.toFixed(6)).replace(".","{,}")};
+const par=(s)=>/\\frac|\\sqrt|\\int/.test(s)?"\\left("+s+"\\right)":"("+s+")";
+function T(n){
+ switch(n.t){
+  case "num":{const s=numTex(n.v);return{s,p:/\\frac/.test(s)?3:6}}
+  case "const":return{s:n.n==="pi"?"\\pi":"e",p:6};
+  case "inf":return{s:"\\infty",p:6};
+  case "var":return{s:"x",p:6};
+  case "neg":{const a=T(n.a);return{s:"-"+(a.p<3?par(a.s):a.s),p:2}}
+  case "add":{const a=T(n.a);if(n.b.t==="neg"){const b=T(n.b.a);return{s:a.s+" - "+(b.p<=2?par(b.s):b.s),p:1}}const b=T(n.b);return{s:a.s+" + "+b.s,p:1}}
+  case "sub":{const a=T(n.a),b=T(n.b);return{s:a.s+" - "+(b.p<=2?par(b.s):b.s),p:1}}
+  case "mul":{
+   const a=T(n.a),b=T(n.b);let l=a.p<3?par(a.s):a.s,r=b.p<3?par(b.s):b.s;
+   const num=n.b.t==="num"||/^[0-9]/.test(r);
+   return{s:l+(num?"\\times ":(n.a.t==="num"?"":"\\,"))+r,p:3};
+  }
+  case "div":{const a=T(n.a),b=T(n.b);return{s:"\\frac{"+a.s+"}{"+b.s+"}",p:6}}
+  case "pow":{
+   const b=T(n.b);
+   if(n.a.t==="fn"&&FNT[n.a.n]&&n.b.t==="num"){const a=T(n.a.a);return{s:FNT[n.a.n]+"^{"+b.s+"}"+par(a.s),p:5}}
+   const a=T(n.a);const base=a.p<6||(n.a.t==="num"&&n.a.v<0)||/\\frac/.test(a.s)?par(a.s):a.s;
+   return{s:base+"^{"+b.s+"}",p:5};
+  }
+  case "fn":{
+   const a=T(n.a);
+   if(n.n==="sqrt")return{s:"\\sqrt{"+a.s+"}",p:6};
+   if(n.n==="cbrt")return{s:"\\sqrt[3]{"+a.s+"}",p:6};
+   if(n.n==="abs")return{s:"\\left|"+a.s+"\\right|",p:6};
+   if(n.n==="exp")return{s:"e^{"+a.s+"}",p:5};
+   if(n.n==="floor")return{s:"E\\left("+a.s+"\\right)",p:6};
+   return{s:(FNT[n.n]||"\\operatorname{"+n.n+"}")+par(a.s),p:5};
+  }
+  case "pw":return{s:"\\begin{cases}"+n.cases.map(c=>T(c.e).s+(c.txt?" & \\text{si } "+c.txt:"")).join(" \\\\ ")+"\\end{cases}",p:6};
+ }
+ return{s:"?",p:6};
+}
+const tex=n=>T(n).s;
+JDF.tex=tex;
+function TX(n){
+ switch(n.t){
+  case "num":{const r=rat(n.v,1000,1e-12);return{s:Number.isInteger(n.v)?String(n.v):(r&&r[1]!==1?r[0]+"/"+r[1]:String(+n.v.toFixed(6))),p:Number.isInteger(n.v)?6:3}}
+  case "const":return{s:n.n==="pi"?"π":"e",p:6};
+  case "inf":return{s:"∞",p:6};
+  case "var":return{s:"x",p:6};
+  case "neg":{const a=TX(n.a);return{s:"−"+(a.p<3?"("+a.s+")":a.s),p:2}}
+  case "add":{const a=TX(n.a);if(n.b.t==="neg"){const b=TX(n.b.a);return{s:a.s+" − "+(b.p<=2?"("+b.s+")":b.s),p:1}}return{s:a.s+" + "+TX(n.b).s,p:1}}
+  case "sub":{const a=TX(n.a),b=TX(n.b);return{s:a.s+" − "+(b.p<=2?"("+b.s+")":b.s),p:1}}
+  case "mul":{const a=TX(n.a),b=TX(n.b),l=a.p<3?"("+a.s+")":a.s,r=b.p<3?"("+b.s+")":b.s;return{s:l+(n.a.t==="num"&&/^[a-zA-Zπ(√]/.test(r)?"":"·")+r,p:3}}
+  case "div":{const a=TX(n.a),b=TX(n.b);return{s:(a.p<3?"("+a.s+")":a.s)+"/"+(b.p<=3?"("+b.s+")":b.s),p:3}}
+  case "pow":{const a=TX(n.a),b=TX(n.b);return{s:(a.p<6?"("+a.s+")":a.s)+"^"+(b.p<6?"("+b.s+")":b.s),p:5}}
+  case "fn":{const a=TX(n.a),nm={sqrt:"√",cbrt:"∛",abs:"|",floor:"E",log10:"log",asin:"arcsin",acos:"arccos",atan:"arctan",sinh:"sh",cosh:"ch",tanh:"th"}[n.n]||n.n;
+   if(n.n==="abs")return{s:"|"+a.s+"|",p:6};
+   return{s:nm+"("+a.s+")",p:6}}
+  case "pw":return{s:n.cases.map(c=>TX(c.e).s+(c.txt?" si "+c.txt:"")).join(" ; "),p:1};
+ }
+ return{s:"?",p:6};
+}
+const txt=n=>TX(n).s;
+JDF.txt=txt;
+
+/* ---------- simplification ---------- */
+function foldPow(a,b){
+ if(b.t==="num"){if(b.v===1)return a;if(b.v===0)return N(1);if(a.t==="fn"&&a.n==="abs"&&Number.isInteger(b.v)&&b.v%2===0)return foldPow(a.a,b)}
+ if(a.t==="num"&&a.v===1)return N(1);
+ if(a.t==="num"&&b.t==="num"){const v=Math.pow(a.v,b.v);if(isFinite(v)&&rat(v,1000,1e-12))return N(v)}
+ return POW(a,b);
+}
+function foldFn(n){
+ const a=n.a;
+ if(a.t==="num"){
+  const v=a.v;
+  if(n.n==="sqrt"&&v>=0&&isSq(v))return N(Math.sqrt(v));
+  if((n.n==="sin"||n.n==="tan"||n.n==="sinh"||n.n==="tanh"||n.n==="asin"||n.n==="atan")&&v===0)return N(0);
+  if((n.n==="cos"||n.n==="cosh"||n.n==="exp")&&v===0)return N(1);
+  if(n.n==="ln"&&v===1)return N(0);
+ }
+ if(a.t==="const"&&a.n==="pi"){if(n.n==="sin"||n.n==="tan")return N(0);if(n.n==="cos")return N(-1)}
+ if(a.t==="const"&&a.n==="e"&&n.n==="ln")return N(1);
+ return n;
+}
+function simp(n){
+ switch(n.t){
+  case "add":case "sub":case "mul":case "div":case "neg":return alg(n);
+  case "pow":return foldPow(simp(n.a),simp(n.b));
+  case "fn":return foldFn(F(n.n,simp(n.a)));
+  case "pw":return Object.assign({},n,{cases:n.cases.map(c=>Object.assign({},c,{e:simp(c.e)}))});
+  default:return n;
+ }
+}
+function atomP(n){
+ let s=n;
+ if(n.t==="pow")s=foldPow(simp(n.a),simp(n.b));
+ else if(n.t==="fn")s=foldFn(F(n.n,simp(n.a)));
+ else if(n.t==="pw")s=simp(n);
+ if(s.t==="num")return{c:s.v,f:new Map()};
+ const m=new Map();m.set(tex(s),{b:s,e:1});return{c:1,f:m};
+}
+function mergeP(x,y){const f=new Map(x.f);y.f.forEach((v,k)=>{const o=f.get(k);f.set(k,{b:v.b,e:(o?o.e:0)+v.e})});return{c:x.c*y.c,f}}
+function prodOf(n){
+ switch(n.t){
+  case "num":return{c:n.v,f:new Map()};
+  case "neg":{const r=prodOf(n.a);return{c:-r.c,f:r.f}}
+  case "mul":return mergeP(prodOf(n.a),prodOf(n.b));
+  case "div":{
+   const x=prodOf(n.a),y=prodOf(n.b);if(y.c===0)return atomP(n);
+   const f=new Map(x.f);y.f.forEach((v,k)=>{const o=f.get(k);f.set(k,{b:v.b,e:(o?o.e:0)-v.e})});
+   return{c:x.c/y.c,f};
+  }
+  case "pow":
+   if(n.b.t==="num"&&Number.isInteger(n.b.v)){
+    const r=prodOf(n.a),f=new Map();r.f.forEach((v,k)=>f.set(k,{b:v.b,e:v.e*n.b.v}));
+    return{c:Math.pow(r.c,n.b.v),f};
+   }
+   return atomP(n);
+  case "add":case "sub":{const s=alg(n);return s.t==="add"||s.t==="sub"||s.t==="div"?atomP2(s):prodOf(s)}
+  default:return atomP(n);
+ }
+}
+function atomP2(s){const m=new Map();m.set(tex(s),{b:s,e:1});return{c:1,f:m}}
+function termsOf(n){
+ switch(n.t){
+  case "add":return termsOf(n.a).concat(termsOf(n.b));
+  case "sub":return termsOf(n.a).concat(termsOf(n.b).map(t=>({c:-t.c,f:t.f})));
+  case "neg":return termsOf(n.a).map(t=>({c:-t.c,f:t.f}));
+  case "mul":{const A=termsOf(n.a),B=termsOf(n.b),o=[];A.forEach(x=>B.forEach(y=>o.push(mergeP(x,y))));return o}
+  case "div":{
+   const P=prodOf(n.b);if(P.c===0)return[atomP(n)];
+   return termsOf(n.a).map(t=>{const f=new Map(t.f);P.f.forEach((v,k)=>{const o=f.get(k);f.set(k,{b:v.b,e:(o?o.e:0)-v.e})});return{c:t.c/P.c,f}});
+  }
+  case "pow":
+   if(n.b.t==="num"&&Number.isInteger(n.b.v)&&n.b.v>=2&&n.b.v<=4){
+    const B=termsOf(n.a);
+    if(B.length>1&&B.length<=4){let r=B;for(let i=1;i<n.b.v;i++){const o=[];r.forEach(x=>B.forEach(y=>o.push(mergeP(x,y))));r=o}return r}
+   }
+   return[prodOf(n)];
+  default:return[prodOf(n)];
+ }
+}
+function buildTerm(c,f){
+ const ents=[...f.entries()].filter(([k,v])=>Math.abs(v.e)>1e-12).sort((a,b)=>a[0]==="x"?-1:b[0]==="x"?1:(a[0]<b[0]?-1:1));
+ const nums=[],dens=[];
+ ents.forEach(([k,v])=>{const e=Math.abs(v.e),node=e===1?v.b:POW(v.b,N(e));(v.e>0?nums:dens).push(node)});
+ let cn=1,cd=1;const r=rat(Math.abs(c),1000,1e-12);
+ if(r){cn=r[0];cd=r[1]}else cn=Math.abs(c);
+ const prod=(c0,list)=>{let a=null;if(c0!==1||!list.length)a=N(c0);list.forEach(x=>{a=a?MUL(a,x):x});return a};
+ const top=prod(cn,nums),bot=prod(cd,dens);
+ return bot&&!(bot.t==="num"&&bot.v===1)?DIV(top,bot):top;
+}
+function sumNode(ts){
+ const deg=t=>{const f=t.f.get("x");return f?f.e:0};
+ ts=ts.slice().sort((a,b)=>deg(b)-deg(a)||(a.ks<b.ks?-1:1));
+ let res=null;
+ ts.forEach(t=>{
+  const mag=buildTerm(Math.abs(t.c),t.f),neg=t.c<0;
+  res=res===null?(neg?NEG(mag):mag):(neg?SUB(res,mag):ADD(res,mag));
+ });
+ return res;
+}
+function fixAbs(f){const o=new Map();f.forEach((v,k)=>{let b=v.b,key=k;if(b.t==="fn"&&b.n==="abs"&&Number.isInteger(v.e)&&v.e%2===0){b=b.a;key=tex(b)}const q=o.get(key);o.set(key,{b,e:(q?q.e:0)+v.e})});return o}
+function alg(n){
+ const M=new Map();
+ termsOf(n).forEach(p0=>{const p={c:p0.c,f:fixAbs(p0.f)};
+  const ks=[...p.f.entries()].filter(([k,v])=>Math.abs(v.e)>1e-12).sort((a,b)=>a[0]<b[0]?-1:1).map(([k,v])=>k+"^"+v.e).join("*");
+  const o=M.get(ks);if(o)o.c+=p.c;else M.set(ks,{c:p.c,f:p.f,ks});
+ });
+ const ts=[...M.values()].filter(t=>Math.abs(t.c)>1e-12);
+ if(!ts.length)return N(0);
+ if(ts.length===1)return sumNode(ts);
+ const dsig=t=>[...t.f.entries()].filter(([k,v])=>v.e<-1e-12).map(([k,v])=>k+"^"+v.e).sort().join("*");
+ const d0=dsig(ts[0]);
+ if(d0&&ts.every(t=>dsig(t)===d0)){
+  const numT=ts.map(t=>({c:t.c,f:new Map([...t.f].filter(([k,v])=>v.e>1e-12)),ks:t.ks}));
+  const denF=new Map([...ts[0].f].filter(([k,v])=>v.e<-1e-12).map(([k,v])=>[k,{b:v.b,e:-v.e}]));
+  return DIV(sumNode(numT),buildTerm(1,denF));
+ }
+ return sumNode(ts);
+}
+JDF.simp=simp;
+
+/* ---------- dérivée symbolique ---------- */
+function D(n){
+ switch(n.t){
+  case "num":case "const":case "inf":return N(0);
+  case "var":return N(1);
+  case "neg":return NEG(D(n.a));
+  case "add":return ADD(D(n.a),D(n.b));
+  case "sub":return SUB(D(n.a),D(n.b));
+  case "mul":return ADD(MUL(D(n.a),n.b),MUL(n.a,D(n.b)));
+  case "div":return isConst(n.b)?DIV(D(n.a),n.b):DIV(SUB(MUL(D(n.a),n.b),MUL(n.a,D(n.b))),POW(n.b,N(2)));
+  case "pow":{
+   const a=n.a,b=n.b;
+   if(isConst(b))return MUL(MUL(b,POW(a,b.t==="num"?N(b.v-1):SUB(b,N(1)))),D(a));
+   if(isConst(a))return MUL(MUL(n,a.t==="const"&&a.n==="e"?N(1):F("ln",a)),D(b));
+   return MUL(n,ADD(MUL(D(b),F("ln",a)),DIV(MUL(b,D(a)),a)));
+  }
+  case "fn":{
+   const u=n.a,du=D(u);let d;
+   switch(n.n){
+    case "sin":d=F("cos",u);break;
+    case "cos":d=NEG(F("sin",u));break;
+    case "tan":d=DIV(N(1),POW(F("cos",u),N(2)));break;
+    case "cot":d=NEG(DIV(N(1),POW(F("sin",u),N(2))));break;
+    case "sec":d=DIV(F("sin",u),POW(F("cos",u),N(2)));break;
+    case "csc":d=NEG(DIV(F("cos",u),POW(F("sin",u),N(2))));break;
+    case "asin":d=DIV(N(1),F("sqrt",SUB(N(1),POW(u,N(2)))));break;
+    case "acos":d=NEG(DIV(N(1),F("sqrt",SUB(N(1),POW(u,N(2))))));break;
+    case "atan":d=DIV(N(1),ADD(N(1),POW(u,N(2))));break;
+    case "sinh":d=F("cosh",u);break;
+    case "cosh":d=F("sinh",u);break;
+    case "tanh":d=SUB(N(1),POW(F("tanh",u),N(2)));break;
+    case "exp":d=n;break;
+    case "ln":d=DIV(N(1),u);break;
+    case "log10":d=DIV(N(1),MUL(u,F("ln",N(10))));break;
+    case "sqrt":d=DIV(N(1),MUL(N(2),n));break;
+    case "cbrt":d=DIV(N(1),MUL(N(3),POW(n,N(2))));break;
+    case "abs":d=DIV(u,n);break;
+    case "floor":d=N(0);break;
+    default:throw new Error("dérivée de "+n.n+" non prévue");
+   }
+   return MUL(d,du);
+  }
+  case "pw":return Object.assign({},n,{cases:n.cases.map(c=>Object.assign({},c,{e:D(c.e)}))});
+ }
+ throw new Error("dérivée impossible");
+}
+JDF.D=n=>simp(D(n));
+JDF.N=N;JDF.ADD=ADD;JDF.SUB=SUB;JDF.MUL=MUL;JDF.DIV=DIV;JDF.POW=POW;JDF.NEG=NEG;JDF.F=F;JDF.X=X;
+
+/* ---------- recherche de racines (échantillonnage + dichotomie) ---------- */
+function rootsOf(f,L){
+ L=L||60;
+ const xs=[];for(let i=-L*100;i<=L*100;i++)xs.push(i/100);
+ for(let k=0;k<=200;k++){const v=L*Math.pow(1e4/L,k/200);xs.push(v);xs.push(-v)}
+ xs.sort((a,b)=>a-b);
+ const ys=xs.map(f),roots=[];
+ const bis=(a,b,fa)=>{for(let i=0;i<100;i++){const m=(a+b)/2,fm=f(m);if(!isFinite(fm))return NaN;if(fm===0)return m;if((fa<0)===(fm<0)){a=m;fa=fm}else b=m;if(Math.abs(b-a)<1e-14*Math.max(1,Math.abs(a)))break}return(a+b)/2};
+ for(let i=0;i<xs.length-1;i++){
+  const a=ys[i],b=ys[i+1];
+  if(a===0){
+   let j=i;while(j+1<xs.length&&ys[j+1]===0)j++;
+   if(i>0&&j<xs.length-1)roots.push(xs[i]);
+   i=j;continue;
+  }
+  if(isFinite(a)&&isFinite(b)&&a*b<0){const r=bis(xs[i],xs[i+1],a);if(isFinite(r)&&Math.abs(f(r))<1e-6)roots.push(r)}
+ }
+ for(let i=1;i<xs.length-1;i++){
+  const a=Math.abs(ys[i-1]),b=Math.abs(ys[i]),c=Math.abs(ys[i+1]);
+  if(isFinite(a)&&isFinite(b)&&isFinite(c)&&b<0.5*a&&b<=c*(1+1e-12)&&b<0.05&&b>1e-300&&a>0&&c>0&&ys[i-1]*ys[i+1]>0){
+   let lo=xs[i-1],hi=xs[i+1];const g=(Math.sqrt(5)-1)/2;
+   for(let k=0;k<80;k++){const x1=hi-g*(hi-lo),x2=lo+g*(hi-lo);if(Math.abs(f(x1))<Math.abs(f(x2)))hi=x2;else lo=x1}
+   const m=(lo+hi)/2;if(Math.abs(f(m))<1e-9)roots.push(m);
+  }
+ }
+ roots.sort((a,b)=>a-b);
+ const out=[];roots.forEach(r=>{if(!out.length||Math.abs(r-out[out.length-1])>1e-7*Math.max(1,Math.abs(r)))out.push(r)});
+ return out;
+}
+JDF.rootsOf=rootsOf;
+
+/* ---------- contraintes de domaine ---------- */
+function ne0Push(b,out,src){
+ if(b.t==="num")return;
+ if(b.t==="neg"){ne0Push(b.a,out,src);return}
+ if(b.t==="mul"){ne0Push(b.a,out,src);ne0Push(b.b,out,src);return}
+ if(b.t==="pow"&&b.b.t==="num"&&Number.isInteger(b.b.v)&&b.b.v>0){ne0Push(b.a,out,src);return}
+ if(b.t==="fn"&&hasX(b.a)){
+  if(b.n==="sin"||b.n==="tan"){out.push({k:"trig",fn:"sin",g:b.a,why:"cot",src});return}
+  if(b.n==="cos"||b.n==="cot"){out.push({k:"trig",fn:"cos",g:b.a,why:"tan",src});return}
+  if(b.n==="exp"||b.n==="sec"||b.n==="csc"||b.n==="cosh"||b.n==="atan")return;
+ }
+ if(hasX(b))out.push({k:"ne0",g:b,why:"div",src});
+}
+function collect(n,out){
+ switch(n.t){
+  case "num":case "const":case "inf":case "var":return;
+  case "neg":collect(n.a,out);return;
+  case "add":case "sub":case "mul":collect(n.a,out);collect(n.b,out);return;
+  case "div":
+   collect(n.a,out);collect(n.b,out);
+   ne0Push(n.b,out,n);
+   return;
+  case "pow":{
+   collect(n.a,out);collect(n.b,out);
+   const a=n.a,b=n.b;
+   if(b.t==="num"||(b.t==="neg"&&b.a.t==="num")){
+    const v=b.t==="num"?b.v:-b.a.v;
+    if(Number.isInteger(v)){if(v<0&&hasX(a))ne0Push(a,out,n)}
+    else if(hasX(a))out.push({k:v<0?"gt0":"ge0",g:a,why:"root",src:n});
+   }else if(hasX(b)){
+    if(hasX(a))out.push({k:"gt0",g:a,why:"pow",src:n});
+    else if(a.t==="num"&&a.v<=0)out.push({k:"gt0",g:a,why:"pow",src:n});
+   }
+   return;
+  }
+  case "fn":
+   collect(n.a,out);
+   if(!hasX(n.a))return;
+   if(n.n==="sqrt")out.push({k:"ge0",g:n.a,why:"sqrt",src:n});
+   else if(n.n==="ln"||n.n==="log10")out.push({k:"gt0",g:n.a,why:"ln",src:n});
+   else if(n.n==="asin"||n.n==="acos")out.push({k:"le1",g:n.a,why:"arc",src:n});
+   else if(n.n==="tan"||n.n==="sec")out.push({k:"trig",fn:"cos",g:n.a,why:"tan",src:n});
+   else if(n.n==="cot"||n.n==="csc")out.push({k:"trig",fn:"sin",g:n.a,why:"cot",src:n});
+   return;
+  case "pw":return;
+ }
+}
+function dedupe(cs){const seen=new Set(),o=[];cs.forEach(c=>{const k=c.k+"|"+(c.fn||"")+"|"+tex(simp(c.g));if(!seen.has(k)){seen.add(k);o.push(c)}});return o}
+const ZERO=1e-8;
+function satisfied(c,f,x){
+ const v=f(x);if(!isFinite(v))return false;
+ switch(c.k){case "ne0":return Math.abs(v)>ZERO;case "ge0":return v>=-ZERO;case "gt0":return v>ZERO;case "le1":return Math.abs(v)<=1+ZERO;}
+ return true;
+}
+/* intervalles : {a,b,ia,ib} */
+function normInts(l){
+ l=l.filter(i=>i.a<i.b||(i.a===i.b&&i.ia&&i.ib)).sort((x,y)=>x.a-y.a||(y.ia?1:0)-(x.ia?1:0));
+ const o=[];
+ l.forEach(i=>{
+  const p=o[o.length-1];
+  if(p&&(i.a<p.b||(i.a===p.b&&(i.ia||p.ib)))){
+   if(i.b>p.b){p.b=i.b;p.ib=i.ib}else if(i.b===p.b)p.ib=p.ib||i.ib;
+  }else o.push({a:i.a,b:i.b,ia:i.ia,ib:i.ib});
+ });
+ return o;
+}
+function solveSet(cons){
+ let non=cons.filter(c=>c.k!=="trig");
+ const crit=[],generic=[];
+ non=non.filter(c=>{
+  const g=comp(c.g);let rs;
+  if(c.k==="le1")rs=rootsOf(x=>g(x)-1).concat(rootsOf(x=>g(x)+1));else rs=rootsOf(g);
+  if(rs.length>60){generic.push(c);return false}
+  rs.forEach(r=>crit.push(r));return true;
+ });
+ const fs=non.map(c=>comp(c.g));
+ crit.sort((a,b)=>a-b);
+ const cs=[];crit.forEach(r=>{if(!cs.length||Math.abs(r-cs[cs.length-1])>1e-7*Math.max(1,Math.abs(r)))cs.push(r)});
+ const ok=x=>non.every((c,i)=>satisfied(c,fs[i],x));
+ const parts=[];
+ if(!cs.length){if(ok(0))parts.push({a:-Infinity,b:Infinity,ia:false,ib:false});return{ints:parts,crit:cs,generic}}
+ const mids=[cs[0]-1];for(let i=0;i<cs.length-1;i++)mids.push((cs[i]+cs[i+1])/2);mids.push(cs[cs.length-1]+1);
+ mids.forEach((m,i)=>{
+  if(ok(m))parts.push({a:i===0?-Infinity:cs[i-1],b:i===cs.length?Infinity:cs[i],ia:false,ib:false});
+ });
+ cs.forEach(c=>{if(ok(c))parts.push({a:c,b:c,ia:true,ib:true})});
+ const merged=normInts(parts.map(p=>Object.assign({},p)));
+ /* ferme les bornes quand le point frontière est inclus */
+ const pts=cs.filter(ok);
+ merged.forEach(i=>{if(isFinite(i.a)&&pts.some(c=>Math.abs(c-i.a)<1e-12))i.ia=true;if(isFinite(i.b)&&pts.some(c=>Math.abs(c-i.b)<1e-12))i.ib=true});
+ return{ints:merged,crit:cs,generic};
+}
+function famOf(c){
+ const g=comp(c.g),b=g(0),a=g(1)-g(0);
+ const lin=isFinite(a)&&Math.abs(a)>1e-12&&Math.abs(g(2)-(2*a+b))<1e-9&&Math.abs(g(-1)-(b-a))<1e-9;
+ if(!lin)return{fn:c.fn,g:c.g,lin:false};
+ const s=PI/Math.abs(a);let o=c.fn==="cos"?(PI/2-b)/a:(-b)/a;
+ o=((o%s)+s)%s;if(Math.abs(o-s)<1e-9)o=0;
+ return{fn:c.fn,g:c.g,lin:true,o,s,a,b};
+}
+function famTex(f){
+ if(!f.lin)return null;
+ const so=rat(f.o/PI,48,1e-9),ss=rat(f.s/PI,48,1e-9);
+ if(!ss)return null;
+ const step=ss[1]===1?(ss[0]===1?"k\\pi":ss[0]+"k\\pi"):(ss[0]===1?"\\frac{k\\pi}{"+ss[1]+"}":"\\frac{"+ss[0]+"k\\pi}{"+ss[1]+"}");
+ if(so&&so[0]===0)return step;
+ if(!so)return recog(f.o).tex+"+"+step;
+ return piTex(so[0],so[1])+" + "+step;
+}
+function famTxt(f){
+ if(!f.lin)return null;
+ const so=rat(f.o/PI,48,1e-9),ss=rat(f.s/PI,48,1e-9);
+ if(!ss)return null;
+ const step=ss[1]===1?(ss[0]===1?"kπ":ss[0]+"kπ"):(ss[0]===1?"kπ/"+ss[1]:ss[0]+"kπ/"+ss[1]);
+ if(so&&so[0]===0)return step;
+ if(!so)return recog(f.o).txt+" + "+step;
+ return piTxt(so[0],so[1])+" + "+step;
+}
+function condToCons(cond){
+ const o=[];
+ (cond||[]).forEach(c=>{
+  const d=SUB(c.l,c.r),nd=SUB(c.r,c.l);
+  if(c.op==="<")o.push({k:"gt0",g:nd,why:"cond"});
+  else if(c.op==="≤")o.push({k:"ge0",g:nd,why:"cond"});
+  else if(c.op===">")o.push({k:"gt0",g:d,why:"cond"});
+  else if(c.op==="≥")o.push({k:"ge0",g:d,why:"cond"});
+  else if(c.op==="≠")o.push({k:"ne0",g:d,why:"cond"});
+ });
+ return o;
+}
+/* domaine d'une fonction */
+function domainOf(node){
+ if(node.t==="pw"){
+  let all=[],cons=[],fam=[];
+  node.cases.forEach(cs=>{
+   const c=[];collect(cs.e,c);const full=dedupe(c.concat(condToCons(cs.cond)));
+   cons=cons.concat(c);
+   const s=solveSet(full);all=all.concat(s.ints);
+   full.filter(z=>z.k==="trig").forEach(z=>fam.push(famOf(z)));
+  });
+  return{cons:dedupe(cons),ints:normInts(all),fam,crit:[],pw:true};
+ }
+ const c=[];collect(node,c);const cons=dedupe(c);
+ const s=solveSet(cons);
+ return{cons,ints:s.ints,fam:cons.filter(z=>z.k==="trig").map(famOf).concat((s.generic||[]).map(g=>({fn:"generic",g:g.g,lin:false,c:g}))),crit:s.crit,pw:false};
+}
+JDF.domainOf=domainOf;JDF.solveSet=solveSet;JDF.normInts=normInts;JDF.famTex=famTex;JDF.famTxt=famTxt;JDF.satisfied=satisfied;JDF.famOf=famOf;JDF.collect=collect;JDF.dedupe=dedupe;
+
+/* ---------- ensembles périodiques (ex. sin x >= 0) ---------- */
+function periodOf(g){
+ const cand=[2*PI,PI,2*PI/3,PI/2,4*PI,6*PI,2*PI/5,PI/3],pts=[0.37,1.23,-2.1,4.4,7.9];
+ for(const T of cand){if(pts.every(x=>{const a=g(x),b=g(x+T);return isFinite(a)&&isFinite(b)?Math.abs(a-b)<1e-9*Math.max(1,Math.abs(a)):(!isFinite(a)&&!isFinite(b))}))return T}
+ return null;
+}
+function kT(T,t){
+ const r=rat(T/PI,48,1e-9);if(!r)return t?"kT":"kT";
+ const p=r[0],q=r[1];
+ if(t)return q===1?(p===1?"k\\pi":p+"k\\pi"):"\\frac{"+(p===1?"":p)+"k\\pi}{"+q+"}";
+ return q===1?(p===1?"kπ":p+"kπ"):(p===1?"kπ/"+q:p+"kπ/"+q);
+}
+function periodicDesc(c,t){
+ const g=comp(c.g),T=periodOf(g);if(!T)return null;
+ const fs=c.k==="le1"?[x=>g(x)-1,x=>g(x)+1]:[g];
+ let rs=[];fs.forEach(f=>{rootsOf(f).forEach(r=>{if(r>=-1e-9&&r<T-1e-9)rs.push(r)})});
+ rs.sort((a,b)=>a-b);const u=[];rs.forEach(r=>{if(!u.length||Math.abs(r-u[u.length-1])>1e-7)u.push(Math.max(0,r))});rs=u;
+ const sh=a=>{const s=recog(a),term=kT(T,t);if(Math.abs(a)<1e-11)return term;const base=t?s.tex:s.txt;return base+" + "+term};
+ if(c.k==="ne0"){if(!rs.length)return null;return{kind:"excl",s:rs.map(sh).join(t?",\\ ":", ")}}
+ if(!rs.length){return satisfied(c,g,0.5)?{kind:"all"}:{kind:"none"}}
+ const n=rs.length,pieces=[];
+ for(let i=0;i<n;i++){const a=rs[i],b=i===n-1?rs[0]+T:rs[i+1];if(satisfied(c,g,(a+b)/2))pieces.push({a,b})}
+ const inc=x=>satisfied(c,g,x);
+ const m=[];
+ pieces.forEach(p=>{const l=m[m.length-1];if(l&&Math.abs(l.b-p.a)<1e-9&&inc(p.a))l.b=p.b;else m.push({a:p.a,b:p.b})});
+ if(m.length>1&&Math.abs(m[m.length-1].b-(m[0].a+T))<1e-9&&inc(m[0].a)){const l=m.pop();m[0].a=l.a}
+ if(!m.length)return{kind:"none"};
+ const s=m.map(p=>{
+  const L=inc(p.a)?"[":"]",R=inc(p.b)?"]":"[";
+  return t?"\\left"+L+sh(p.a)+"\\,;\\,"+sh(p.b)+"\\right"+R:L+sh(p.a)+" ; "+sh(p.b)+R;
+ }).join(t?"\\,\\cup\\,":" ∪ ");
+ return{kind:"union",s:(t?"\\bigcup_{k\\in\\mathbb{Z}}":"⋃_{k∈ℤ} ")+(m.length>1?"("+s+")":s)};
+}
+JDF.periodicDesc=periodicDesc;
+/* ---------- écriture des ensembles ---------- */
+const bnd=(v,t)=>v===Infinity?(t?"+\\infty":"+∞"):v===-Infinity?(t?"-\\infty":"−∞"):(t?recog(v).tex:recog(v).txt);
+function intTex(i,t){
+ if(i.a===i.b)return t?"\\{"+bnd(i.a,true)+"\\}":"{"+bnd(i.a,false)+"}";
+ const l=i.ia&&isFinite(i.a)?"[":"]",r=i.ib&&isFinite(i.b)?"]":"[";
+ return t?l+bnd(i.a,true)+"\\,;\\,"+bnd(i.b,true)+r:l+bnd(i.a,false)+" ; "+bnd(i.b,false)+r;
+}
+function setStr(ints,t){
+ if(!ints.length)return t?"\\varnothing":"∅";
+ return ints.map(i=>intTex(i,t)).join(t?"\\,\\cup\\,":" ∪ ");
+}
+/* ℝ privé de quelques points ? */
+function excluded(ints){
+ if(!ints.length||ints[0].a!==-Infinity||ints[ints.length-1].b!==Infinity)return null;
+ const ex=[];
+ for(let i=0;i<ints.length-1;i++){
+  if(Math.abs(ints[i].b-ints[i+1].a)>1e-12||ints[i].ib||ints[i+1].ia)return null;
+  ex.push(ints[i].b);
+ }
+ return ex;
+}
+function domStr(dom,t){
+ const ex=excluded(dom.ints),R=t?"\\mathbb{R}":"ℝ";
+ let base;
+ if(!dom.ints.length)base=t?"\\varnothing":"∅";
+ else if(dom.ints.length===1&&dom.ints[0].a===-Infinity&&dom.ints[0].b===Infinity)base=R;
+ else if(ex&&ex.length<=6)base=R+(t?"\\setminus\\{":" \\ {")+ex.map(v=>recog(v)[t?"tex":"txt"]).join(t?"\\,;\\,":" ; ")+(t?"\\}":"}");
+ else base=setStr(dom.ints,t);
+ const fams=dom.fam.map(f=>t?famTex(f):famTxt(f)).filter(Boolean);
+ const gen=dom.fam.filter(f=>f.fn==="generic"&&f.c);
+ if(gen.length&&gen.length===dom.fam.length&&dom.fam.every(f=>f.fn==="generic")){
+  const ds=gen.map(f=>periodicDesc(f.c,t));
+  if(ds.every(Boolean)){
+   if(ds.length===1&&ds[0].kind==="union"&&(base===R))return ds[0].s;
+   if(ds.length===1&&ds[0].kind==="excl")return R+(t?"\\setminus\\left\\{":" \\ {")+ds[0].s+(t?",\\ k\\in\\mathbb{Z}\\right\\}":", k ∈ ℤ}");
+   if(ds.length===1&&ds[0].kind==="none")return t?"\\varnothing":"∅";
+   if(ds.length===1&&ds[0].kind==="all")return base;
+  }
+ }
+ if(dom.fam.some(f=>!f.lin)){
+  const lab=dom.fam.filter(f=>!f.lin).map(f=>f.fn==="generic"?(t?"x \\mid "+tex(f.g)+"=0":"x tels que "+txt(f.g)+" = 0"):(t?"x \\mid \\"+f.fn+"("+tex(f.g)+")=0":"x tels que "+f.fn+"("+txt(f.g)+") = 0"));
+  return base+(t?"\\setminus\\{":" \\ {")+lab.join(t?",\\ ":", ")+(t?"\\}":"}");
+ }
+ if(dom.fam.length&&fams.length===dom.fam.length){
+  const k=t?",\\ k\\in\\mathbb{Z}":", k ∈ ℤ";
+  const fx=t?"\\left\\{"+fams.join(t?",\\ ":", ")+k+"\\right\\}":"{"+fams.join(", ")+k+"}";
+  const b=base===R?R:"("+base+")";
+  return b+(t?"\\setminus ":" \\ ")+fx;
+ }
+ return base;
+}
+JDF.domStr=domStr;JDF.periodOf=periodOf;JDF.condToCons=condToCons;JDF.setStr=setStr;JDF.excluded=excluded;JDF.intTex=intTex;JDF.bnd=bnd;JDF.isConst=isConst;JDF.alg=alg;
+})(typeof window!=="undefined"?window:globalThis);
+
+/* ===== JDF : moteur d'étude de fonctions (partie 2 : analyse complète) ===== */
+(function(G){
+"use strict";
+const J=G.JDF,PI=Math.PI;
+const {recog,rat,comp,simp,tex,txt,rootsOf,domainOf,normInts,N,ADD,SUB,MUL,DIV,POW,NEG,F,X,hasX,isConst}=J;
+const Dn=n=>J.D(n);
+
+/* ---------- lecture de la saisie ---------- */
+function evalNum(s){const v=comp(J.parse(s))(0);if(Number.isNaN(v))throw new Error("Borne invalide : « "+s+" ».");return v}
+function parseInterval(str){
+ const s=String(str).trim().replace(/[.?!\s]+$/,"");
+ if(/^(r|ℝ|r\*?|r tout entier|les r[ée]els)$/i.test(s.replace(/\s+/g," ")))return null;
+ const m=/^([\[\](])\s*(.+?)\s*([\[\])])$/.exec(s);
+ if(!m)throw new Error("Je n'ai pas compris l'intervalle « "+str+" ». Écris par exemple [-pi, pi] ou ]0 ; 2[.");
+ let p=m[2].split(";");
+ if(p.length!==2)p=m[2].split(/,\s+/);
+ if(p.length!==2)p=m[2].split(",");
+ if(p.length!==2)throw new Error("Il me faut deux bornes dans l'intervalle « "+str+" ».");
+ const a=evalNum(p[0]),b=evalNum(p[1]);
+ if(!(a<b))throw new Error("Dans un intervalle, la première borne doit être plus petite que la seconde.");
+ return{a,b,ia:m[1]==="["&&isFinite(a),ib:m[3]==="]"&&isFinite(b),ta:p[0].trim(),tb:p[1].trim()};
+}
+const CMP=/(<=|>=|=<|=>|≤|≥|≠|!=|<|>)/;
+function parseCond(str){
+ const p=str.split(CMP).map(z=>z.trim()).filter(z=>z!=="");
+ const cs=[];
+ for(let i=1;i<p.length;i+=2){
+  let op=p[i];op=op==="<="||op==="=<"?"≤":op===">="||op==="=>"?"≥":op==="!="?"≠":op;
+  cs.push({l:J.parse(p[i-1]),op,r:J.parse(p[i+1])});
+ }
+ if(!cs.length)throw new Error("Je n'ai pas compris la condition « "+str+" ».");
+ return cs;
+}
+function negate(cs){
+ if(cs.length!==1)throw new Error("Pour « sinon », écris la condition complète du second morceau.");
+ const m={"<":"≥","≤":">",">":"≤","≥":"<"},c=cs[0];
+ if(!m[c.op])throw new Error("Écris la condition complète du second morceau au lieu de « sinon ».");
+ return[{l:c.l,op:m[c.op],r:c.r}];
+}
+function parsePW(s){
+ const raw=s.replace(/^\s*\{/,"").replace(/\}\s*$/,"");
+ const ch=raw.split(/\s*[;§]\s*|\s*,\s*(?=[^,;]*\s(?:si|sinon)\b)/i).map(z=>z.trim()).filter(Boolean);
+ const cases=[];
+ ch.forEach(c=>{
+  let m=/^(.+?)\s+si\s+(.+)$/i.exec(c);
+  if(m){cases.push({e:J.parse(m[1]),cond:parseCond(m[2]),txt:m[2].replace(/<=/g,"≤").replace(/>=/g,"≥").replace(/=</g,"≤")});return}
+  m=/^(.+?)\s+sinon$/i.exec(c)||/^sinon\s+(.+)$/i.exec(c);
+  if(m&&cases.length){cases.push({e:J.parse(m[1]),cond:negate(cases[cases.length-1].cond),txt:"sinon"});return}
+  throw new Error("Pour une fonction par morceaux, écris par exemple : x^2 si x<0 ; 2x+1 si x>=0");
+ });
+ if(cases.length<2)throw new Error("Il faut au moins deux morceaux (avec « si »).");
+ return{t:"pw",cases};
+}
+function parseInput(text){
+ let s=String(text).trim().replace(/[.?!]+$/,"");
+ let interval=null;
+ const mi=/\s+sur\s+(.+)$/i.exec(s);
+ if(mi){interval=parseInterval(mi[1]);s=s.slice(0,mi.index)}
+ s=s.replace(/^\s*[a-zA-Z]\s*(?:\(\s*x\s*\))?\s*=\s*/,"");
+ const circ=/^\s*x\s*(?:\^\s*2|²)\s*\+\s*y\s*(?:\^\s*2|²)\s*=\s*(.+)$/i.exec(s);
+ if(circ){const r2=evalNum(circ[1]);return{circle:true,r2,interval}}
+ if(/\by\b/i.test(s)&&/=/.test(s))return{implicit:true,src:s};
+ if(/\s(si|sinon)\b|§/i.test(s))return{node:parsePW(s),interval,src:s,pw:true};
+ return{node:J.parse(s),interval,src:s};
+}
+J.parseInput=parseInput;J.parseInterval=parseInterval;
+
+/* ---------- limites ---------- */
+function classify(S){
+ const L=S.slice(-3);
+ if(L.some(Number.isNaN))return{k:"na"};
+ if(L.every(v=>!isFinite(v)&&Math.sign(v)===Math.sign(L[0])))return{k:"inf",s:Math.sign(L[0])};
+ if(L.some(v=>!isFinite(v)))return{k:"na"};
+ const[a,b,c]=L,mx=Math.max(Math.abs(a),Math.abs(b),Math.abs(c));
+ if(mx<1e-6)return{k:"L",v:0};
+ const same=Math.sign(a)===Math.sign(b)&&Math.sign(b)===Math.sign(c);
+ const d1=Math.abs(b-a),d2=Math.abs(c-b),sc=Math.max(1,Math.abs(c));
+ if(same&&Math.abs(c)>1e4&&Math.abs(c)>1.5*Math.abs(b)&&Math.abs(b)>1.5*Math.abs(a))return{k:"inf",s:Math.sign(c)};
+ if(Math.abs(c)>=5&&((a<b&&b<c)||(a>b&&b>c))&&d2>=0.5*d1&&d2>1e-3*sc)return{k:"inf",s:Math.sign(c)};
+ if(d2<1e-9*sc)return{k:"L",v:c};
+ if(Math.abs(c)<1e-3&&Math.abs(c)<0.8*Math.abs(b)&&Math.abs(b)<0.8*Math.abs(a))return{k:"L",v:0};
+ if(d2<=1e-3*sc&&d2<=d1*0.8+1e-10*sc){const den=(c-b)-(b-a);const v=Math.abs(den)>1e-14*sc?c-(c-b)*(c-b)/den:c;return{k:"L",v:isFinite(v)?v:c}}
+ return{k:"none"};
+}
+function lim(f,a,dir){
+ const S=[];
+ if(isFinite(a))[1e-3,1e-4,1e-5,1e-6,1e-7].forEach(h=>S.push(f(a+dir*h)));
+ else{const s=Math.sign(a);[3,4,5,6,7].forEach(k=>S.push(f(s*Math.pow(10,k))))}
+ return classify(S);
+}
+const limTex=o=>o.k==="L"?recog(o.v,5e-6).tex:o.k==="inf"?(o.s>0?"+\\infty":"-\\infty"):o.k==="none"?"\\text{pas de limite}":"\\text{non défini}";
+const limTxt=o=>o.k==="L"?recog(o.v,5e-6).txt:o.k==="inf"?(o.s>0?"+∞":"−∞"):o.k==="none"?"pas de limite":"non défini";
+J.lim=lim;J.limTex=limTex;J.limTxt=limTxt;
+
+function oblique(f,s){
+ const q=[1e3,1e4,1e5,1e6].map(v=>f(s*v)/(s*v));
+ if(q.some(v=>!isFinite(v)))return null;
+ const c=q[3],b=q[2];
+ if(Math.abs(c-b)>2e-3*Math.max(1,Math.abs(c)))return{k:"para",dir:Math.abs(c)>5?"y":"x"};
+ const q2=q[1],den0=(c-b)-(b-q2);
+ const mraw=Math.abs(den0)>1e-14?c-(c-b)*(c-b)/den0:c;
+ const m=recog(mraw,5e-6);
+ if(Math.abs(m.n)<1e-5)return{k:"para",dir:"x"};
+ if(!m.exact)return{k:"para-slope",m:m.n};
+ const ps=[1e4,1e5,1e6].map(v=>f(s*v)-m.n*s*v);
+ if(ps.some(v=>!isFinite(v)))return null;
+ if(Math.abs(ps[2]-ps[1])>2e-3*Math.max(1,Math.abs(ps[2])))return{k:"para-slope",m:m.n};
+ const dp=(ps[2]-ps[1])-(ps[1]-ps[0]);
+ const praw=Math.abs(dp)>1e-14?ps[2]-(ps[2]-ps[1])*(ps[2]-ps[1])/dp:ps[2];
+ const p=recog(praw,5e-6);
+ if(Math.abs(ps[0]-p.n)<1e-9&&Math.abs(ps[2]-p.n)<1e-9&&[10*s,100*s,1000*s].every(x=>Math.abs(f(x)-(m.n*x+p.n))<1e-9))return null;
+ return{k:"obl",m,p};
+}
+
+/* ---------- intervalles ---------- */
+function inter(i,w){
+ let a=i.a,ia=i.ia,b=i.b,ib=i.ib;
+ if(w.a>a){a=w.a;ia=w.ia}else if(w.a===a)ia=ia&&w.ia;
+ if(w.b<b){b=w.b;ib=w.ib}else if(w.b===b)ib=ib&&w.ib;
+ if(a<b||(a===b&&ia&&ib))return{a,b,ia,ib};
+ return null;
+}
+function splitAt(ints,pts){
+ let L=ints.map(i=>Object.assign({},i));
+ pts.sort((x,y)=>x-y).forEach(p=>{
+  const o=[];
+  L.forEach(i=>{
+   if(p>i.a+1e-12&&p<i.b-1e-12){o.push({a:i.a,b:p,ia:i.ia,ib:false});o.push({a:p,b:i.b,ia:false,ib:i.ib})}
+   else if(Math.abs(p-i.a)<1e-12&&i.ia&&i.a!==i.b){o.push(Object.assign({},i,{ia:false}))}
+   else if(Math.abs(p-i.b)<1e-12&&i.ib&&i.a!==i.b){o.push(Object.assign({},i,{ib:false}))}
+   else if(Math.abs(p-i.a)<1e-12&&i.a===i.b){}
+   else o.push(i);
+  });
+  L=o;
+ });
+ return L;
+}
+function famPoints(dom,w){
+ const lo=w?w.a:-PI*4,hi=w?w.b:PI*4,pts=[];
+ dom.fam.forEach(f=>{
+  if(f.lin){for(let k=Math.floor((lo-f.o)/f.s)-1;k<=Math.ceil((hi-f.o)/f.s)+1;k++){const p=f.o+k*f.s;if(p>=lo-1e-12&&p<=hi+1e-12)pts.push(p)}}
+  else if(f.fn!=="generic"){const g=comp(f.g);rootsOf(x=>f.fn==="cos"?Math.cos(g(x)):Math.sin(g(x))).forEach(r=>{if(r>=lo&&r<=hi)pts.push(r)})}
+ });
+ return pts;
+}
+const hasTrig=n=>{switch(n.t){case "fn":return/^(sin|cos|tan|cot|sec|csc)$/.test(n.n)||hasTrig(n.a);case "neg":return hasTrig(n.a);case "pw":return n.cases.some(c=>hasTrig(c.e));case "num":case "var":case "const":case "inf":return false;default:return hasTrig(n.a)||hasTrig(n.b)}};
+const walk=(n,fn)=>{fn(n);if(n.t==="neg"||n.t==="fn")walk(n.a,fn);else if(n.t==="pw")n.cases.forEach(c=>walk(c.e,fn));else if(n.a&&n.b){walk(n.a,fn);walk(n.b,fn)}};
+
+function refineGeneric(ints,cons,win){
+ const lo=win?win.a:-20,hi=win?win.b:20,pts=[];
+ cons.forEach(c=>{const g=comp(c.g),fs=c.k==="le1"?[x=>g(x)-1,x=>g(x)+1]:[g];fs.forEach(f=>rootsOf(f).forEach(r=>{if(r>lo-1e-9&&r<hi+1e-9)pts.push(r)}))});
+ const ok=x=>cons.every(c=>J.satisfied(c,comp(c.g),x));
+ const out=[];
+ splitAt(ints,pts).forEach(i=>{
+  const m=isFinite(i.a)&&isFinite(i.b)?(i.a+i.b)/2:isFinite(i.a)?i.a+1:isFinite(i.b)?i.b-1:0;
+  if(ok(m))out.push({a:i.a,b:i.b,ia:i.ia&&ok(i.a),ib:i.ib&&ok(i.b)});
+ });
+ pts.forEach(p=>{if(ints.some(i=>p>=i.a-1e-12&&p<=i.b+1e-12)&&ok(p))out.push({a:p,b:p,ia:true,ib:true})});
+ return normInts(out);
+}
+/* ---------- comportement en un point (continuité, dérivabilité) ---------- */
+function behav(f,p){
+ const hs=[1e-5,1e-6,1e-7],val=f(p);
+ const side=dir=>{
+  const v=hs.map(h=>f(p+dir*h));
+  if(v.some(z=>!isFinite(z)))return{ex:false};
+  const sl=hs.map((h,i)=>(v[i]-val)/(dir*h));
+  return{ex:true,lim:classify(v),d:isFinite(val)?classify(sl):{k:"na"}};
+ };
+ return{val,l:side(-1),r:side(1)};
+}
+const near=(a,b)=>Math.abs(a-b)<=1e-4*Math.max(1,Math.abs(a),Math.abs(b));
+
+/* ---------- étude complète ---------- */
+function analyze(n,win){
+ const f=comp(n),dom=domainOf(n);
+ let ints=dom.ints,auto=false;
+ const trig=hasTrig(n);
+ if(win)ints=normInts(ints.map(i=>inter(i,win)).filter(Boolean));
+ else if(trig&&ints.some(i=>!isFinite(i.a)||!isFinite(i.b))){win={a:-PI,b:PI,ia:true,ib:true,ta:"-π",tb:"π"};auto=true;ints=normInts(ints.map(i=>inter(i,win)).filter(Boolean))}
+ const gen=dom.fam.filter(z=>z.fn==="generic"&&z.c).map(z=>z.c);
+ if(gen.length)ints=refineGeneric(ints,gen,win);
+ ints=splitAt(ints,famPoints(dom,win));
+ if(auto)ints=ints.filter(i=>!(i.a===i.b&&(i.a===win.a||i.a===win.b)));
+ const dnode=simp(Dn(n)),dsimp=n.t==="pw"?null:dnode,fp=comp(dnode);
+ /* points particuliers */
+ const spec=[];let hasFloor=false;
+ walk(n,z=>{
+  if(z.t==="fn"&&z.n==="abs"&&hasX(z.a))rootsOf(comp(z.a)).forEach(r=>spec.push({x:r,why:"abs"}));
+  if(z.t==="fn"&&z.n==="floor")hasFloor=true;
+  if(z.t==="pw")z.cases.forEach(c=>(c.cond||[]).forEach(cd=>rootsOf(comp(SUB(cd.l,cd.r))).forEach(r=>spec.push({x:r,why:"pw"}))));
+ });
+ ints.forEach(i=>{
+  if(isFinite(i.a)&&i.ia)spec.push({x:i.a,why:"bord",side:1});
+  if(isFinite(i.b)&&i.ib)spec.push({x:i.b,why:"bord",side:-1});
+ });
+ const inside=x=>ints.some(i=>x>=i.a-1e-12&&x<=i.b+1e-12);
+ const sp=[];spec.forEach(s=>{if(inside(s.x)&&!sp.some(t=>Math.abs(t.x-s.x)<1e-8&&t.why===s.why))sp.push(s)});
+ /* composantes : bornes, signes de f', valeurs */
+ const comps=ints.map(I=>{
+  const cr=rootsOf(fp).filter(r=>r>I.a+1e-9&&r<I.b-1e-9);
+  sp.forEach(s=>{if(s.why!=="bord"&&s.x>I.a+1e-9&&s.x<I.b-1e-9)cr.push(s.x)});
+  cr.sort((a,b)=>a-b);
+  const u=[];cr.forEach(r=>{if(!u.length||Math.abs(r-u[u.length-1])>1e-8)u.push(r)});
+  const pts=[I.a].concat(u,[I.b]);
+  const segs=[];
+  for(let i=0;i<pts.length-1;i++){
+   const a=pts[i],b=pts[i+1];
+   const m=a===-Infinity&&b===Infinity?0:a===-Infinity?b-1:b===Infinity?a+1:(a+b)/2;
+   let g=fp(m);if(!isFinite(g)){const h=1e-6*Math.max(1,Math.abs(m));g=(f(m+h)-f(m-h))/(2*h)}
+   segs.push({a,b,s:Math.abs(g)<1e-10?0:Math.sign(g)});
+  }
+  /* un point critique sans changement de signe n'apparaît pas dans le tableau */
+  const mseg=[],crit=[];
+  segs.forEach((sg,i)=>{
+   const last=mseg[mseg.length-1];
+   if(last&&last.s===sg.s&&last.s!==0&&!sp.some(z=>z.why!=="bord"&&Math.abs(z.x-sg.a)<1e-8)){crit.push({x:sg.a,flat:true});last.b=sg.b}
+   else mseg.push(Object.assign({},sg));
+  });
+  return{I,segs:mseg,flatPts:crit.map(c=>c.x)};
+ });
+ /* limites et valeurs aux extrémités */
+ comps.forEach(c=>{
+  const I=c.I;
+  c.A=I.a===-Infinity?{k:"lim",o:lim(f,-Infinity)}:I.ia?{k:"val",v:f(I.a)}:{k:"lim",o:lim(f,I.a,1)};
+  c.B=I.b===Infinity?{k:"lim",o:lim(f,Infinity)}:I.ib?{k:"val",v:f(I.b)}:{k:"lim",o:lim(f,I.b,-1)};
+  c.segs.forEach((sg,i)=>{
+   if(i>0)sg.va=f(sg.a);
+  });
+ });
+ /* asymptotes */
+ const asy={v:[],h:[],o:[],holes:[],para:[]};
+ comps.forEach((c,ci)=>{
+  [[c.I.a,c.I.ia,c.A,1],[c.I.b,c.I.ib,c.B,-1]].forEach(([x,incl,e,d])=>{
+   if(isFinite(x)){
+    if(!incl&&e.k==="lim"&&e.o.k==="inf"&&!asy.v.some(v=>Math.abs(v-x)<1e-9))asy.v.push(x);
+    if(!incl&&e.k==="lim"&&e.o.k==="L"){
+     const other=d>0?lim(f,x,-1):lim(f,x,1);
+     const adj=comps.some(z=>z!==c&&(Math.abs(z.I.a-x)<1e-9||Math.abs(z.I.b-x)<1e-9));
+     if(adj&&other.k==="L"&&near(other.v,e.o.v)&&!asy.holes.some(h=>Math.abs(h.x-x)<1e-9))asy.holes.push({x,y:e.o.v});
+    }
+   }else if(e.k==="lim"){
+    const s=x>0?1:-1;
+    if(e.o.k==="L"&&!asy.h.some(h=>Math.abs(h.y-e.o.v)<1e-9&&h.s===s))asy.h.push({y:e.o.v,s});
+    else if(e.o.k==="inf"){const ob=oblique(f,s);if(ob){ob.s=s;(ob.k==="obl"?asy.o:asy.para).push(ob)}}
+   }
+  });
+ });
+ /* continuité / dérivabilité aux points particuliers */
+ const pts=sp.map(s=>Object.assign({},s,{b:behav(f,s.x)}));
+ return{n,f,dom,ints,win,auto,trig,hasFloor,dnode,fp,comps,asy,pts};
+}
+J.analyze=analyze;J.refineGeneric=refineGeneric;
+J.hasTrig=hasTrig;J.inter=inter;J.splitAt=splitAt;J.famPoints=famPoints;J.classify=classify;
+
+/* ---------- bijection ---------- */
+function rangeOf(A,c,sg){
+ /* image de ]a;b[ par f sur un segment strictement monotone */
+ const val=(x,isStart)=>{
+  const I=c.I;
+  if(x===-Infinity)return{v:lim(A.f,-Infinity),closed:false};
+  if(x===Infinity)return{v:lim(A.f,Infinity),closed:false};
+  const incl=(isStart&&Math.abs(x-I.a)<1e-12&&I.ia)||(!isStart&&Math.abs(x-I.b)<1e-12&&I.ib)||(Math.abs(x-I.a)>1e-12&&Math.abs(x-I.b)>1e-12);
+  if(incl)return{v:{k:"L",v:A.f(x)},closed:true};
+  return{v:lim(A.f,x,isStart?1:-1),closed:false};
+ };
+ const p=val(sg.a,true),q=val(sg.b,false);
+ const num=o=>o.k==="L"?o.v:o.k==="inf"?o.s*Infinity:NaN;
+ const lo=sg.s>0?p:q,hi=sg.s>0?q:p;
+ return{a:num(lo.v),b:num(hi.v),ia:lo.closed&&isFinite(num(lo.v)),ib:hi.closed&&isFinite(num(hi.v))};
+}
+function bijections(A){
+ const out=[];
+ A.comps.forEach(c=>c.segs.forEach(sg=>{
+  if(sg.s!==0){
+   const r=rangeOf(A,c,sg);
+   if(!Number.isNaN(r.a)&&!Number.isNaN(r.b)){
+    const I={a:sg.a,b:sg.b,ia:Math.abs(sg.a-c.I.a)<1e-12?c.I.ia:true,ib:Math.abs(sg.b-c.I.b)<1e-12?c.I.ib:true};
+    out.push({I,s:sg.s,J:r});
+   }
+  }
+ }));
+ return out;
+}
+function overlap(x,y){return Math.max(x.a,y.a)<Math.min(x.b,y.b)-1e-9||(Math.abs(x.b-y.a)<1e-9&&x.ib&&y.ia)||(Math.abs(y.b-x.a)<1e-9&&y.ib&&x.ia)}
+function globalBij(A,B){
+ const flat=A.comps.every(c=>c.segs.length===1&&c.segs[0].s!==0);
+ if(!flat)return false;
+ for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++)if(overlap(B[i].J,B[j].J))return false;
+ return B.length>0;
+}
+J.bijections=bijections;J.globalBij=globalBij;
+
+/* ---------- fonction réciproque ---------- */
+const gcdI=(a,b)=>b?gcdI(b,a%b):Math.abs(a);
+const count=n=>n.t==="var"?1:(n.t==="neg"||n.t==="fn")?count(n.a):n.t==="pw"?9:(n.a&&n.b)?count(n.a)+count(n.b):0;
+const sgnAt=(n,x0)=>Math.sign(comp(n)(x0))||1;
+function peel(n,Y,x0){
+ switch(n.t){
+  case "var":return Y;
+  case "neg":return peel(n.a,NEG(Y),x0);
+  case "add":return hasX(n.a)&&!hasX(n.b)?peel(n.a,SUB(Y,n.b),x0):hasX(n.b)&&!hasX(n.a)?peel(n.b,SUB(Y,n.a),x0):null;
+  case "sub":return hasX(n.a)&&!hasX(n.b)?peel(n.a,ADD(Y,n.b),x0):hasX(n.b)&&!hasX(n.a)?peel(n.b,SUB(n.a,Y),x0):null;
+  case "mul":return hasX(n.a)&&!hasX(n.b)?peel(n.a,DIV(Y,n.b),x0):hasX(n.b)&&!hasX(n.a)?peel(n.b,DIV(Y,n.a),x0):null;
+  case "div":return hasX(n.a)&&!hasX(n.b)?peel(n.a,MUL(Y,n.b),x0):hasX(n.b)&&!hasX(n.a)?peel(n.b,DIV(n.a,Y),x0):null;
+  case "pow":{
+   if(hasX(n.a)&&!hasX(n.b)){
+    const b=comp(n.b)(0);if(!isFinite(b)||b===0)return null;
+    let r=b===2?F("sqrt",Y):b===3?F("cbrt",Y):POW(Y,N(1/b));
+    if(Number.isInteger(b)&&b%2===0&&sgnAt(n.a,x0)<0)r=NEG(r);
+    return peel(n.a,r,x0);
+   }
+   if(hasX(n.b)&&!hasX(n.a)){
+    const isE=n.a.t==="const"&&n.a.n==="e";
+    return peel(n.b,isE?F("ln",Y):DIV(F("ln",Y),F("ln",n.a)),x0);
+   }
+   return null;
+  }
+  case "fn":{
+   const u=n.a;let r;
+   switch(n.n){
+    case "sin":r=F("asin",Y);break;case "cos":r=F("acos",Y);break;case "tan":r=F("atan",Y);break;
+    case "exp":r=F("ln",Y);break;case "ln":r=F("exp",Y);break;case "log10":r=POW(N(10),Y);break;
+    case "sqrt":r=POW(Y,N(2));break;case "cbrt":r=POW(Y,N(3));break;
+    case "abs":r=sgnAt(u,x0)<0?NEG(Y):Y;break;
+    case "asin":r=F("sin",Y);break;case "acos":r=F("cos",Y);break;case "atan":r=F("tan",Y);break;
+    case "sinh":r=F("ln",ADD(Y,F("sqrt",ADD(POW(Y,N(2)),N(1)))));break;
+    case "cosh":r=F("ln",ADD(Y,F("sqrt",SUB(POW(Y,N(2)),N(1)))));break;
+    case "tanh":r=MUL(N(0.5),F("ln",DIV(ADD(N(1),Y),SUB(N(1),Y))));break;
+    default:return null;
+   }
+   return peel(u,r,x0);
+  }
+ }
+ return null;
+}
+function fit(f,k){ /* ajuste un polynôme de degré k sur 0..k */
+ const xs=[];for(let i=0;i<=k;i++)xs.push(i+0.5);
+ const A=xs.map(x=>{const r=[];for(let j=0;j<=k;j++)r.push(Math.pow(x,j));return r.concat([f(x)])});
+ for(let c=0;c<=k;c++){let p=c;for(let r=c+1;r<=k;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];if(Math.abs(A[c][c])<1e-12)return null;
+  for(let r=0;r<=k;r++)if(r!==c){const q=A[r][c]/A[c][c];for(let j=c;j<=k+1;j++)A[r][j]-=q*A[c][j]}}
+ return A.map((r,i)=>r[k+1]/r[i]);
+}
+function mobius(f){
+ /* f(x)=(ax+b)/(cx+d) ; on cherche a,b,c avec d=1 puis d=0 */
+ const pts=[0.5,1.5,2.5,3.5,-1.5,5.5];
+ for(const d of [1,0]){
+  const rows=[0.5,1.5,2.5].map(x=>[x,1,-x*f(x),d===1?f(x):0]);
+  const rhs=[0.5,1.5,2.5].map(x=>d===1?f(x):x*0);
+  /* inconnues a,b,c ; équation : a x + b - c x f = d f */
+  const A=[0.5,1.5,2.5].map(x=>[x,1,-x*f(x),d*f(x)]);
+  for(let c=0;c<3;c++){let p=c;for(let r=c+1;r<3;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];if(Math.abs(A[c][c])<1e-12)return null;
+   for(let r=0;r<3;r++)if(r!==c){const q=A[r][c]/A[c][c];for(let j=c;j<4;j++)A[r][j]-=q*A[c][j]}}
+  const a=A[0][3]/A[0][0],b=A[1][3]/A[1][1],c=A[2][3]/A[2][2];
+  if(![a,b,c].every(isFinite))continue;
+  if(d===0&&Math.abs(c)<1e-12)continue;
+  if(pts.every(x=>{const den=c*x+d;return Math.abs(den)>1e-9&&Math.abs((a*x+b)/den-f(x))<1e-7*Math.max(1,Math.abs(f(x)))}))return{a,b,c,d};
+ }
+ return null;
+}
+function inverseOf(n,I){
+ const f=comp(n);
+ const x0=isFinite(I.a)&&isFinite(I.b)?(I.a+I.b)/2:isFinite(I.a)?I.a+1:isFinite(I.b)?I.b-1:0;
+ const samples=[];
+ for(let k=1;k<=6;k++){
+  const lo=isFinite(I.a)?I.a:(isFinite(I.b)?I.b-6:-3),hi=isFinite(I.b)?I.b:(isFinite(I.a)?I.a+6:3);
+  const x=lo+(hi-lo)*k/7;if(isFinite(f(x)))samples.push(x);
+ }
+ const check=g=>{
+  const gf=comp(g);
+  return samples.length>=3&&samples.every(x=>{const y=f(x),r=gf(y);return isFinite(r)&&Math.abs(r-x)<1e-6*Math.max(1,Math.abs(x))});
+ };
+ const cands=[];
+ if(count(n)===1){const g=peel(n,X,x0);if(g)cands.push(g)}
+ const mb=mobius(f);
+ if(mb){
+  const rc=v=>recog(v,1e-8).n,a=rc(mb.a),b=rc(mb.b),c=rc(mb.c),d=rc(mb.d);
+  const dens=[a,b,c,d].map(v=>{const r=rat(v,60,1e-9);return r?r[1]:1}),L=dens.reduce((x,y)=>x/gcdI(x,y)*y,1);
+  let p=d*L,q=-b*L,r=-c*L,t=a*L;
+  const gg=[p,q,r,t].map(Math.round).reduce((x,y)=>gcdI(x,y),0)||1;p=Math.round(p)/gg;q=Math.round(q)/gg;r=Math.round(r)/gg;t=Math.round(t)/gg;
+  if(r<0||(r===0&&t<0)){p=-p;q=-q;r=-r;t=-t}
+  const lin2=(u,v)=>{let nd=u===0?null:u===1?X:u===-1?NEG(X):MUL(N(u),X);if(!nd)return N(v);return v===0?nd:v>0?ADD(nd,N(v)):SUB(nd,N(-v))};
+  cands.push({raw:DIV(lin2(p,q),lin2(r,t))});
+ }
+ const q=fit(f,2);
+ if(q&&Math.abs(q[2])>1e-9&&[0.3,1.7,-2.2,4.1].every(x=>Math.abs(q[0]+q[1]*x+q[2]*x*x-f(x))<1e-7*Math.max(1,Math.abs(f(x))))){
+  const al=q[2],be=q[1],ga=q[0];
+  const disc=ADD(N(be*be-4*al*ga),MUL(N(4*al),X)),root=F("sqrt",disc);
+  [1,-1].forEach(sg=>cands.push(DIV(ADD(N(-be),sg>0?root:NEG(root)),N(2*al))));
+ }
+ for(const g of cands){if(g.raw){if(check(g.raw))return g.raw;continue}const sg=simp(g);if(check(sg))return sg;if(check(g))return g}
+ return null;
+}
+J.inverseOf=inverseOf;
+
+/* ---------- primitives ---------- */
+function linArg(u){
+ if(!hasX(u))return null;
+ const g=comp(u),b=g(0),a=g(1)-g(0);
+ if(!isFinite(a)||!isFinite(b)||Math.abs(a)<1e-12)return null;
+ if(Math.abs(g(2)-(2*a+b))>1e-9||Math.abs(g(-1)-(b-a))>1e-9||Math.abs(g(0.37)-(0.37*a+b))>1e-9)return null;
+ return{a:recog(a,1e-10).n,b};
+}
+const isE=n=>n.t==="const"&&n.n==="e";
+const ABS=u=>F("abs",u);
+function flat(n,sg,o){if(n.t==="add"){flat(n.a,sg,o);flat(n.b,sg,o)}else if(n.t==="sub"){flat(n.a,sg,o);flat(n.b,-sg,o)}else if(n.t==="neg")flat(n.a,-sg,o);else o.push({s:sg,n})}
+function stripC(n){
+ let c=1,g=n;
+ for(;;){
+  if(g.t==="neg"){c=-c;g=g.a}
+  else if(g.t==="mul"&&g.a.t==="num"){c*=g.a.v;g=g.b}
+  else if(g.t==="mul"&&g.b.t==="num"){c*=g.b.v;g=g.a}
+  else if(g.t==="div"&&g.b.t==="num"){c/=g.b.v;g=g.a}
+  else if(g.t==="div"&&g.a.t==="num"&&g.a.v!==1&&hasX(g.b)){c*=g.a.v;g=DIV(N(1),g.b)}
+  else break;
+ }
+ return{c,g};
+}
+const tpl={
+ pow:(u,k)=>POW(u,N(k)),inv:u=>DIV(N(1),u),exp:u=>POW({t:"const",n:"e"},u),cos:u=>F("cos",u),sin:u=>F("sin",u),
+ isq:u=>DIV(N(1),F("sqrt",u)),atan:u=>DIV(N(1),ADD(N(1),POW(u,N(2)))),asin:u=>DIV(N(1),F("sqrt",SUB(N(1),POW(u,N(2)))))
+};
+function subtermAnti(g){
+ /* 1) argument linéaire */
+ const lin=u=>linArg(u);
+ let r=null;
+ const A=(F0,a)=>DIV(F0,N(a));
+ if(g.t==="num")return MUL(g,X);
+ if(g.t==="var")return DIV(POW(X,N(2)),N(2));
+ if(g.t==="fn"){
+  const l=lin(g.a);
+  if(l){const u=g.a;
+   switch(g.n){
+    case "sin":return A(NEG(F("cos",u)),l.a);
+    case "cos":return A(F("sin",u),l.a);
+    case "exp":return A(F("exp",u),l.a);
+    case "tan":return A(NEG(F("ln",ABS(F("cos",u)))),l.a);
+    case "sinh":return A(F("cosh",u),l.a);
+    case "cosh":return A(F("sinh",u),l.a);
+    case "ln":return A(SUB(MUL(u,F("ln",u)),u),l.a);
+    case "sqrt":return MUL(N(2/(3*l.a)),MUL(u,F("sqrt",u)));
+    case "cbrt":return MUL(N(3/(4*l.a)),MUL(u,F("cbrt",u)));
+    case "abs":return A(DIV(MUL(u,F("abs",u)),N(2)),l.a);
+    case "tanh":return A(F("ln",F("cosh",u)),l.a);
+    case "log10":return A(DIV(SUB(MUL(u,F("ln",u)),u),F("ln",N(10))),l.a);
+   }}
+ }
+ if(g.t==="fn"&&g.n==="ln"&&g.a.t==="fn"&&g.a.n==="abs"){const u=g.a.a,l=lin(u);if(l)return A(SUB(MUL(u,F("ln",ABS(u))),u),l.a)}
+ if(g.t==="fn"&&g.n==="atan"&&g.a.t==="var")return SUB(MUL(X,F("atan",X)),MUL(N(0.5),F("ln",ADD(N(1),POW(X,N(2))))));
+ if(g.t==="fn"&&g.n==="asin"&&g.a.t==="var")return ADD(MUL(X,F("asin",X)),F("sqrt",SUB(N(1),POW(X,N(2)))));
+ if(g.t==="pow"){
+  const l=lin(g.a);
+  if(isE(g.a)){const lb=lin(g.b);if(lb)return A(g,lb.a)}
+  if(g.a.t==="num"&&g.a.v>0&&g.a.v!==1){const lb=lin(g.b);if(lb)return A(DIV(g,F("ln",g.a)),lb.a)}
+  if(g.b.t==="num"&&l){
+   const n=g.b.v;
+   if(n===-1)return A(F("ln",ABS(g.a)),l.a);
+   return A(DIV(POW(g.a,N(n+1)),N(n+1)),l.a);
+  }
+  if(g.b.t==="num"&&g.a.t==="fn"&&(g.a.n==="sin"||g.a.n==="cos")&&g.b.v===2){
+   const lu=lin(g.a.a);
+   if(lu){const u=g.a.a,s=F("sin",MUL(N(2),u));return g.a.n==="sin"?SUB(DIV(X,N(2)),DIV(s,N(4*lu.a))):ADD(DIV(X,N(2)),DIV(s,N(4*lu.a)))}
+  }
+ }
+ if(g.t==="div"&&g.a.t==="num"){
+  const c=g.a.v,b=g.b,l=lin(b);
+  if(l)return MUL(N(c),A(F("ln",ABS(b)),l.a));
+  if(b.t==="pow"&&b.b.t==="num"&&lin(b.a)){const la=lin(b.a),n=b.b.v;if(n===1)return MUL(N(c),A(F("ln",ABS(b.a)),la.a));return MUL(N(c),A(DIV(POW(b.a,N(1-n)),N(1-n)),la.a))}
+  if(b.t==="fn"&&b.n==="sqrt"&&lin(b.a))return MUL(N(c),A(MUL(N(2),b),lin(b.a).a));
+ }
+ if(g.t==="div"&&g.a.t==="num"&&g.b.t==="pow"&&g.b.b.t==="num"&&g.b.b.v===2&&g.b.a.t==="fn"){
+  const u=g.b.a.a,l=lin(u);
+  if(l&&g.b.a.n==="cos")return MUL(g.a,A(F("tan",u),l.a));
+  if(l&&g.b.a.n==="sin")return MUL(g.a,A(NEG(DIV(F("cos",u),F("sin",u))),l.a));
+ }
+ /* 2) (px+q)·E(u) */
+ if(g.t==="mul"){
+  for(const[P,E]of[[g.a,g.b],[g.b,g.a]]){
+   const lp=linArg(P);if(!lp)continue;
+   const p=lp.a,q=lp.b;
+   let u=null,kind=null;
+   if(E.t==="fn"&&(E.n==="exp"||E.n==="sin"||E.n==="cos")){u=E.a;kind=E.n}
+   else if(E.t==="pow"&&isE(E.a)){u=E.b;kind="exp"}
+   if(!u)continue;const l=linArg(u);if(!l)continue;const a=l.a;
+   if(kind==="exp")return MUL(SUB(DIV(P,N(a)),N(p/(a*a))),E);
+   if(kind==="sin")return ADD(DIV(NEG(MUL(P,F("cos",u))),N(a)),DIV(MUL(N(p),F("sin",u)),N(a*a)));
+   if(kind==="cos")return ADD(DIV(MUL(P,F("sin",u)),N(a)),DIV(MUL(N(p),F("cos",u)),N(a*a)));
+  }
+ }
+ /* 3) substitution u'·T(u) */
+ const cands=[];
+ walk(g,z=>{if(z.t==="fn"&&hasX(z.a)&&z.a.t!=="var")cands.push(z.a);if(z.t==="pow"&&hasX(z.a)&&z.a.t!=="var")cands.push(z.a);if(z.t==="div"&&hasX(z.b)&&z.b.t!=="var")cands.push(z.b)});
+ const gf=comp(g),XS=[0.31,0.73,1.37,1.91,2.43,0.57];
+ for(const u of cands){
+  const du=Dn(u),duf=comp(du),uf=comp(u);
+  const ratio=t=>{let c=null;for(const x of XS){const a=gf(x),b=duf(x)*t(uf(x));if(!isFinite(a)||!isFinite(b)||Math.abs(b)<1e-12)return null;const q=a/b;if(c===null)c=q;else if(Math.abs(q-c)>1e-7*Math.max(1,Math.abs(c)))return null}return c};
+  const tries=[];
+  [-4,-3,-2,-1.5,-0.5,0.5,1,1.5,2,3,4,5,6].forEach(k=>tries.push({k:ratio(v=>Math.pow(v,k)),F:()=>DIV(POW(u,N(k+1)),N(k+1))}));
+  tries.push({k:ratio(v=>1/v),F:()=>F("ln",ABS(u)),inv:true});
+  tries.push({k:ratio(v=>Math.exp(v)),F:()=>POW({t:"const",n:"e"},u)});
+  tries.push({k:ratio(v=>Math.cos(v)),F:()=>F("sin",u)});
+  tries.push({k:ratio(v=>Math.sin(v)),F:()=>NEG(F("cos",u))});
+  tries.push({k:ratio(v=>Math.tan(v)),F:()=>NEG(F("ln",ABS(F("cos",u))))});
+  tries.push({k:ratio(v=>1/(1+v*v)),F:()=>F("atan",u)});
+  tries.push({k:ratio(v=>1/Math.sqrt(1-v*v)),F:()=>F("asin",u)});
+  for(const t of tries)if(t.k!==null&&isFinite(t.k)&&Math.abs(t.k)>1e-12){const kk=recog(t.k,1e-9).n;return MUL(N(kk),t.F())}
+ }
+ return null;
+}
+function ratLin(n){
+ if(n.t!=="div"||!linArg(n.b))return null;
+ const lb=linArg(n.b),num=comp(n.a);
+ for(let k=0;k<=4;k++){
+  const co=fit(num,k);if(!co)continue;
+  if(![0.3,1.7,-2.2,3.9].every(x=>{let v=0;for(let i=co.length-1;i>=0;i--)v=v*x+co[i];return Math.abs(v-num(x))<1e-7*Math.max(1,Math.abs(num(x)))}))continue;
+  const x0=-lb.b/lb.a,deg=co.length-1;if(deg===0)return null;const q=new Array(Math.max(deg,0)).fill(0);
+  let r=0;
+  if(deg>=1){let carry=0;for(let i=deg;i>=1;i--){carry=co[i]+carry*x0;q[i-1]=carry}r=co[0]+carry*x0}else r=co[0];
+  let poly=null;
+  q.forEach((cf,i)=>{if(Math.abs(cf)<1e-12)return;const t=MUL(N(recog(cf/lb.a,1e-10).n),i===0?N(1):i===1?X:POW(X,N(i)));poly=poly?ADD(poly,t):t});
+  const rem=DIV(N(recog(r/lb.a,1e-10).n),SUB(X,N(recog(x0,1e-10).n)));
+  return poly?ADD(poly,rem):rem;
+ }
+ return null;
+}
+function integrate(n){
+ if(n.t==="div"){const alt=ratLin(n);if(alt){const r=integrate(alt);if(r)return r}}
+ const s=simp(n),terms=[];flat(s,1,terms);
+ let res=null;
+ for(const t of terms){
+  const{c,g}=stripC(t.n);
+  const a=subtermAnti(g);
+  if(!a)return null;
+  const term=MUL(N(c*t.s),a);
+  res=res?ADD(res,term):term;
+ }
+ if(!res)return null;
+ const out=simp(res);
+ /* vérification numérique : F' = f */
+ const f=comp(n),Ff=comp(out);let ok=0;
+ for(const x of [0.31,0.73,1.37,1.91,2.43,-0.57,-1.3,3.2]){
+  const a=f(x);if(!isFinite(a))continue;
+  const h=1e-5*Math.max(1,Math.abs(x)),b=(Ff(x+h)-Ff(x-h))/(2*h);
+  if(!isFinite(b))continue;
+  if(Math.abs(a-b)>2e-5*Math.max(1,Math.abs(a)))return null;
+  ok++;
+ }
+ return ok>=2?out:null;
+}
+J.integrate=integrate;
+/* ln|u| => ln(u) ou ln(-u) selon le signe sur un intervalle */
+function fixLn(n,I){
+ const mid=isFinite(I.a)&&isFinite(I.b)?(I.a+I.b)/2:isFinite(I.a)?I.a+1:isFinite(I.b)?I.b-1:0;
+ const go=z=>{
+  if(z.t==="fn"&&z.n==="ln"&&z.a.t==="fn"&&z.a.n==="abs"){const u=z.a.a,v=comp(u)(mid);return F("ln",v<0?simp(NEG(u)):u)}
+  if(z.t==="fn"&&z.n==="ln"&&z.a.t==="fn"&&z.a.n==="abs"&&false)return z;
+  if(z.t==="neg"||z.t==="fn")return Object.assign({},z,{a:go(z.a)});
+  if(z.a&&z.b)return Object.assign({},z,{a:go(z.a),b:go(z.b)});
+  return z;
+ };
+ return go(n);
+}
+J.fixLn=fixLn;
+})(typeof window!=="undefined"?window:globalThis);
+
+/* ===== JDF : moteur d'étude de fonctions (partie 3 : explications en français) ===== */
+(function(G){
+"use strict";
+const J=G.JDF,PI=Math.PI;
+const {recog,comp,simp,tex,rootsOf,domainOf,N,F,X}=J;
+const m=s=>"$"+s+"$",M=s=>"$$"+s+"$$";
+const R=v=>recog(v,1e-9),RL=v=>recog(v,5e-6);
+const bnd=(v)=>J.bnd(v,true);
+const relim=o=>J.limTex(o);
+const fxs=(n,name)=>(name||"f")+"(x)="+tex(n);
+const BJ={
+ ne0:"Imagine que tu partages 12 000 F entre les élèves de l'école de Calavi : on ne peut pas partager entre 0 élève. Voilà pourquoi un dénominateur ne peut jamais valoir 0.",
+ sqrt:"Un côté de champ ne peut pas mesurer une longueur négative : sous une racine, il faut un nombre positif ou nul.",
+ ln:"Le logarithme mesure des quantités positives (le nombre de poissons d'un étang, une somme d'argent) : il n'existe que pour un nombre strictement positif.",
+ arc:"Un cosinus ou un sinus reste toujours entre −1 et 1, comme le niveau d'eau d'un seau qui ne peut ni déborder ni descendre sous zéro : arcsin et arccos ne lisent que ces valeurs.",
+ tan:"La tangente, c'est un rapport sinus sur cosinus : quand le cosinus vaut 0, c'est comme partager entre 0 personne, c'est impossible.",
+ trig:"Le sinus et le cosinus, c'est comme la hauteur d'un enfant sur une balançoire à la plage de Cotonou : il monte et descend sans jamais être « interdit » nulle part.",
+ poly:"Un polynôme, c'est comme calculer le prix de x sacs de riz au marché : tu peux acheter n'importe quelle quantité, il n'y a aucune interdiction."
+};
+const END="\n\nTu as compris ? Tu veux un exercice ?";
+const fmtInt=(i)=>J.intTex(i,true);
+const setT=ints=>J.setStr(ints,true);
+
+/* ---------- 1. DOMAINE ---------- */
+function ruleLines(c,A){
+ const g=simp(c.g),gt=tex(g),f=comp(c.g);
+ const rts=c.k==="trig"?[]:rootsOf(f);
+ const rootsTex=r=>r.map(v=>R(v).tex).join("\\ ;\\ ");
+ const sol=c.k==="trig"?null:J.solveSet([c]);
+ const solTex=sol?setT(sol.ints):"";
+ const gen=sol&&sol.generic&&sol.generic.length;
+ const per=gen?J.periodicDesc(c,true):null;
+ const sg=per&&per.s?per.s:solTex;
+ switch(c.k){
+  case "ne0":{
+   const out=["**Règle :** le dénominateur ne doit pas être égal à 0."];
+   if(gen&&per&&per.kind==="excl")out.push("**Calcul :** on résout "+m(gt+"=0")+", ce qui donne "+m("x="+per.s+",\\ k\\in\\mathbb{Z}")+".");
+   else out.push("**Calcul :** "+m(gt+"=0")+(rts.length?" $\\Rightarrow$ "+m(rts.length===1?"x="+rootsTex(rts):"x\\in\\{"+rootsTex(rts)+"\\}"):" : cette équation n'a aucune solution, le dénominateur n'est jamais nul")+".");
+   return out;
+  }
+  case "ge0":
+   return["**Règle :** sous une racine, l'expression doit être positive ou nulle.","**Calcul :** on résout "+m(gt+"\\ge 0")+(rts.length?" (le terme s'annule en "+m(rootsTex(rts))+", puis on étudie le signe)":"")+" $\\Rightarrow$ "+m(sg)+"."];
+  case "gt0":
+   return["**Règle :** dans un logarithme (ou une puissance de variable), la quantité doit être strictement positive.","**Calcul :** on résout "+m(gt+"> 0")+(rts.length?" (le terme s'annule en "+m(rootsTex(rts))+", puis on étudie le signe)":"")+" $\\Rightarrow$ "+m(sg)+"."];
+  case "le1":
+   return["**Règle :** arcsin et arccos n'existent que si la quantité est comprise entre −1 et 1.","**Calcul :** on résout "+m("-1\\le "+gt+"\\le 1")+" $\\Rightarrow$ "+m(sg)+"."];
+  case "trig":{
+   const fam=J.famOf(c),ft=J.famTex(fam);
+   const what=c.fn==="cos"?"cos":"sin",u=tex(c.g);
+   const v=c.fn==="cos"?"\\frac{\\pi}{2}+k\\pi":"k\\pi";
+   const o=["**Règle :** il faut que "+m("\\"+what+"\\left("+u+"\\right)\\ne 0")+(c.why==="tan"?" (la tangente est un quotient par le cosinus).":" (on divise par le sinus).")];
+   o.push("**Calcul :** "+m("\\"+what+"\\left("+u+"\\right)=0\\Leftrightarrow "+u+"="+v+",\\ k\\in\\mathbb{Z}")+(ft?" $\\Rightarrow$ "+m("x="+ft+",\\ k\\in\\mathbb{Z}")+".":"."));
+   return o;
+  }
+ }
+ return[];
+}
+function exampleFor(cons,n){
+ const kinds=cons.map(c=>c.why);
+ if(kinds.includes("div"))return BJ.ne0;
+ if(kinds.includes("tan")||kinds.includes("cot"))return BJ.tan;
+ if(kinds.includes("sqrt")||kinds.includes("root"))return BJ.sqrt;
+ if(kinds.includes("ln")||kinds.includes("pow"))return BJ.ln;
+ if(kinds.includes("arc"))return BJ.arc;
+ return n&&J.hasTrig(n)?BJ.trig:BJ.poly;
+}
+function domainReport(inp){
+ const n=inp.node,dom=domainOf(n),out=[];
+ out.push("**Fonction :** "+m(fxs(n)));
+ if(n.t==="pw"){
+  out.push("**Fonction définie par morceaux :** le domaine est la réunion des domaines de chaque morceau, chacun restreint à sa condition.");
+  n.cases.forEach(c=>{
+   const d=domainOf({t:"pw",cases:[c]});
+   out.push("• Morceau "+m(tex(c.e))+" sur "+m("\\text{"+c.txt+"}")+" : domaine du morceau "+m(J.domStr(d,true)));
+  });
+ }else if(!dom.cons.length){
+  out.push("**Règle :** je cherche les interdictions : un dénominateur nul, une racine d'un nombre négatif, un logarithme d'un nombre négatif ou nul, arcsin/arccos hors de [−1 ; 1], une tangente où le cosinus s'annule.");
+  out.push("Ici il n'y en a aucune : "+m(fxs(n,"f"))+" est faite avec des opérations toujours possibles.");
+ }else{
+  out.push("**Méthode BAC Bénin :** je cherche chaque interdiction, je la résout, puis je garde ce qui respecte **toutes** les conditions.");
+  dom.cons.forEach((c,i)=>{out.push("\n**Condition"+(dom.cons.length>1?" "+(i+1):"")+" — expression "+m(tex(simp(c.src||c.g)))+"**");ruleLines(c).forEach(l=>out.push(l))});
+ }
+ const D=J.domStr(dom,true),ex=J.excluded(dom.ints);
+ let res="**Résultat :** "+m("D_f="+D);
+ if(ex&&ex.length&&!dom.fam.length)res+=" "+m("="+setT(dom.ints));
+ out.push("\n"+res);
+ if(inp.interval){
+  const w=inp.interval,pts=J.famPoints(dom,w).concat(dom.ints.length&&J.excluded(dom.ints)?J.excluded(dom.ints):[]).filter(p=>p>=w.a&&p<=w.b);
+  const inW=J.normInts(dom.ints.map(i=>J.inter(i,w)).filter(Boolean));
+  out.push("**Sur l'intervalle demandé "+m(J.intTex(w,true))+" :** "+(pts.length?"attention, "+pts.map(p=>m("x="+R(p).tex)).join(", ")+" est interdit, je coupe la courbe en ce point. ":"")+"**Domaine d'étude :** "+m("D="+setT(inW))+".");
+ }
+ out.push("\n"+exampleFor(dom.cons,n));
+ return out.join("\n");
+}
+
+/* ---------- 2. CONTINUITÉ / DÉRIVABILITÉ ---------- */
+function contReport(A,inp){
+ const n=A.n,out=[];
+ out.push("**Domaine d'étude :** "+m(setT(A.ints))+(A.auto?" (fonction périodique : j'étudie sur une période, "+m("[-\\pi\\,;\\,\\pi]")+")":"")+".");
+ if(n.t!=="pw"&&!A.pts.some(p=>p.why==="abs")&&!A.hasFloor)out.push("**Continuité :** "+m("f")+" est construite avec des fonctions usuelles (polynômes, quotients, racines, logarithmes, exponentielles, trigonométriques). Elle est donc **continue sur chaque intervalle de son domaine**.");
+ else out.push("**Continuité :** hors des points particuliers ci-dessous, "+m("f")+" est continue (fonctions usuelles). Je vérifie les points particuliers.");
+ if(A.hasFloor)out.push("• La partie entière "+m("E(x)")+" **n'est pas continue en tout entier** "+m("x=k")+" : elle saute de 1 (à gauche "+m("k-1")+", à droite "+m("k")+").");
+ const der=[];
+ A.pts.forEach(p=>{
+  const b=p.b,x=R(p.x).tex,f0=b.val;
+  const lines=[];
+  const L=b.l,Rr=b.r;
+  const lv=L.ex&&L.lim.k==="L"?L.lim.v:null,rv=Rr.ex&&Rr.lim.k==="L"?Rr.lim.v:null;
+  const cont=(lv===null||Math.abs(lv-f0)<1e-5*Math.max(1,Math.abs(f0)))&&(rv===null||Math.abs(rv-f0)<1e-5*Math.max(1,Math.abs(f0)));
+  const why=p.why==="abs"?"valeur absolue qui change de signe":p.why==="pw"?"point de raccordement":"borne du domaine";
+  lines.push("**En "+m("x="+x)+"** ("+why+") : "+m("f("+x+")="+R(f0).tex)+(L.ex?", limite à gauche "+m(relim(L.lim)):"")+(Rr.ex?", limite à droite "+m(relim(Rr.lim)):"")+" $\\Rightarrow$ "+(cont?"**continue**":"**non continue** (saut)")+".");
+  const dl=L.ex?L.d:null,dr=Rr.ex?Rr.d:null;
+  const dt=d=>!d?"":d.k==="L"?R(d.v).tex:d.k==="inf"?(d.s>0?"+\\infty":"-\\infty"):"?";
+  if(dl&&dr){
+   if(dl.k==="L"&&dr.k==="L"&&Math.abs(dl.v-dr.v)<1e-3*Math.max(1,Math.abs(dl.v)))lines.push("   Dérivée à gauche "+m(dt(dl))+" = dérivée à droite "+m(dt(dr))+" $\\Rightarrow$ **dérivable**.");
+   else lines.push("   Dérivée à gauche "+m(dt(dl))+" $\\ne$ dérivée à droite "+m(dt(dr))+" $\\Rightarrow$ **non dérivable** (point anguleux).");
+   if(!(dl.k==="L"&&dr.k==="L"&&Math.abs(dl.v-dr.v)<1e-3*Math.max(1,Math.abs(dl.v))))der.push(p.x);
+  }else{
+   const d=dl||dr;
+   if(d&&d.k==="inf"){lines.push("   La pente tend vers "+m(dt(d))+" : **non dérivable**, la courbe a une demi-tangente verticale.");der.push(p.x)}
+   else if(d)lines.push("   Dérivée "+(dl?"à gauche":"à droite")+" "+m(dt(d))+" : dérivable d'un seul côté (borne du domaine).");
+  }
+  out.push(lines.join("\n"));
+ });
+ out.push("**Dérivabilité :** "+(der.length?m("f")+" est dérivable sur son domaine **sauf en** "+der.map(p=>m("x="+R(p).tex)).join(", ")+".":m("f")+" est dérivable en tout point intérieur de son domaine."));
+ out.push("\nExemple du Bénin : un zémidjan qui roule sans jamais téléporter sa moto, c'est la **continuité** ; un virage serré où il change brusquement de direction, c'est un point **non dérivable**.");
+ return out.join("\n");
+}
+
+/* ---------- 3. LIMITES ET ASYMPTOTES ---------- */
+const line=(a,b)=>a.p&&a.m?"":"";
+function limReport(A){
+ const out=[];
+ A.comps.forEach((c,i)=>{
+  const I=c.I,e=(x,inc,v,dir)=>{
+   const pt=isFinite(x)?x:(x>0?Infinity:-Infinity);
+   if(v.k==="val")return m("f("+R(x).tex+")="+R(v.v).tex)+" (valeur en la borne incluse)";
+   const arrow=isFinite(x)?(dir>0?"x\\to "+R(x).tex+"^{+}":"x\\to "+R(x).tex+"^{-}"):(x>0?"x\\to +\\infty":"x\\to -\\infty");
+   return m("\\lim_{"+arrow+"}f(x)="+relim(v.o));
+  };
+  out.push("• Sur "+m(J.intTex(I,true))+" :\n   "+e(I.a,I.ia,c.A,1)+"\n   "+e(I.b,I.ib,c.B,-1));
+ });
+ const asy=[];
+ A.asy.v.forEach(x=>asy.push("**Asymptote verticale** "+m("x="+R(x).tex)+" (la fonction « explose » près de cette valeur interdite ; on la trace en pointillés)."));
+ A.asy.holes.forEach(h=>asy.push("**Trou** en "+m("("+R(h.x).tex+"\\,;\\,"+RL(h.y).tex+")")+" : la limite existe mais la valeur est interdite, la courbe est coupée en ce point (petit cercle vide)."));
+ const seen=new Set();
+ A.asy.h.forEach(h=>{const k="h"+h.y;if(seen.has(k))return;seen.add(k);const both=A.asy.h.filter(z=>Math.abs(z.y-h.y)<1e-9).length>1;asy.push("**Asymptote horizontale** "+m("y="+RL(h.y).tex)+(both?" en $-\\infty$ et en $+\\infty$":h.s>0?" en $+\\infty$":" en $-\\infty$")+".")});
+ const so=new Set();
+ A.asy.o.forEach(o=>{const k=o.m.tex+"|"+o.p.tex;if(so.has(k))return;so.add(k);const eq="y="+(o.m.n===1?"":o.m.n===-1?"-":o.m.tex)+"x"+(Math.abs(o.p.n)<1e-12?"":(o.p.n>0?"+":"")+o.p.tex);const both=A.asy.o.filter(z=>z.m.tex===o.m.tex&&z.p.tex===o.p.tex).length>1;asy.push("**Asymptote oblique** "+m(eq)+(both?" en $\\pm\\infty$":o.s>0?" en $+\\infty$":" en $-\\infty$")+" (on a calculé "+m("\\lim\\frac{f(x)}{x}="+o.m.tex)+" puis "+m("\\lim\\,(f(x)-"+(o.m.n===1?"":o.m.tex)+"x)="+o.p.tex)+").")});
+ const pp=new Set();
+ A.asy.para.forEach(p=>{const k=p.dir;if(pp.has(k))return;pp.add(k);asy.push("**Branche parabolique** de direction "+(p.dir==="y"?"l'axe des ordonnées $(Oy)$ (la courbe monte plus vite qu'une droite).":"l'axe des abscisses $(Ox)$ (la courbe monte, mais moins vite qu'une droite)."))});
+ out.push(asy.length?"\n**Asymptotes :**\n"+asy.map(z=>"• "+z).join("\n"):"\n**Asymptotes :** aucune.");
+ out.push("\nExemple du Bénin : plus tu t'approches du mur de ta classe, plus le mur te paraît grand : c'est une asymptote verticale ; une moto qui roule de plus en plus loin se rapproche de l'horizon sans jamais l'atteindre : c'est une asymptote horizontale.");
+ return out.join("\n");
+}
+
+/* ---------- 4. DÉRIVÉE ---------- */
+function derivReport(A,inp){
+ const n=A.n,out=[];
+ out.push("**Fonction :** "+m(fxs(n)));
+ if(n.t==="pw"){
+  out.push("On dérive chaque morceau :");
+  n.cases.forEach((c,i)=>out.push("• sur "+m("\\text{"+c.txt+"}")+" : "+m("f'(x)="+tex(A.dnode.cases[i].e))));
+ }else{
+  out.push("**Règles utilisées :** dérivée d'une somme, d'un produit, d'un quotient ou d'une composée "+m("(u\\circ v)'=v'\\times u'(v)")+".");
+  out.push("**Résultat :** "+M("f'(x)="+tex(A.dnode)));
+ }
+ /* vérification par le moteur local */
+ const f=A.f,fp=A.fp;let ok=0,bad=0;
+ [0.31,0.77,1.43,-0.52,2.2,-1.7].forEach(x=>{const a=f(x);if(!isFinite(a))return;const h=1e-6,b=(f(x+h)-f(x-h))/(2*h),c=fp(x);if(isFinite(b)&&isFinite(c)){if(Math.abs(b-c)<1e-4*Math.max(1,Math.abs(b)))ok++;else bad++}});
+ out.push("**Vérification par le moteur local :** "+(bad===0&&ok>0?"j'ai comparé avec une dérivation numérique en "+ok+" points : ✅ le résultat est confirmé.":"vérification non concluante en dehors du domaine."));
+ /* signe */
+ const roots=[];A.comps.forEach(c=>c.segs.forEach((sg,i)=>{if(i>0)roots.push(sg.a)}));
+ const sig=[];
+ A.comps.forEach(c=>c.segs.forEach(sg=>sig.push("• sur "+m(J.intTex({a:sg.a,b:sg.b,ia:false,ib:false},true))+" : "+m("f'(x)"+(sg.s>0?">0":sg.s<0?"<0":"=0"))+" $\\Rightarrow$ "+m("f")+(sg.s>0?" est **croissante**":sg.s<0?" est **décroissante**":" est constante"))));
+ const zs=rootsOf(A.fp).filter(r=>A.ints.some(i=>r>i.a&&r<i.b));
+ out.push("**Signe de "+m("f'(x)")+" :**"+(zs.length?" "+m("f'(x)=0\\Leftrightarrow x\\in\\{"+zs.map(r=>R(r).tex).join(",\\ ")+"\\}"):"")+"\n"+sig.join("\n"));
+ out.push("\nExemple du Bénin : la dérivée, c'est le compteur de ta moto (zémidjan). Compteur positif : tu avances (la fonction monte) ; négatif : tu recules (elle descend) ; zéro : tu es à l'arrêt, au sommet de la colline.");
+ return out.join("\n");
+}
+
+/* ---------- 5. TABLEAU DE VARIATION ---------- */
+function cellVal(e){return e.k==="val"?R(e.v).tex:relim(e.o)}
+function varTable(A){
+ const cols=[],arr={"1":"↗","-1":"↘","0":"→"};
+ const f=A.f;
+ A.comps.forEach((c,ci)=>{
+  const prev=A.comps[ci-1];
+  const merged=prev&&Math.abs(prev.I.b-c.I.a)<1e-9&&!prev.I.ib&&!c.I.ia;
+  const startF=cellVal(c.A);
+  if(merged){
+   const last=cols[cols.length-1];
+   last.d="‖";last.f=cellVal(prev.B)+"\\ \\Vert\\ "+startF;
+  }else cols.push({x:bnd(c.I.a),d:"",f:startF});
+  c.segs.forEach((sg,i)=>{
+   cols.push({x:"",d:sg.s>0?"+":sg.s<0?"−":"0",f:arr[String(sg.s)],arrow:true});
+   if(i<c.segs.length-1){
+    const x=sg.b,bl=J.lim(f,x,-1),br=J.lim(f,x,1),v=f(x);
+    const spc=A.pts.some(p=>p.why!=="bord"&&Math.abs(p.x-x)<1e-7);
+    const jump=bl.k==="L"&&br.k==="L"&&Math.abs(bl.v-br.v)>1e-5*Math.max(1,Math.abs(bl.v));
+    let fc;
+    if(jump)fc=relim(bl)+"\\ \\Vert\\ "+(Math.abs(v-br.v)<1e-5*Math.max(1,Math.abs(v))?R(v).tex:relim(br));
+    else fc=isFinite(v)?R(v).tex:relim(bl);
+    cols.push({x:R(x).tex,d:spc?"‖":"0",f:fc});
+   }
+  });
+  cols.push({x:bnd(c.I.b),d:"",f:cellVal(c.B)});
+ });
+ const w=s=>s===""?"":s==="+"||s==="−"||s==="0"||s==="‖"||s==="↗"||s==="↘"||s==="→"?s:"$"+s+"$";
+ const row=(lab,key)=>"| "+lab+" | "+cols.map(c=>w(c[key])).join(" | ")+" |";
+ return[row("$x$","x"),"|"+"---|".repeat(cols.length+1),row("$f'(x)$","d"),row("$f(x)$","f")].join("\n");
+}
+function extrema(A){
+ const o=[];
+ A.comps.forEach(c=>c.segs.forEach((sg,i)=>{
+  if(i===0)return;
+  const p=c.segs[i-1],x=sg.a,v=A.f(x);
+  if(!isFinite(v))return;
+  const bl=J.lim(A.f,x,-1),br=J.lim(A.f,x,1);
+  if(bl.k==="L"&&br.k==="L"&&(Math.abs(bl.v-v)>1e-5*Math.max(1,Math.abs(v))||Math.abs(br.v-v)>1e-5*Math.max(1,Math.abs(v)))){o.push("en "+m("x="+R(x).tex)+" : la fonction **saute** ("+m("\\lim_{x\\to "+R(x).tex+"^-}f="+relim(bl))+", "+m("\\lim_{x\\to "+R(x).tex+"^+}f="+relim(br))+" et "+m("f("+R(x).tex+")="+R(v).tex)+") : pas d'extremum à cet endroit.");return}
+  if(p.s>0&&sg.s<0)o.push("**maximum local** en "+m("x="+R(x).tex)+" : "+m("f("+R(x).tex+")="+R(v).tex));
+  else if(p.s<0&&sg.s>0)o.push("**minimum local** en "+m("x="+R(x).tex)+" : "+m("f("+R(x).tex+")="+R(v).tex));
+ }));
+ A.comps.forEach(c=>(c.flatPts||[]).forEach(x=>o.push("en "+m("x="+R(x).tex)+" : "+m("f'(x)=0")+" mais pas de changement de signe : tangente horizontale, **pas d'extremum**.")));
+ return o;
+}
+function varReport(A){
+ const out=[];
+ out.push("**Tableau de variation de "+m("f")+(A.auto?" sur $[-\\pi\\,;\\,\\pi]$":"")+" :**\n");
+ out.push(varTable(A));
+ const ex=extrema(A);
+ out.push("\n**Lecture du tableau :**\n"+(ex.length?ex.map(z=>"• "+z).join("\n"):"• aucun extremum : la fonction est strictement monotone sur chaque intervalle."));
+ const vals=[];A.comps.forEach(c=>{[c.A,c.B].forEach(e=>{if(e.k==="val"&&isFinite(e.v))vals.push(e.v)});c.segs.forEach((sg,i)=>{if(i>0&&isFinite(A.f(sg.a)))vals.push(A.f(sg.a))})});
+ if(A.ints.length===1&&isFinite(A.ints[0].a)&&isFinite(A.ints[0].b)&&A.ints[0].ia&&A.ints[0].ib&&vals.length){
+  out.push("• Sur cet intervalle fermé : **minimum** "+m(R(Math.min(...vals)).tex)+" et **maximum** "+m(R(Math.max(...vals)).tex)+".");
+ }
+ out.push("\nExemple du Bénin : le tableau, c'est le trajet d'un zémidjan entre Calavi et Cotonou : il monte la côte (↗), arrive au sommet (maximum), puis redescend (↘) jusqu'au creux (minimum).");
+ return out.join("\n");
+}
+
+/* ---------- 6. BIJECTION ET RÉCIPROQUE ---------- */
+function chooseBranch(n,B){
+ if(!B.length)return null;
+ if(n.t==="fn"&&n.a.t==="var"){
+  const w={sin:{a:-PI/2,b:PI/2,ia:true,ib:true},cos:{a:0,b:PI,ia:true,ib:true},tan:{a:-PI/2,b:PI/2,ia:false,ib:false}}[n.n];
+  if(w){const f=comp(n);const J0={k:"L"};
+   const lo=n.n==="tan"?{v:{k:"inf",s:-1},closed:false}:null;
+   const r={a:f(w.a),b:f(w.b),ia:w.ia,ib:w.ib};
+   if(n.n==="tan"){r.a=-Infinity;r.b=Infinity;r.ia=false;r.ib=false}
+   return{I:w,s:n.n==="cos"?-1:1,J:r};}
+ }
+ const has0=B.filter(z=>z.I.a<=1e-9&&z.I.b>=-1e-9);
+ const pos=has0.find(z=>z.s>0)||has0[0];
+ return pos||B.find(z=>z.I.b>0)||B[0];
+}
+function bijReport(A,inp,withInv){
+ const out=[],n=A.n,B=J.bijections(A);
+ out.push("**Règle :** si "+m("f")+" est **continue** et **strictement monotone** sur un intervalle "+m("I")+", alors "+m("f")+" réalise une **bijection** de "+m("I")+" sur "+m("f(I)")+".");
+ if(!B.length){out.push("Je ne trouve aucun intervalle où "+m("f")+" est strictement monotone : pas de bijection.");return out.join("\n")}
+ B.forEach(b=>out.push("• Sur "+m(J.intTex(b.I,true))+" : "+m("f")+" est continue et strictement "+(b.s>0?"croissante":"décroissante")+" $\\Rightarrow$ bijection de "+m(J.intTex(b.I,true))+" sur "+m("J="+J.intTex(b.J,true))+"."));
+ const g=J.globalBij(A,B);
+ out.push(g?"**Conclusion :** "+m("f")+" est **bijective** de son domaine d'étude sur "+m("f(D)")+".":"**Conclusion :** "+m("f")+" n'est **pas bijective** sur tout son domaine (une même valeur est atteinte deux fois), mais elle l'est sur chacun des intervalles ci-dessus.");
+ let graph=null;
+ if(withInv){
+  const br=chooseBranch(n,B);
+  if(br){
+   const inv=J.inverseOf(n,br.I);
+   out.push("\n**Fonction réciproque** (j'utilise l'intervalle "+m("I="+J.intTex(br.I,true))+") :");
+   if(inv){
+    const di=J.simp(J.D(inv));
+    out.push(M("f^{-1}(x)="+tex(inv))+"avec "+m("x\\in "+J.intTex(br.J,true))+" (le domaine de "+m("f^{-1}")+" est l'image "+m("J")+").");
+    out.push("**Sa dérivée :** "+M("\\left(f^{-1}\\right)'(x)="+tex(di)));
+    out.push("**Représentation :** les courbes de "+m("f")+" et "+m("f^{-1}")+" sont **symétriques par rapport à la droite** "+m("y=x")+" (la 1ʳᵉ bissectrice).");
+    graph=J.tex===undefined?null:{f:J.txt(n),inv:J.txt(inv),I:br.I};
+   }else out.push("Je n'arrive pas à écrire "+m("f^{-1}(x)")+" avec une formule simple. Elle existe pourtant : sa courbe est le symétrique de celle de "+m("f")+" par rapport à "+m("y=x")+".");
+  }
+ }
+ out.push("\nExemple du Bénin : chaque élève de la classe a **un seul** numéro de matricule et chaque matricule correspond à **un seul** élève : c'est une bijection. La réciproque, c'est chercher le nom d'un élève à partir de son matricule.");
+ return{text:out.join("\n"),graph};
+}
+
+/* ---------- 7. PRIMITIVES ---------- */
+const USUELLES=[
+ "| Famille | $f(x)$ | Une primitive $F(x)$ |","|---|---|---|",
+ "| 1 Constante, affine | $a$ ; $ax+b$ | $ax$ ; $\\frac{a}{2}x^2+bx$ |",
+ "| 2 Polynôme | $x^n$ ($n\\ne-1$) | $\\frac{x^{n+1}}{n+1}$ |",
+ "| 3 Rationnelle | $\\frac{1}{x}$ ; $\\frac{1}{(ax+b)^n}$ | $\\ln|x|$ ; $\\frac{(ax+b)^{1-n}}{a(1-n)}$ |",
+ "| 4 Racine | $\\sqrt{x}$ ; $\\frac{1}{\\sqrt{x}}$ | $\\frac{2}{3}x\\sqrt{x}$ ; $2\\sqrt{x}$ |",
+ "| 5 Valeur absolue | $\\lvert x\\rvert$ | $\\frac{x\\lvert x\\rvert}{2}$ |",
+ "| 6 Exponentielle | $e^{ax+b}$ ; $a^x$ | $\\frac{e^{ax+b}}{a}$ ; $\\frac{a^x}{\\ln a}$ |",
+ "| 7 Logarithme | $\\ln x$ | $x\\ln x-x$ |",
+ "| 8 Trigonométrie | $\\cos x$ ; $\\sin x$ ; $\\frac{1}{\\cos^2x}$ | $\\sin x$ ; $-\\cos x$ ; $\\tan x$ |",
+ "| 9 Circulaires réciproques | $\\frac{1}{1+x^2}$ ; $\\frac{1}{\\sqrt{1-x^2}}$ | $\\arctan x$ ; $\\arcsin x$ |",
+ "| 10 Hyperboliques | $\\operatorname{ch}x$ ; $\\operatorname{sh}x$ | $\\operatorname{sh}x$ ; $\\operatorname{ch}x$ |",
+ "| 11 Composées | $u'e^{u}$ ; $\\frac{u'}{u}$ ; $u'u^n$ | $e^{u}$ ; $\\ln\\lvert u\\rvert$ ; $\\frac{u^{n+1}}{n+1}$ |"
+].join("\n");
+function contOnInterval(n,dom,I){
+ /* I doit être inclus dans un intervalle du domaine, sans point de discontinuité à l'intérieur */
+ const inC=dom.ints.find(K=>(I.a>K.a||(I.a===K.a&&(K.ia||!I.ia)))&&(I.b<K.b||(I.b===K.b&&(K.ib||!I.ib))));
+ const bad=[];
+ if(!inC){
+  const forb=[];
+  dom.ints.forEach((K,i)=>{if(i>0&&Math.abs(dom.ints[i-1].b-K.a)<1e-9&&dom.ints[i-1].b>I.a&&dom.ints[i-1].b<I.b)forb.push(K.a)});
+  J.famPoints(dom,{a:I.a,b:I.b}).forEach(p=>{if(p>I.a&&p<I.b)forb.push(p)});
+  if(!forb.length){dom.ints.forEach(K=>{[K.a,K.b].forEach(p=>{if(isFinite(p)&&p>=I.a&&p<=I.b&&!(K.ia&&p===K.a)&&!(K.ib&&p===K.b))forb.push(p)})})}
+  return{ok:false,forb:[...new Set(forb)],why:"dom"};
+ }
+ let hasFloor=false;
+ (function w(z){if(z.t==="fn"&&z.n==="floor")hasFloor=true;if(z.t==="neg"||z.t==="fn")w(z.a);else if(z.t==="pw")z.cases.forEach(c=>w(c.e));else if(z.a&&z.b){w(z.a);w(z.b)}})(n);
+ if(hasFloor){const ks=[];for(let k=Math.ceil(I.a);k<=Math.floor(I.b)&&ks.length<5;k++){if(k>I.a||(k===I.a&&I.ia)){if((k<I.b)||(k===I.b&&I.ib))ks.push(k)}}return ks.length?{ok:false,forb:ks,why:"floor"}:{ok:true}}
+ if(n.t==="pw"){
+  const f=comp(n),pts=[];
+  n.cases.forEach(c=>(c.cond||[]).forEach(cd=>rootsOf(comp(J.SUB(cd.l,cd.r))).forEach(r=>{if(r>I.a-1e-9&&r<I.b+1e-9)pts.push(r)})));
+  const bad=pts.filter(p=>{const b=J.lim(f,p,-1),c=J.lim(f,p,1),v=f(p);return b.k==="L"&&c.k==="L"&&isFinite(v)&&(Math.abs(b.v-v)>1e-5||Math.abs(c.v-v)>1e-5)});
+  if(bad.length)return{ok:false,forb:bad,why:"pw"};
+ }
+ return{ok:true};
+}
+function primReport(inp,intervals){
+ const n=inp.node,dom=domainOf(n),out=[];
+ out.push("**Fonction :** "+m(fxs(n)));
+ out.push("**Règle d'or :** "+m("f")+" admet une primitive sur un intervalle "+m("I")+" **si et seulement si** "+m("f")+" est **continue** sur "+m("I")+". Je vérifie donc **toujours la continuité d'abord**.");
+ const Is=intervals&&intervals.length?intervals:(inp.interval?[inp.interval]:dom.ints.filter(i=>i.a<i.b));
+ const F0=J.integrate(n);
+ Is.forEach(I=>{
+  const c=contOnInterval(n,dom,I);
+  out.push("\n**Sur "+m(J.intTex(I,true))+" :**");
+  if(c.ok){
+   out.push("✅ **Oui**, "+m("f")+" est continue sur cet intervalle, donc elle admet des primitives.");
+   if(F0){
+    const Fi=J.fixLn(F0,I);
+    out.push("**Calcul :** "+M("F(x)="+tex(Fi)+"+C")+"**Vérification en dérivant :** "+m("F'(x)=f(x)")+" ✅ (contrôlé numériquement par le moteur local).");
+   }else out.push("Une primitive existe, mais je ne trouve pas sa formule avec les méthodes du programme (il faut peut-être une intégration par parties ou un changement de variable).");
+  }else{
+   const why=c.why==="floor"?"la partie entière saute en "+c.forb.map(p=>m("x="+R(p).tex)).join(", "):c.why==="pw"?"la fonction n'est pas continue au point de raccordement "+c.forb.map(p=>m("x="+R(p).tex)).join(", "):c.forb.length?"l'intervalle contient la valeur interdite "+c.forb.map(p=>m("x="+R(p).tex)).join(", ")+" où "+m("f")+" n'est pas définie":"une partie de l'intervalle est hors du domaine "+m("D_f="+J.domStr(dom,true));
+   out.push("❌ **Non** : "+m("f")+" n'est pas continue sur "+m(J.intTex(I,true))+" car "+why+".");
+   const good=dom.ints.filter(i=>i.a<i.b);
+   if(good.length&&c.why!=="floor"&&c.why!=="pw"){
+    out.push("**Intervalles où la primitive existe :**");
+    good.forEach(K=>{const Fi=F0?J.fixLn(F0,K):null;out.push("• sur "+m(J.intTex(K,true))+(Fi?" : "+m("F(x)="+tex(Fi)+"+C"):""))});
+   }
+  }
+ });
+ out.push("\n**Primitives usuelles pour les 11 familles :**\n\n"+USUELLES);
+ out.push("\nExemple du Bénin : si tu connais la vitesse de ton zémidjan à chaque instant, la **primitive** te donne la distance parcourue : on « remonte » de la vitesse à la distance. Mais si le compteur est cassé à un moment (fonction non continue), on ne peut plus remonter proprement sur cette durée.");
+ return out.join("\n");
+}
+
+/* ---------- graphe : spécification pour [[graphe: ... ]] ---------- */
+function graphSpec(inp,extra){
+ const exs=extra&&extra.list?extra.list:[inp.node.t==="pw"?inp.node.cases.map(c=>J.txt(c.e)+" si "+c.txt).join(" § "):J.txt(inp.node)];
+ let s=exs.join(" ; ");
+ const w=inp.interval||(extra&&extra.I);
+ if(w)s+=" @ "+(w.ta||J.bnd(w.a,false))+","+(w.tb||J.bnd(w.b,false));
+ if(extra&&extra.miroir)s+=" !miroir";
+ return"[[graphe: "+s.replace(/−/g,"-").replace(/\]/g,")")+"]]";
+}
+
+J.report={domain:domainReport,cont:contReport,lim:limReport,deriv:derivReport,vari:varReport,bij:bijReport,prim:primReport,graph:graphSpec,usuelles:USUELLES,table:varTable};
+})(typeof window!=="undefined"?window:globalThis);
+
+
+</script>
+<script>
+/* ===== JD SEM MATHS IA : étude de fonctions (commandes du chat) et traceur précis ===== */
+(function(){
+ "use strict";
+ const J=window.JDF,PI=Math.PI;
+ if(!J||!J.report)return;
+ const {recog,comp,N,F,X}=J;
+ const COL=["#128c7e","#d6336c","#1c7ed6","#f08c00","#7048e8"],LET=["f","g","h","k","p"];
+ const dc=v=>String(+(+v).toPrecision(6)).replace(".",",").replace("-","−");
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ const END="\n\nTu as compris ? Tu veux un exercice ?";
+
+ /* ---------- spécification d'un graphique ---------- */
+ function parseSpec(str){
+  let s=String(str).trim(),miroir=false,interval=null;
+  s=s.replace(/!\s*miroir/i,()=>{miroir=true;return ""});
+  const at=s.lastIndexOf("@");
+  if(at>=0){interval=J.parseInterval("["+s.slice(at+1).trim()+"]");s=s.slice(0,at)}
+  const items=s.split(/\s*;\s*/).filter(Boolean).slice(0,4).map(p=>J.parseInput(p));
+  if(!items.length)throw new Error("Aucune fonction à tracer.");
+  return{items,interval,miroir,raw:str};
+ }
+
+ /* ---------- traceur ---------- */
+ const niceStep=raw=>{const b=Math.pow(10,Math.floor(Math.log10(raw)));for(const k of [1,2,5,10])if(k*b>=raw)return k*b;return 10*b};
+ function piLabel(v){
+  const r=J.rat(v/PI,48,1e-9);if(!r)return dc(v);
+  const [p,q]=r;if(p===0)return "0";
+  const a=Math.abs(p),t=(a===1?"π":a+"π")+(q===1?"":"/"+q);return(p<0?"−":"")+t;
+ }
+ function makeGraph(host,spec,opt){
+  opt=opt||{};const Hh=opt.h||260;host.textContent="";
+  const cv=document.createElement("canvas");cv.style.cssText="width:100%;height:"+Hh+"px;display:block;background:#fff;touch-action:"+(opt.page?"none":"pan-y");
+  const info=document.createElement("div");info.className="jd-gr-info";info.style.cssText="font-size:13px;padding:6px 10px;color:#075e4b;min-height:18px";
+  const bar=document.createElement("div");bar.style.cssText="display:flex;gap:6px;padding:0 8px 8px;flex-wrap:wrap";
+  host.append(cv,info,bar);
+  const curves=[],notes=[];
+  spec.items.forEach((it,i)=>{
+   if(it.circle){
+    const r2=it.r2,nd=F("sqrt",J.SUB(N(r2),J.POW(X,N(2))));
+    [nd,J.NEG(nd)].forEach((n,k)=>curves.push({node:n,f:comp(n),A:J.analyze(n,null),color:COL[0],label:k?"":"x² + y² = "+dc(r2)}));
+    notes.push("x² + y² = "+dc(r2)+" n'est **pas** une fonction : un même x a deux valeurs de y. Je trace les deux demi-cercles y = ±√("+dc(r2)+" − x²).");
+   }else if(it.implicit)notes.push("Cette équation contient y. Écris-la sous la forme y = f(x) pour que je la trace.");
+   else{
+    const w=it.interval||spec.interval,A=J.analyze(it.node,w||null),idx=curves.length;
+    curves.push({node:it.node,f:A.f,A,win:w,color:COL[idx%5],label:(spec.miroir&&idx===1?"f⁻¹":LET[idx%5])+"(x) = "+J.txt(it.node)});
+   }
+  });
+  if(!curves.length){info.textContent=notes[0]||"Rien à tracer.";return}
+  const xpi=curves.some(c=>J.hasTrig(c.node))||/pi|π/i.test(spec.raw||"");
+  const mirror=spec.miroir&&curves.length>=2;
+  /* fenêtre */
+  const V={};
+  function initView(){
+   let xa=-10,xb=10;
+   const wins=curves.map(c=>c.win).filter(Boolean);
+   if(spec.interval){xa=isFinite(spec.interval.a)?spec.interval.a:-10;xb=isFinite(spec.interval.b)?spec.interval.b:10}
+   else if(wins.length&&wins.length===curves.length){xa=Math.min(...wins.map(w=>isFinite(w.a)?w.a:-10));xb=Math.max(...wins.map(w=>isFinite(w.b)?w.b:10))}
+   else if(xpi){xa=-2*PI;xb=2*PI}
+   else{
+    const all=curves.flatMap(c=>c.A.dom.ints);
+    if(all.length){
+     const mn=Math.min(...all.map(i=>i.a)),mx=Math.max(...all.map(i=>i.b));
+     if(isFinite(mn)&&isFinite(mx)){xa=mn;xb=mx}
+     else if(isFinite(mn)){xa=mn>=-1e-9?mn-1.2:mn-4;xb=xa+11}
+     else if(isFinite(mx)){xb=mx<=1e-9?mx+1.2:mx+4;xa=xb-11}
+    }
+   }
+   if(xb-xa<1e-6){xa-=1;xb+=1}
+   const pad=(xb-xa)*(spec.interval?0.04:0.05);xa-=pad;xb+=pad;
+   const ys=[];
+   curves.forEach(c=>{
+    const ints=drawInts(c,xa,xb);
+    ints.forEach(I=>{const lo=Math.max(I.a,xa),hi=Math.min(I.b,xb);for(let i=0;i<=300;i++){const v=c.f(lo+(hi-lo)*i/300);if(isFinite(v)&&Math.abs(v)<1e5)ys.push(v)}});
+   });
+   let ya=-5,yb=5;
+   if(ys.length>3){
+    ys.sort((a,b)=>a-b);
+    let lo=ys[Math.floor(ys.length*0.02)],hi=ys[Math.ceil(ys.length*0.98)-1];
+    if(!spec.interval&&!wins.length){const ab=ys.map(Math.abs).sort((p,q)=>p-q),cap=Math.max(12,3*ab[Math.floor(ab.length/2)]);lo=Math.max(lo,-cap);hi=Math.min(hi,cap)}
+    if(hi-lo<1e-6){lo-=1;hi+=1}
+    if(lo>0&&lo<0.6*hi)lo=-0.05*hi;if(hi<0&&hi>0.6*lo)hi=-0.05*lo;
+    const p=(hi-lo)*0.14;ya=lo-p;yb=hi+p;
+   }
+   if(mirror){
+    let lo=-3,hi=6;
+    const w=spec.interval||(wins.length?wins[0]:null),f0=curves[0].f;
+    if(w&&isFinite(w.a)&&isFinite(w.b)){const v=[];for(let i=0;i<=60;i++){const y=f0(w.a+(w.b-w.a)*i/60);if(isFinite(y)&&Math.abs(y)<1e4)v.push(y)}lo=Math.min(w.a,...v);hi=Math.max(w.b,...v)}
+    else if(w&&isFinite(w.a)){lo=w.a-1.5;hi=w.a+7}
+    else if(w&&isFinite(w.b)){hi=w.b+1.5;lo=w.b-7}
+    const p=(hi-lo)*0.06;xa=ya=lo-p;xb=yb=hi+p;
+   }
+   Object.assign(V,{x0:xa,x1:xb,y0:ya,y1:yb});V.init=Object.assign({},V);
+  }
+  /* intervalles à dessiner : domaine ∩ fenêtre demandée, coupé aux valeurs interdites */
+  function drawInts(c,xa,xb){
+   const dom=c.A.dom;let ints=dom.ints;
+   const w=c.win||null;
+   if(w)ints=J.normInts(ints.map(i=>J.inter(i,w)).filter(Boolean));
+   const gen=dom.fam.filter(z=>z.fn==="generic"&&z.c).map(z=>z.c);
+   const lim=w||{a:xa-1,b:xb+1,ia:true,ib:true};
+   if(gen.length)ints=J.refineGeneric(ints,gen,lim);
+   ints=J.splitAt(ints,J.famPoints(dom,lim));
+   return ints;
+  }
+  initView();
+  let marker=null,W=300,dpr=1;
+  const ctx=cv.getContext("2d");
+  const px=x=>(x-V.x0)/(V.x1-V.x0)*W,py=y=>Hh-(y-V.y0)/(V.y1-V.y0)*Hh;
+  const ix=p=>V.x0+p/W*(V.x1-V.x0),iy=p=>V.y0+(Hh-p)/Hh*(V.y1-V.y0);
+  function grid(){
+   ctx.lineWidth=1;ctx.font="11px Arial";
+   let sx;
+   if(xpi){const c=[PI/4,PI/2,PI,2*PI,4*PI,8*PI],raw=(V.x1-V.x0)/(W/62);sx=c.find(v=>v>=raw)||c[c.length-1]}else sx=niceStep((V.x1-V.x0)/(W/70));
+   const sy=niceStep((V.y1-V.y0)/(Hh/55));
+   ctx.strokeStyle="#e6ecee";ctx.fillStyle="#6b7a80";
+   for(let k=Math.ceil(V.x0/sx);k*sx<=V.x1;k++){const x=k*sx,p=px(x);ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,Hh);ctx.stroke()}
+   for(let k=Math.ceil(V.y0/sy);k*sy<=V.y1;k++){const y=k*sy,p=py(y);ctx.beginPath();ctx.moveTo(0,p);ctx.lineTo(W,p);ctx.stroke()}
+   const ax=Math.min(Math.max(px(0),0),W),ay=Math.min(Math.max(py(0),0),Hh);
+   ctx.strokeStyle="#37474f";ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(ax,0);ctx.lineTo(ax,Hh);ctx.moveTo(0,ay);ctx.lineTo(W,ay);ctx.stroke();
+   ctx.fillStyle="#37474f";ctx.textAlign="center";
+   for(let k=Math.ceil(V.x0/sx);k*sx<=V.x1;k++){if(k===0)continue;const x=k*sx,p=px(x);ctx.fillText(xpi?piLabel(x):dc(x),p,Math.min(ay+13,Hh-3))}
+   ctx.textAlign="right";
+   for(let k=Math.ceil(V.y0/sy);k*sy<=V.y1;k++){if(k===0)continue;const y=k*sy;ctx.fillText(dc(y),Math.max(ax-4,26),py(y)+4)}
+   ctx.textAlign="left";ctx.fillText("x",W-10,Math.min(ay-5,Hh-14));ctx.fillText("y",ax+5,11);
+  }
+  function dash(on){ctx.setLineDash(on?[7,5]:[])}
+  function render(){
+   W=Math.max(220,host.clientWidth||300);dpr=Math.min(window.devicePixelRatio||1,2.5);
+   cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+   ctx.fillStyle="#fff";ctx.fillRect(0,0,W,Hh);grid();
+   if(mirror){ctx.strokeStyle="#9aa5ab";ctx.lineWidth=1.3;dash(true);ctx.beginPath();ctx.moveTo(px(V.x0),py(V.x0));ctx.lineTo(px(V.x1),py(V.x1));ctx.stroke();dash(false);ctx.fillStyle="#6b7a80";ctx.fillText("y = x",px(V.x1)-34,py(V.x1)+16)}
+   curves.forEach(c=>{
+    const ints=drawInts(c,V.x0,V.x1);
+    /* asymptotes */
+    ctx.lineWidth=1.4;ctx.strokeStyle=c.color;ctx.globalAlpha=.75;dash(true);
+    const vs=[];
+    ints.forEach(I=>{[[I.a,I.ia,1],[I.b,I.ib,-1]].forEach(([x,inc,d])=>{if(isFinite(x)&&!inc&&x>=V.x0&&x<=V.x1&&!vs.some(v=>Math.abs(v-x)<1e-9)){const l=J.lim(c.f,x,d);if(l.k==="inf")vs.push(x)}})});
+    vs.forEach(x=>{const p=px(x);ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,Hh);ctx.stroke();ctx.fillStyle=c.color;ctx.fillText("x = "+(recog(x).txt),p+4,Hh-7)});
+    if(!c.win&&!c.A.auto){
+     c.A.asy.h.forEach(h=>{const p=py(h.y);ctx.beginPath();ctx.moveTo(0,p);ctx.lineTo(W,p);ctx.stroke()});
+     c.A.asy.o.forEach(o=>{ctx.beginPath();ctx.moveTo(px(V.x0),py(o.m.n*V.x0+o.p.n));ctx.lineTo(px(V.x1),py(o.m.n*V.x1+o.p.n));ctx.stroke()});
+    }
+    dash(false);ctx.globalAlpha=1;
+    /* courbe */
+    ctx.lineWidth=2.4;ctx.strokeStyle=c.color;ctx.lineJoin="round";
+    ints.forEach(I=>{
+     const lo=Math.max(I.a,V.x0),hi=Math.min(I.b,V.x1);if(!(hi>lo))return;
+     const n=Math.max(220,Math.min(1600,Math.round(W*1.6))),xs=[];
+     for(let i=0;i<=n;i++)xs.push(lo+(hi-lo)*i/n);
+     const span=hi-lo;
+     if(isFinite(I.a)&&!I.ia&&I.a>=V.x0)for(let k=2;k<=9;k++)xs.push(lo+span*Math.pow(10,-k));
+     if(isFinite(I.b)&&!I.ib&&I.b<=V.x1)for(let k=2;k<=9;k++)xs.push(hi-span*Math.pow(10,-k));
+     xs.sort((a,b)=>a-b);
+     let pen=false,lx=0,ly=0;
+     ctx.beginPath();
+     xs.forEach(x=>{
+      const y=c.f(x);
+      if(!isFinite(y)){pen=false;return}
+      const X0=px(x),Y0=Math.max(-1e6,Math.min(1e6,py(y)));
+      if(pen&&Math.abs(Y0-ly)>Hh*0.9&&Math.abs(X0-lx)<4){pen=false}
+      if(!pen){ctx.moveTo(X0,Y0);pen=true}else ctx.lineTo(X0,Y0);
+      lx=X0;ly=Y0;
+     });
+     ctx.stroke();
+    });
+    /* trous et sauts */
+    const dot=(x,y,hollow)=>{if(!isFinite(y))return;const X0=px(x),Y0=py(y);if(X0<-5||X0>W+5||Y0<-5||Y0>Hh+5)return;ctx.beginPath();ctx.arc(X0,Y0,4.6,0,7);ctx.fillStyle=hollow?"#fff":c.color;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=c.color;ctx.stroke()};
+    ints.forEach((I,k)=>{
+     if(k>0){const P=ints[k-1];if(Math.abs(P.b-I.a)<1e-9&&!P.ib&&!I.ia&&isFinite(I.a)){const l=J.lim(c.f,I.a,-1),r=J.lim(c.f,I.a,1);if(l.k==="L"&&r.k==="L"&&Math.abs(l.v-r.v)<1e-4*Math.max(1,Math.abs(l.v)))dot(I.a,l.v,true)}}
+    });
+    c.A.pts.filter(p=>p.why==="pw"&&p.x>=V.x0&&p.x<=V.x1).forEach(p=>{
+     const v=c.f(p.x),l=J.lim(c.f,p.x,-1),r=J.lim(c.f,p.x,1);
+     [l,r].forEach(z=>{if(z.k==="L"&&isFinite(v)&&Math.abs(z.v-v)>1e-4*Math.max(1,Math.abs(v)))dot(p.x,z.v,true)});
+     if(isFinite(v))dot(p.x,v,false);
+    });
+   });
+   if(marker){const X0=px(marker.x),Y0=py(marker.y);ctx.strokeStyle="#455a64";ctx.lineWidth=1;dash(true);ctx.beginPath();ctx.moveTo(X0,0);ctx.lineTo(X0,Hh);ctx.moveTo(0,Y0);ctx.lineTo(W,Y0);ctx.stroke();dash(false);ctx.beginPath();ctx.arc(X0,Y0,5.5,0,7);ctx.fillStyle=marker.color;ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke()}
+   /* légende */
+   ctx.font="bold 12px Arial";ctx.textAlign="left";
+   curves.filter(c=>c.label).forEach((c,i)=>{ctx.fillStyle="rgba(255,255,255,.85)";ctx.fillRect(6,6+i*17,Math.min(W-12,ctx.measureText(c.label).width+22),16);ctx.fillStyle=c.color;ctx.fillRect(10,11+i*17,10,4);ctx.fillStyle="#263238";ctx.fillText(c.label.slice(0,48),24,18+i*17)});
+  }
+  function readout(x0,y0){
+   const x=ix(x0);let best=null;
+   curves.forEach(c=>{const ok=drawInts(c,V.x0,V.x1).some(I=>x>=I.a&&x<=I.b&&(x>I.a||I.ia)&&(x<I.b||I.ib));const y=ok?c.f(x):NaN;if(isFinite(y)){const d=Math.abs(py(y)-y0);if(!best||d<best.d)best={x,y,d,color:c.color}}});
+   if(best){marker=best;const rx=recog(best.x),ry=recog(best.y);info.innerHTML="";info.textContent="Point : x = "+(rx.exact?rx.txt:dc(best.x))+"  ;  y = "+(ry.exact?ry.txt:dc(best.y))+(ry.exact&&ry.txt!==dc(best.y)?"  (≈ "+dc(best.y)+")":"")}
+   else{marker=null;info.textContent="En x = "+dc(x)+" la fonction n'est pas définie (valeur interdite ou hors du domaine)."}
+   render();
+  }
+  function zoom(f,cx,cy){V.x0=cx+(V.x0-cx)*f;V.x1=cx+(V.x1-cx)*f;V.y0=cy+(V.y0-cy)*f;V.y1=cy+(V.y1-cy)*f;render()}
+  const btn=(t,fn,l)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.setAttribute("aria-label",l);b.style.cssText="border:1px solid #cfd8dc;background:#fff;color:#075e4b;border-radius:999px;padding:5px 12px;font:inherit;font-weight:800;cursor:pointer";b.onclick=fn;bar.appendChild(b)};
+  btn("＋",()=>zoom(.7,(V.x0+V.x1)/2,(V.y0+V.y1)/2),"Zoom avant");btn("−",()=>zoom(1/.7,(V.x0+V.x1)/2,(V.y0+V.y1)/2),"Zoom arrière");
+  btn("⟲",()=>{Object.assign(V,V.init);marker=null;info.textContent="";render()},"Réinitialiser");
+  if(opt.page)btn("⬇ Image",()=>{const a=document.createElement("a");a.download="courbe.png";a.href=cv.toDataURL("image/png");a.click()},"Télécharger l'image");
+  notes.forEach(t=>{const d=document.createElement("div");d.style.cssText="padding:0 10px 6px;font-size:13px;color:#445";d.innerHTML=window.jdMd?jdMd(t):t;host.appendChild(d)});
+  /* gestes */
+  const P=new Map();let st=null;
+  cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.offsetX,y:e.offsetY});st={x:e.offsetX,y:e.offsetY,moved:false,v:Object.assign({},V),d:P.size===2?Math.hypot(...[...P.values()].reduce((a,p)=>[a[0]-p.x,a[1]-p.y],[0,0])):0}});
+  cv.addEventListener("pointermove",e=>{
+   if(!P.has(e.pointerId)||!st)return;P.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
+   if(P.size===2&&opt.page){
+    const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(!st.d)st.d=d;
+    const f=st.d/d,cx=ix((a.x+b.x)/2),cy=iy((a.y+b.y)/2);Object.assign(V,st.v);zoom(f,cx,cy);st.moved=true;return;
+   }
+   const dx=e.offsetX-st.x,dy=e.offsetY-st.y;
+   if(Math.abs(dx)+Math.abs(dy)>4)st.moved=true;
+   if(st.moved){const kx=(st.v.x1-st.v.x0)/W,ky=(st.v.y1-st.v.y0)/Hh;V.x0=st.v.x0-dx*kx;V.x1=st.v.x1-dx*kx;if(opt.page){V.y0=st.v.y0+dy*ky;V.y1=st.v.y1+dy*ky}render()}
+  });
+  const up=e=>{if(st&&!st.moved&&P.size<=1)readout(e.offsetX,e.offsetY);P.delete(e.pointerId);if(!P.size)st=null};
+  cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",e=>{P.delete(e.pointerId);if(!P.size)st=null});
+  if(opt.page)cv.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY>0?1.15:1/1.15,ix(e.offsetX),iy(e.offsetY))},{passive:false});
+  cv._jd={V,curves};
+  render();
+  if(window.ResizeObserver)new ResizeObserver(()=>{if(host.clientWidth&&Math.abs(host.clientWidth-W)>2)render()}).observe(host);
+  return{render};
+ }
+ window.jdGraph=(host,list,opt)=>makeGraph(host,{items:list.map(s=>J.parseInput(s)),interval:null,miroir:false,raw:list.join(";")},opt);
+
+ /* ---------- branchement : graphes du chat et page « Courbes » ---------- */
+ window.jdDrawGraphs=function(b){
+  b.querySelectorAll(".jd-graph:not([data-d])").forEach(el=>{
+   el.dataset.d=1;
+   try{makeGraph(el,parseSpec(el.dataset.f),{h:250})}catch(e){el.textContent="Je ne peux pas tracer cette courbe : "+e.message}
+  });
+  const last=[...b.querySelectorAll(".m.ia")].pop();
+  b.querySelectorAll(".jd-sug:not([data-d])").forEach(el=>{
+   el.dataset.d=1;if(el.closest(".m")!==last){el.remove();return}
+   el.dataset.q.split("|").map(s=>s.trim()).filter(Boolean).slice(0,3).forEach(q=>{const c=document.createElement("button");c.type="button";c.className="jd-chip2";c.textContent=q;c.onclick=()=>{el.remove();$("q").value=q;demander()};el.appendChild(c)});
+  });
+ };
+ window.jdGraphGo=function(){
+  const ex=["g1","g2","g3"].map(i=>$(i)?net($(i).value):"").filter(Boolean);
+  const host=$("gHost");if(!host)return;
+  if(!ex.length){host.textContent="Écris au moins une fonction.";return}
+  try{makeGraph(host,parseSpec(ex.join(" ; ")),{page:true,h:360})}catch(e){host.textContent="Je ne peux pas tracer : "+e.message}
+ };
+
+ /* ---------- reconnaissance des commandes ---------- */
+ let lastF=null;
+ function extract(q){
+  let m=/([a-zA-Z]\s*\(\s*x\s*\)\s*=.+)$/.exec(q)||/(\by\s*=.+)$/i.exec(q);
+  const tryP=c=>{try{const r=J.parseInput(c);if(r.circle||r.implicit)return r;if(r.node&&J.hasX(r.node))return r}catch(_){}return null};
+  if(m){const r=tryP(m[1]);if(r)return r}
+  const re=/\S+/g;let w,imp=null;
+  while((w=re.exec(q))){const r=tryP(q.slice(w.index));if(r&&r.implicit){imp=imp||r;continue}if(r)return r}
+  return imp;
+ }
+ function extractMulti(q){
+  const m=/[a-zA-Z]\s*\(\s*x\s*\)\s*=/.exec(q);
+  if(!m||q.indexOf(";")<0||/\bsi\b|§/i.test(q))return null;
+  let s=q.slice(m.index).replace(/[.?!]+$/,""),iv=null;
+  const mi=/\s+sur\s+(.+)$/i.exec(s);if(mi){iv=J.parseInterval(mi[1]);s=s.slice(0,mi.index)}
+  const parts=s.split(/\s*;\s*/).filter(Boolean);if(parts.length<2)return null;
+  const items=[];
+  for(const p of parts){const r=J.parseInput(p);if(!r.node)return null;items.push(r)}
+  return{items,interval:iv};
+ }
+ function kindOf(q){
+  const s=q.toLowerCase();
+  if(/primitives? usuelles/.test(s))return"usuelles";
+  if(/r[ée]ciproque|fonction inverse|f\s*\^?\s*\{?-1\}?|f⁻¹/.test(s))return"recip";
+  if(/bijectiv|bijection/.test(s))return"bij";
+  if(/primitive/.test(s))return"prim";
+  if(/^\s*(?:trace|tracer|dessine|dessiner|repr[ée]sente|repr[ée]senter|graphe|graphique|courbe)\b/.test(s))return"trace";
+  if(/tableau de variation|variations?\b|sens de variation/.test(s))return"var";
+  if(/d[ée]riv[ée]e|\bd[ée]rive\b|f\s*'\s*\(/.test(s))return"deriv";
+  if(/\blimites?\b|asymptote/.test(s))return"lim";
+  if(/continu|d[ée]rivab/.test(s))return"cont";
+  if(/domaine|ensemble de d[ée]finition|\bd_?f\b/.test(s))return"domaine";
+  if(/^\s*(?:[ée]tudie|[ée]tudier|[ée]tude)\b/.test(s))return"etude";
+  return null;
+ }
+ function route(q){
+  const kind=kindOf(q);if(!kind)return null;
+  if(kind==="usuelles")return{kind};
+  if(kind==='trace'){let mu=null;try{mu=extractMulti(q)}catch(e){return{kind,err:e.message}}if(mu)return{kind,multi:mu}}
+  let inp=extract(q);
+  if(!inp){
+   if(lastF){const mi=/\bsur\s+(.+?)\s*[?.!]*$/i.exec(q);let iv=null;if(mi){try{iv=J.parseInterval(mi[1])}catch(e){return{kind,err:e.message}}}inp=Object.assign({},lastF.inp,iv?{interval:iv}:{})}
+   else{if(kind==="trace"&&!/\bx\b/i.test(q))return null;return{kind,needF:true}}
+  }
+  return{kind,inp};
+ }
+ const head=inp=>inp.node?"**Fonction :** $"+("f(x)="+J.tex(inp.node))+"$"+(inp.interval?" sur $"+J.intTex(inp.interval,true)+"$":"")+"\n\n":"";
+ function plotNotes(inp){
+  const n=inp.node,dom=J.domainOf(n),w=inp.interval,out=[];
+  const lo=w?w.a:-10,hi=w?w.b:10,f=comp(n);
+  const bad=[];
+  const ex=J.excluded(dom.ints);if(ex)ex.forEach(p=>{if(p>=lo&&p<=hi)bad.push(p)});
+  dom.ints.forEach((I,i)=>{[I.a,I.b].forEach((p,k)=>{if(isFinite(p)&&p>=lo&&p<=hi&&!(k?I.ib:I.ia)&&!bad.some(b=>Math.abs(b-p)<1e-9)&&(!w||p>w.a||p<w.b))bad.push(p)})});
+  J.famPoints(dom,{a:Math.max(lo,-30),b:Math.min(hi,30)}).forEach(p=>{if(p>=lo&&p<=hi)bad.push(p)});
+  const u=[...new Set(bad.map(p=>+p.toFixed(9)))].sort((a,b)=>a-b).slice(0,6);
+  u.forEach(p=>{
+   const l=J.lim(f,p,-1),r=J.lim(f,p,1),t="$x="+recog(p).tex+"$";
+   if(l.k==="inf"||r.k==="inf")out.push("⚠️ Attention, "+t+" est **interdit** : je coupe la courbe en ce point et je trace l'**asymptote verticale** en pointillés.");
+   else if(l.k==="L"&&r.k==="L"&&Math.abs(l.v-r.v)<1e-4*Math.max(1,Math.abs(l.v)))out.push("⚠️ Attention, "+t+" est **interdit** : la courbe est coupée, avec un **trou** (petit cercle vide) en $y="+recog(l.v,5e-6).tex+"$.");
+   else out.push("⚠️ Attention, "+t+" est **interdit** : je coupe la courbe ici.");
+  });
+  if(w&&dom.ints.length){const inW=J.normInts(dom.ints.map(i=>J.inter(i,w)).filter(Boolean));if(!inW.length)out.push("L'intervalle demandé est entièrement en dehors du domaine : il n'y a rien à tracer.");}
+  return out;
+ }
+ async function say(t){addMsg("ia",t);await sleep(380)}
+ async function handle(r,q){
+  const K=r.kind;
+  if(K==="usuelles"){addMsg("ia","**Primitives usuelles (les 11 familles) :**\n\n"+J.report.usuelles+END);return}
+  if(r.err){addMsg("ia",r.err);return}
+  if(r.needF){addMsg("ia","Donne-moi la fonction. Par exemple :\n• `étudie f(x) = (x+1)/(x²-4)`\n• `domaine f(x) = √(x-1)`\n• `trace f(x) = sin(x) sur [-pi, pi]`\n• `primitive de f(x) = 1/x`");return}
+  if(r.multi){
+   const mu=r.multi,first={node:mu.items[0].node,interval:mu.interval},list=mu.items.map(it=>J.txt(it.node));
+   const notes=plotNotes(first);
+   await say("Voici les courbes de "+mu.items.map((it,i)=>"$"+["f","g","h","k"][i]+"(x)="+J.tex(it.node)+"$").join(", ")+(mu.interval?" sur $"+J.intTex(mu.interval,true)+"$":"")+" :\n\n"+J.report.graph(first,{list})+(notes.length?"\n\n"+notes.join("\n"):"")+"\n\nTouche la courbe pour lire un point.");
+   return;
+  }
+  const inp=r.inp;
+  if(inp.circle){
+   addMsg("ia","L'équation $x^2+y^2="+recog(inp.r2).tex+"$ est celle d'un **cercle**. Ce n'est **pas** une fonction : pour une même valeur de $x$ il y a deux valeurs de $y$ ($y=\\pm\\sqrt{"+recog(inp.r2).tex+"-x^2}$). Voici les deux demi-cercles :\n\n[[graphe: x^2+y^2="+inp.r2+"]]"+END);return;
+  }
+  if(inp.implicit){addMsg("ia","Cette équation contient $y$ : ce n'est pas écrit sous la forme $y=f(x)$, donc je ne peux pas l'étudier comme une fonction. Écris par exemple `f(x) = ...`.");return}
+  lastF={inp};
+  const A=()=>J.analyze(inp.node,inp.interval);
+  const sug="\n\n[[suite: Étudie cette fonction | Montre que f est bijective | Primitive de f]]";
+  if(K==="domaine"){await say(J.report.domain(inp)+END);return}
+  if(K==="trace"){
+   const notes=plotNotes(inp);
+   await say(head(inp)+"Voici la courbe"+(inp.interval?" sur $"+J.intTex(inp.interval,true)+"$":"")+" :\n\n"+J.report.graph(inp)+(notes.length?"\n\n"+notes.join("\n"):"")+"\n\nTouche la courbe pour lire un point ; ouvre **📈 Courbes** pour zoomer."+sug);return;
+  }
+  if(K==="deriv"){await say(J.report.deriv(A(),inp)+END);return}
+  if(K==="lim"){await say(head(inp)+J.report.lim(A())+END);return}
+  if(K==="var"){await say(head(inp)+J.report.vari(A())+END);return}
+  if(K==="cont"){await say(head(inp)+J.report.cont(A(),inp)+END);return}
+  if(K==="bij"||K==="recip"){
+   const a=A(),b=J.report.bij(a,inp,K==="recip"||true);
+   await say(head(inp)+(typeof b==="string"?b:b.text)+(b.graph?"\n\n"+J.report.graph(inp,{list:[b.graph.f,b.graph.inv],I:b.graph.I,miroir:true}):"")+END);return;
+  }
+  if(K==="prim"){
+   const iv=inp.interval?[inp.interval]:null;
+   await say(J.report.prim(inp,iv)+END);return;
+  }
+  if(K==="etude"){
+   const a=A(),steps=[];
+   await say("**J'étudie "+"$f(x)="+J.tex(inp.node)+"$"+(inp.interval?" sur $"+J.intTex(inp.interval,true)+"$":"")+"** en 8 étapes, méthode BAC Bénin.\n\n**① Domaine de définition**\n\n"+J.report.domain(inp).split("\n").slice(1).join("\n"));
+   await say("**② Continuité et dérivabilité**\n\n"+J.report.cont(a,inp));
+   await say("**③ Limites et asymptotes**\n\n"+J.report.lim(a));
+   await say("**④ Dérivée**\n\n"+J.report.deriv(a,inp).split("\n").slice(2).join("\n"));
+   await say("**⑤ Tableau de variation**\n\n"+J.report.vari(a));
+   const b=J.report.bij(a,inp,true);
+   await say("**⑥ Bijection**\n\n"+b.text+(b.graph?"\n\n"+J.report.graph(inp,{list:[b.graph.f,b.graph.inv],I:b.graph.I,miroir:true}):""));
+   await say("**⑦ Primitive**\n\n"+J.report.prim(inp,inp.interval?[inp.interval]:null));
+   const notes=plotNotes(inp);
+   addMsg("ia","**⑧ Courbe**\n\n"+J.report.graph(inp)+(notes.length?"\n\n"+notes.join("\n"):"")+"\n\nTouche la courbe pour lire un point."+END+sug);
+  }
+ }
+ const _d=window.demander;
+ window.demander=async function(){
+  const q=net($("q").value);
+  const chipEl=$("jdChip");
+  if(!q||(chipEl&&getComputedStyle(chipEl).display!=="none"))return _d.apply(this,arguments);
+  let r=null;
+  try{r=route(q)}catch(e){r=null}
+  if(!r)return _d.apply(this,arguments);
+  $("q").value="";addMsg("moi",q);
+  try{await handle(r,q)}
+  catch(e){addMsg("ia","Je n'ai pas réussi à analyser cette fonction : "+(e.message||e)+".\n\nÉcris-la ainsi : `f(x) = (x+1)/(x²-4)` (utilise `^` pour les puissances, `sqrt()` ou `√` pour les racines, `ln()`, `sin()`…).")}
+ };
+
+ /* ---------- boutons rapides ---------- */
+ function chips(){
+  const sg=document.querySelector("#p-ia .sg");if(!sg||sg.querySelector(".jd-fn"))return;
+  [["📈 Étudier f","étudie f(x) = (x²-1)/(x-2)"],["🧭 Domaine","domaine f(x) = √(x-1)/(x-2)"],["∫ Primitive","primitive de f(x) = 1/x"],["🔁 Réciproque","réciproque f(x) = e^x"]].forEach(([l,t])=>{const b=document.createElement("button");b.type="button";b.className="jd-fn jd-sub";b.textContent=l;b.onclick=()=>sug(t);sg.appendChild(b)});
+ }
+ chips();
+ window.jdStudy={route,parseSpec};
 })();
 
 </script>
